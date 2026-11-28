@@ -516,46 +516,62 @@ export const ViewOrgChart: React.FC = () => {
             <div className="hidden lg:flex items-center pl-2 xl:pl-4 min-w-0">
               <div className="w-4 xl:w-6 border-t-2 border-dashed border-amber-500/50 shrink-0" />
               <div className="flex-1 min-w-0 bg-slate-50 dark:bg-[#101723] p-3.5 sm:p-4 rounded-xl border border-dashed border-amber-500/40 shadow-sm text-left transition-colors duration-200">
-                <div className="flex items-center gap-2.5">
-                  <div className="p-2 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">
-                    <Award className="w-5 h-5" />
+                <div className="flex items-start gap-2.5">
+                  <div className="p-2 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5">
+                    <Award className="w-5 h-5 shrink-0" />
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider truncate">
                       องค์กรกำกับดูแล
                     </div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-white mt-0.5 truncate" title="คณะกรรมการสถานศึกษาขั้นพื้นฐาน">
-                      คณะกรรมการสถานศึกษาขั้นพื้นฐาน
+                    <h4
+                      className="text-sm font-bold text-slate-900 dark:text-white truncate"
+                      title="คณะกรรมการสถานศึกษา"
+                    >
+                      คณะกรรมการสถานศึกษา
                     </h4>
-                    <div className="text-[11px] text-slate-600 dark:text-slate-400 truncate" title={`ประธาน: ${boardChair}`}>
-                      ประธาน: {boardChair}
+                    <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-slate-800/80">
+                      <span
+                        className="text-[11px] text-slate-600 dark:text-slate-400 truncate min-w-0"
+                        title={`ประธาน: ${boardChair}`}
+                      >
+                        ประธาน: {boardChair}
+                      </span>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0 whitespace-nowrap">
+                        รวม {totalBoardMembers} ท่าน
+                      </span>
                     </div>
                   </div>
-                </div>
-                <div className="mt-2 text-[10px] text-slate-500 dark:text-slate-400 flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-slate-800/60 gap-1">
-                  <span className="truncate">ให้ความเห็นชอบแผนและงบประมาณ</span>
-                  <span className="text-amber-600 dark:text-amber-400 font-medium whitespace-nowrap shrink-0">
-                    รวม {totalBoardMembers} ท่าน
-                  </span>
                 </div>
               </div>
             </div>
 
             {/* Mobile / Tablet School Board Node (< lg) */}
             <div className="lg:hidden w-full max-w-sm mx-auto bg-slate-50 dark:bg-[#101723] p-3.5 rounded-xl border border-dashed border-amber-500/40 shadow-sm text-left">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">
-                  <Award className="w-5 h-5" />
+              <div className="flex items-start gap-2.5">
+                <div className="p-2 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5">
+                  <Award className="w-5 h-5 shrink-0" />
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider truncate">
                     องค์กรกำกับดูแล
                   </div>
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white mt-0.5">
-                    คณะกรรมการสถานศึกษาขั้นพื้นฐาน
+                  <h4
+                    className="text-sm font-bold text-slate-900 dark:text-white truncate"
+                    title="คณะกรรมการสถานศึกษา"
+                  >
+                    คณะกรรมการสถานศึกษา
                   </h4>
-                  <div className="text-[11px] text-slate-600 dark:text-slate-400">
-                    ประธาน: {boardChair} · รวม {totalBoardMembers} ท่าน
+                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-slate-800/80">
+                    <span
+                      className="text-[11px] text-slate-600 dark:text-slate-400 truncate min-w-0"
+                      title={`ประธาน: ${boardChair}`}
+                    >
+                      ประธาน: {boardChair}
+                    </span>
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0 whitespace-nowrap">
+                      รวม {totalBoardMembers} ท่าน
+                    </span>
                   </div>
                 </div>
               </div>
@@ -593,86 +609,68 @@ export const ViewOrgChart: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 max-w-7xl mx-auto items-stretch relative z-10">
           {divisions.map((div) => {
             const Icon = div.icon;
+            const headFullName = formatStaffName(div.headName);
+            const summaryText = `บุคลากร ${div.members.length} ท่าน • ${div.totalObecSystems} ระบบ สพฐ.`;
 
             return (
-              <div
+              <button
                 key={div.id}
-                className="bg-white dark:bg-[#121822] rounded-2xl border border-slate-200/90 dark:border-slate-800/80 shadow-sm hover:shadow-md transition-all flex flex-col h-full overflow-hidden"
+                type="button"
+                onClick={() => setActiveModalDivision(div)}
+                className="group w-full text-left bg-white dark:bg-[#121822] rounded-2xl border border-slate-200/90 dark:border-slate-800/80 hover:border-sky-400/70 dark:hover:border-sky-500/60 shadow-sm hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50 transition-all duration-200 flex flex-col h-full overflow-hidden cursor-pointer"
               >
-                {/* Node Top Section */}
-                <div className="p-4 sm:p-5 flex-1 flex flex-col">
-                  {/* Division Header */}
-                  <div className="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800/80">
-                    <div className={`p-2.5 rounded-xl ${div.accentBg} ${div.accentText} shrink-0`}>
-                      <Icon className="w-5 h-5 shrink-0" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-xs text-slate-500 dark:text-slate-400">
-                        กลุ่มบริหารงาน
-                      </div>
-                      <div className="text-base font-semibold text-slate-900 dark:text-white whitespace-nowrap">
-                        {div.shortName}
-                      </div>
-                    </div>
+                {/* Section 1: Division Header */}
+                <div className="p-4 sm:p-5 flex items-center gap-3 w-full">
+                  <div className={`p-2.5 rounded-xl ${div.accentBg} ${div.accentText} shrink-0`}>
+                    <Icon className="w-5 h-5 shrink-0" />
                   </div>
-
-                  {/* Division Head Sub-Card */}
-                  <div className="mt-3 p-3 rounded-xl bg-slate-50 dark:bg-[#101723] border border-slate-200/80 dark:border-slate-800/80 min-h-[76px] flex flex-col justify-center transition-colors duration-200">
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
-                        <Crown className="w-3 h-3 shrink-0" />
-                        <span>หัวหน้ากลุ่มบริหารงาน</span>
-                      </span>
-                      {div.totalObecSystems > 0 && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800/70 shrink-0">
-                          <Database className="w-2.5 h-2.5 shrink-0" />
-                          <span>{div.totalObecSystems} ระบบ</span>
-                        </span>
-                      )}
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      กลุ่มบริหารงาน
                     </div>
-                    <div className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white leading-snug break-words" title={formatStaffName(div.headName)}>
-                      {formatStaffName(div.headName)}
+                    <div
+                      className="text-base font-semibold text-slate-900 dark:text-white truncate"
+                      title={div.title}
+                    >
+                      {div.shortName}
                     </div>
-                    <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 truncate" title={div.headPositionFormatted}>
-                      {div.headPositionFormatted}
-                    </div>
-                  </div>
-
-                  {/* Clean Uniform-Height Division Summary Strip */}
-                  <div className="mt-3.5 pt-3 border-t border-slate-200/70 dark:border-slate-800/80 flex flex-col justify-between flex-1 gap-2.5">
-                    <div className="text-[11px] font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
-                      บุคลากรในฝ่าย{' '}
-                      <span className="font-mono font-semibold text-slate-900 dark:text-white">
-                        {div.members.length}
-                      </span>{' '}
-                      ท่าน •{' '}
-                      <span className="font-mono font-semibold text-slate-900 dark:text-white">
-                        {div.duties.length}
-                      </span>{' '}
-                      ขอบข่ายภารกิจ •{' '}
-                      <span className="font-mono font-semibold text-indigo-600 dark:text-indigo-400">
-                        {div.totalObecSystems}
-                      </span>{' '}
-                      ระบบ สพฐ.
-                    </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
-                      {div.duties[0] || 'กำกับดูแลและขับเคลื่อนภารกิจตามโครงสร้าง 4 กลุ่มบริหารงาน สพฐ.'}
-                    </p>
                   </div>
                 </div>
 
-                {/* Node Footer Button: Pinned to bottom with mt-auto */}
-                <div className="mt-auto p-3 bg-slate-50/80 dark:bg-[#0f1520] border-t border-slate-100 dark:border-slate-800/80 transition-colors duration-200">
-                  <button
-                    type="button"
-                    onClick={() => setActiveModalDivision(div)}
-                    className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition-colors duration-200 cursor-pointer"
+                {/* Section 2: Head of Division (Flat, No Inner Box, Strict Single-Line Alignment) */}
+                <div className="px-4 sm:px-5 py-3.5 border-t border-slate-200/70 dark:border-slate-800/80 space-y-1 w-full">
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400 whitespace-nowrap">
+                    <Crown className="w-3.5 h-3.5 shrink-0" />
+                    <span>หัวหน้ากลุ่มงาน</span>
+                  </div>
+                  <div
+                    className="text-sm font-semibold text-slate-900 dark:text-white truncate"
+                    title={headFullName}
                   >
-                    <span>ดูบุคลากรและขอบข่ายภารกิจ</span>
-                    <ChevronRight className="w-3.5 h-3.5 shrink-0" />
-                  </button>
+                    {headFullName}
+                  </div>
+                  <div
+                    className="text-xs text-slate-500 dark:text-slate-400 truncate"
+                    title={div.headPositionFormatted}
+                  >
+                    {div.headPositionFormatted}
+                  </div>
                 </div>
-              </div>
+
+                {/* Section 3: Compact Summary + Action Row */}
+                <div className="mt-auto px-4 sm:px-5 py-3.5 border-t border-slate-200/70 dark:border-slate-800/80 bg-slate-50/50 dark:bg-[#0f1520]/60 space-y-2.5 w-full transition-colors duration-200">
+                  <div
+                    className="text-[11px] font-medium text-slate-600 dark:text-slate-300 truncate whitespace-nowrap"
+                    title={summaryText}
+                  >
+                    {summaryText}
+                  </div>
+                  <div className="flex items-center justify-between text-xs font-medium text-sky-600 dark:text-sky-400 group-hover:text-sky-700 dark:group-hover:text-sky-300 whitespace-nowrap transition-colors">
+                    <span>ดูรายละเอียดฝ่าย</span>
+                    <ChevronRight className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  </div>
+                </div>
+              </button>
             );
           })}
         </div>
