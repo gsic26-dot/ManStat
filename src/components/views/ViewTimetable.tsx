@@ -17,6 +17,7 @@ import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import {
   CalendarRange,
   Settings,
+  Settings2,
   AlertTriangle,
   CheckCircle2,
   AlertCircle,
@@ -203,6 +204,11 @@ export const ViewTimetable: React.FC = () => {
   const [isSubjectCatalogOpen, setIsSubjectCatalogOpen] = useState<boolean>(false);
   const [isCurriculumAuditOpen, setIsCurriculumAuditOpen] = useState<boolean>(false);
   const [isDeliverablesOpen, setIsDeliverablesOpen] = useState<boolean>(false);
+  const [isSystemMenuOpen, setIsSystemMenuOpen] = useState<boolean>(false);
+  const systemMenuRef = useRef<HTMLDivElement | null>(null);
+  const [safetyConfirmAction, setSafetyConfirmAction] = useState<
+    null | 'toggle_lock' | 'save_settings' | 'auto_schedule' | 'rollover'
+  >(null);
 
   // Phase 11.2: School Subject Catalog Integration, Bulk Pull & Code Display Toggle
   const [schoolSubjects, setSchoolSubjects] = useState<SchoolSubject[]>([]);
@@ -1036,8 +1042,34 @@ export const ViewTimetable: React.FC = () => {
     setIsSettingsModalOpen(true);
   };
 
-  const handleSaveSettings = async (e: React.FormEvent) => {
+  // Phase 12.6: Close "จัดการระบบ" dropdown menu on click-outside or Escape key
+  useEffect(() => {
+    if (!isSystemMenuOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (systemMenuRef.current && !systemMenuRef.current.contains(e.target as Node)) {
+        setIsSystemMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsSystemMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isSystemMenuOpen]);
+
+  const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canManage) return;
+    setSafetyConfirmAction('save_settings');
+  };
+
+  const executeSaveSettings = async () => {
     if (!canManage) return;
     setIsSaving(true);
     try {
@@ -1073,6 +1105,7 @@ export const ViewTimetable: React.FC = () => {
         throw new Error(json.error || 'ไม่สามารถบันทึกตั้งค่าเวลาเรียนได้');
       }
       setSettings(json.data);
+      setSafetyConfirmAction(null);
       setIsSettingsModalOpen(false);
       showNotice('success', 'บันทึกตั้งค่าเวลาเรียนและพักกลางวันเรียบร้อยแล้ว');
     } catch (err: unknown) {
@@ -1082,8 +1115,8 @@ export const ViewTimetable: React.FC = () => {
     }
   };
 
-  // Phase 9.4: Toggle Master Timetable Lock
-  const handleToggleMasterLock = async () => {
+  // Phase 9.4 + 12.6: Execute Master Timetable Lock Toggle (after confirmation modal)
+  const executeToggleMasterLock = async () => {
     if (!canManageTimetable || isTogglingMasterLock) return;
     setIsTogglingMasterLock(true);
     try {
@@ -1107,6 +1140,7 @@ export const ViewTimetable: React.FC = () => {
         setIsSmartSwapMode(false);
         setSwapSource(null);
       }
+      setSafetyConfirmAction(null);
       showNotice(
         'success',
         nextLocked
@@ -1321,9 +1355,14 @@ export const ViewTimetable: React.FC = () => {
     }
   };
 
-  // Phase 9.2: Run Auto-Scheduler
-  const handleRunAutoSchedule = async (e: React.FormEvent) => {
+  // Phase 9.2 + 12.6: Trigger Auto-Schedule Safety Confirmation
+  const handleRunAutoSchedule = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canManage || isAutoScheduling) return;
+    setSafetyConfirmAction('auto_schedule');
+  };
+
+  const executeAutoSchedule = async () => {
     if (!canManage || isAutoScheduling) return;
 
     setIsAutoScheduling(true);
@@ -1355,6 +1394,7 @@ export const ViewTimetable: React.FC = () => {
         : [];
       setLastUnplacedItems(unplacedList);
       if (unplacedList.length > 0) setIsUnplacedExpanded(true);
+      setSafetyConfirmAction(null);
       setIsAutoModalOpen(false);
       setActiveTab('room');
 
@@ -1528,8 +1568,19 @@ export const ViewTimetable: React.FC = () => {
     setIsRolloverModalOpen(true);
   };
 
-  const handleExecuteTimetableRollover = async (e: React.FormEvent) => {
+  const handleExecuteTimetableRollover = (e: React.FormEvent) => {
     e.preventDefault();
+    if (
+      !canManage ||
+      isRollingOver ||
+      (rolloverSourceYear === rolloverTargetYear && rolloverSourceSem === rolloverTargetSem)
+    ) {
+      return;
+    }
+    setSafetyConfirmAction('rollover');
+  };
+
+  const executeTimetableRollover = async () => {
     if (
       !canManage ||
       isRollingOver ||
@@ -1557,6 +1608,7 @@ export const ViewTimetable: React.FC = () => {
       }
 
       const d = json.data || {};
+      setSafetyConfirmAction(null);
       setIsRolloverModalOpen(false);
       setAcademicYear(rolloverTargetYear);
       setSemester(rolloverTargetSem);
@@ -1646,108 +1698,176 @@ export const ViewTimetable: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Top Header Bar */}
-      <div className="bg-white dark:bg-[#121822] p-5 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors duration-200">
-        <div>
-          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <CalendarRange className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
-            <span>ตารางสอนและชั่วโมงสอน</span>
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            บริหารจัดการตารางเรียนรายห้อง ป.1–ม.3, ตารางสอนรายบุคคล, แผนการสอน และสรุปชั่วโมงสอนตามเกณฑ์ ว 9/2564
-          </p>
+      {/* Top Header Card — Phase 12.6 Clean 2-Tier Minimalist Layout */}
+      <div className="bg-white dark:bg-[#121822] p-5 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 shadow-sm transition-colors duration-200">
+        {/* Tier 1: Page Title & Time Context (Flush Right) */}
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <CalendarRange className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
+              <span>ตารางสอนและชั่วโมงสอน</span>
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 truncate">
+              บริหารจัดการตารางเรียน ป.1–ม.3, แผนการสอน และสรุปชั่วโมงตามเกณฑ์ ว 9/2564
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <select
+              aria-label="เลือกปีการศึกษา"
+              value={academicYear}
+              onChange={(e) => setAcademicYear(e.target.value)}
+              className="h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700 rounded-lg px-3 text-xs font-mono text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer"
+            >
+              {academicYearOptions.map((yr) => (
+                <option key={yr} value={yr}>
+                  ปีการศึกษา {yr}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="เลือกภาคเรียน"
+              value={semester}
+              onChange={(e) => setSemester(e.target.value === '2' ? '2' : '1')}
+              className="h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700 rounded-lg px-3 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer"
+            >
+              <option value="1">ภาคเรียนที่ 1</option>
+              <option value="2">ภาคเรียนที่ 2</option>
+            </select>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <select
-            aria-label="เลือกปีการศึกษา"
-            value={academicYear}
-            onChange={(e) => setAcademicYear(e.target.value)}
-            className="h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700 rounded-lg px-3 text-xs font-mono text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer"
-          >
-            {academicYearOptions.map((yr) => (
-              <option key={yr} value={yr}>
-                ปีการศึกษา {yr}
-              </option>
-            ))}
-          </select>
-
-          <select
-            aria-label="เลือกภาคเรียน"
-            value={semester}
-            onChange={(e) => setSemester(e.target.value === '2' ? '2' : '1')}
-            className="h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700 rounded-lg px-3 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer"
-          >
-            <option value="1">ภาคเรียนที่ 1</option>
-            <option value="2">ภาคเรียนที่ 2</option>
-          </select>
-
-          {canManageTimetable && (
+        {/* Tier 2: Grouped Action Toolbar */}
+        <div className="border-t border-slate-200/70 dark:border-slate-800/80 pt-3 mt-3 flex flex-wrap items-center justify-between gap-2">
+          {/* Left Group: งานวิชาการและหลักสูตร (Low-Risk / Read-Only Modals — Open Directly) */}
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              disabled={isTogglingMasterLock}
-              onClick={handleToggleMasterLock}
-              className={`inline-flex items-center gap-2 h-9 px-3.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer disabled:opacity-50 ${
-                isMasterLocked
-                  ? 'bg-amber-600 hover:bg-amber-500 text-white border-amber-600'
-                  : 'bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
-              }`}
+              onClick={() => setIsSubjectCatalogOpen(true)}
+              title="เปิดคลังรายวิชาสถานศึกษา อ.1–ม.3 เพื่อดูและจัดการรหัสวิชาและโครงสร้างหลักสูตร"
+              className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
             >
-              {isMasterLocked ? (
-                <Unlock className="w-4 h-4 shrink-0" />
-              ) : (
-                <Lock className="w-4 h-4 shrink-0" />
-              )}
-              <span>{isMasterLocked ? 'ปลดล็อกตารางสอน' : 'ล็อกตารางสอน'}</span>
+              <BookOpen className="w-4 h-4 shrink-0 text-sky-600 dark:text-sky-400" />
+              <span>คลังรายวิชา</span>
             </button>
-          )}
 
-          <button
-            type="button"
-            onClick={() => setIsSubjectCatalogOpen(true)}
-            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
-          >
-            <BookOpen className="w-4 h-4 shrink-0 text-sky-600 dark:text-sky-400" />
-            <span>คลังรายวิชา</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setIsCurriculumAuditOpen(true)}
+              title="ตรวจสอบความครบถ้วนของตารางสอนจริงเทียบกับโครงสร้างหลักสูตรทั้ง 9 ห้อง ป.1–ม.3 (SAR)"
+              className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+            >
+              <ClipboardCheck className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <span>ตรวจหลักสูตร (SAR)</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setIsCurriculumAuditOpen(true)}
-            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
-          >
-            <ClipboardCheck className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-            <span>ตรวจหลักสูตร (SAR)</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setIsDeliverablesOpen(true)}
+              title="ติดตามสถานะการส่งแผนการจัดการเรียนรู้และ ปพ.5 ที่สร้างอัตโนมัติจากตารางสอนจริง"
+              className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+            >
+              <FileCheck2 className="w-4 h-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+              <span>ติดตามงานวิชาการ</span>
+            </button>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setIsDeliverablesOpen(true)}
-            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
-          >
-            <FileCheck2 className="w-4 h-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
-            <span>ติดตามงานวิชาการ</span>
-          </button>
-
-          {canManage && (
-            <>
+          {/* Right Group: ควบคุมระบบตาราง (Authorized Managers) */}
+          {canManageTimetable && (
+            <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={handleOpenRolloverModal}
-                className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+                disabled={isTogglingMasterLock}
+                onClick={() => setSafetyConfirmAction('toggle_lock')}
+                title={
+                  isMasterLocked
+                    ? 'ปลดล็อกตารางสอนภาคเรียนนี้เพื่ออนุญาตให้แก้ไขคาบเรียนและแผนการสอน'
+                    : 'ล็อกตารางสอนภาคเรียนนี้เป็นโหมดดูอย่างเดียวเพื่อป้องกันการแก้ไขโดยไม่ตั้งใจ'
+                }
+                className={`inline-flex items-center gap-2 h-9 px-3.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer disabled:opacity-50 ${
+                  isMasterLocked
+                    ? 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/50 dark:hover:bg-amber-950/70 dark:text-amber-300 dark:border-amber-700/80'
+                    : 'bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                }`}
               >
-                <Copy className="w-4 h-4 shrink-0" />
-                <span>คัดลอกข้ามเทอม/ข้ามปี</span>
+                {isMasterLocked ? (
+                  <Unlock className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                ) : (
+                  <Lock className="w-4 h-4 shrink-0" />
+                )}
+                <span>{isMasterLocked ? 'ปลดล็อกตารางสอน' : 'ล็อกตารางสอน'}</span>
               </button>
-              <button
-                type="button"
-                onClick={handleOpenSettingsModal}
-                className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
-              >
-                <Settings className="w-4 h-4 shrink-0" />
-                <span>ตั้งค่าเวลาเรียน</span>
-              </button>
-            </>
+
+              {canManage && (
+                <div ref={systemMenuRef} className="relative">
+                  <button
+                    type="button"
+                    aria-expanded={isSystemMenuOpen}
+                    aria-haspopup="menu"
+                    onClick={() => setIsSystemMenuOpen((prev) => !prev)}
+                    title="ตั้งค่าระบบตารางสอนประจำภาคเรียน (คัดลอกข้ามเทอม และตั้งค่าเวลาเรียน)"
+                    className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
+                  >
+                    <Settings2 className="w-4 h-4 shrink-0" />
+                    <span>จัดการระบบ</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${
+                        isSystemMenuOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+
+                  {isSystemMenuOpen && (
+                    <div
+                      role="menu"
+                      aria-label="เมนูจัดการระบบตารางสอน"
+                      className="absolute right-0 mt-2 w-72 rounded-xl bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 shadow-xl p-1.5 z-40 animate-in fade-in zoom-in-95 duration-150"
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setIsSystemMenuOpen(false);
+                          handleOpenRolloverModal();
+                        }}
+                        className="w-full text-left flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+                      >
+                        <Copy className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold text-slate-900 dark:text-white">
+                            คัดลอกข้ามเทอม/ข้ามปี
+                          </div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                            คัดลอกโครงสร้างตารางเรียน แผนการสอน หรือคาบประจำไปยังภาคเรียนใหม่
+                          </div>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setIsSystemMenuOpen(false);
+                          handleOpenSettingsModal();
+                        }}
+                        className="w-full text-left flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+                      >
+                        <Clock className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold text-slate-900 dark:text-white">
+                            ตั้งค่าเวลาเรียน
+                          </div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                            กำหนดเวลาเริ่ม-สิ้นสุดคาบเรียน พักกลางวัน และหมายเหตุท้ายตาราง
+                          </div>
+                        </div>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           )}
         </div>
       </div>
@@ -4356,6 +4476,13 @@ export const ViewTimetable: React.FC = () => {
                   className="w-full bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-xs leading-relaxed focus:outline-none focus:border-sky-500"
                 />
               </div>
+
+              <div className="p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/90 dark:border-amber-800/70 flex items-start gap-2 text-xs text-amber-800 dark:text-amber-200">
+                <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <span className="leading-relaxed">
+                  การบันทึกจะมีผลต่อเวลาเรียนในตารางทุกห้อง ป.1–ม.3 และใบพิมพ์ A4 ของปีการศึกษา {academicYear} ภาคเรียนที่ {semester} ทั้งหมด
+                </span>
+              </div>
             </form>
 
             <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-slate-200/90 dark:border-slate-800 shrink-0">
@@ -5363,6 +5490,158 @@ export const ViewTimetable: React.FC = () => {
         onConfirm={handleConfirmDeleteAllocation}
         onCancel={() => setDeletingAlloc(null)}
       />
+
+      {/* Phase 12.6: Close-Locked High-Impact Safety Confirmation Modal */}
+      {safetyConfirmAction && (() => {
+        const isBusy =
+          (safetyConfirmAction === 'toggle_lock' && isTogglingMasterLock) ||
+          (safetyConfirmAction === 'save_settings' && isSaving) ||
+          (safetyConfirmAction === 'auto_schedule' && isAutoScheduling) ||
+          (safetyConfirmAction === 'rollover' && isRollingOver);
+
+        const config =
+          safetyConfirmAction === 'toggle_lock'
+            ? {
+                icon: isMasterLocked ? Unlock : Lock,
+                iconClass: 'text-amber-600 dark:text-amber-400',
+                title: isMasterLocked
+                  ? `ยืนยันปลดล็อกตารางสอน (${academicYear}/${semester})`
+                  : `ยืนยันล็อกตารางสอน (${academicYear}/${semester})`,
+                termLabel: `ปีการศึกษา ${academicYear} ภาคเรียนที่ ${semester}`,
+                bullets: isMasterLocked
+                  ? [
+                      'เปิดสิทธิ์ให้ฝ่ายวิชาการและผู้ดูแลระบบแก้ไขคาบเรียน ป.1–ม.3 และแผนการสอนได้อีกครั้ง',
+                      'เปิดใช้งานการจัดตารางอัตโนมัติ การสลับคาบ และการนำเข้าแผนการสอนแบบกลุ่ม',
+                      'ข้อมูลตารางสอนและรายการจัดสอนแทนที่มีอยู่เดิมจะยังคงอยู่ครบถ้วน',
+                    ]
+                  : [
+                      'ล็อกตารางสอนภาคเรียนนี้เป็นโหมดดูอย่างเดียว ป้องกันการแก้ไขคาบเรียน แผนการสอน การนำเข้าแบบกลุ่ม และการจัดตารางอัตโนมัติ',
+                      'บุคลากรยังสามารถดูตารางสอน จัดสอนแทนรายวัน และสั่งพิมพ์ใบตารางสอน A4 ได้ตามปกติ',
+                      'สามารถกลับมาปลดล็อกได้ทุกเมื่อโดยฝ่ายวิชาการหรือผู้บริหาร',
+                    ],
+                confirmLabel: isMasterLocked ? 'ยืนยันปลดล็อกตารางสอน' : 'ยืนยันล็อกตารางสอน',
+                confirmClass: 'bg-amber-600 hover:bg-amber-500 text-white',
+                onConfirm: executeToggleMasterLock,
+              }
+            : safetyConfirmAction === 'save_settings'
+            ? {
+                icon: Clock,
+                iconClass: 'text-sky-600 dark:text-sky-400',
+                title: `ยืนยันบันทึกตั้งค่าเวลาเรียน (${academicYear}/${semester})`,
+                termLabel: `ปีการศึกษา ${academicYear} ภาคเรียนที่ ${semester}`,
+                bullets: [
+                  'การบันทึกจะมีผลต่อเวลาเริ่ม-สิ้นสุดคาบเรียนและช่วงพักกลางวันในตารางทุกห้อง ป.1–ม.3 ของภาคเรียนนี้ทั้งหมด',
+                  'ใบพิมพ์ตารางเรียนรายห้องและตารางสอนรายบุคคล A4 จะอัปเดตเวลาและหมายเหตุท้ายตารางทันที',
+                  'จำนวนชั่วโมงสอนตามเกณฑ์ ว 9/2564 จะคำนวณใหม่ตามความยาวคาบที่บันทึกไว้',
+                ],
+                confirmLabel: 'ยืนยันบันทึกเวลาเรียน',
+                confirmClass: 'bg-sky-600 hover:bg-sky-500 text-white',
+                onConfirm: executeSaveSettings,
+              }
+            : safetyConfirmAction === 'auto_schedule'
+            ? {
+                icon: Sparkles,
+                iconClass: 'text-sky-600 dark:text-sky-400',
+                title: `ยืนยันเริ่มจัดตารางสอนอัตโนมัติ (${academicYear}/${semester})`,
+                termLabel:
+                  autoScopeMode === 'room'
+                    ? `ปีการศึกษา ${academicYear} ภาคเรียนที่ ${semester} · เฉพาะห้อง ${selectedRoom}`
+                    : `ปีการศึกษา ${academicYear} ภาคเรียนที่ ${semester} · ทุกห้องเรียน (${autoScopeSummary.roomCount} ห้อง)`,
+                bullets: [
+                  'ระบบจะจัดลงคาบว่างที่ไม่ได้ล็อกให้อัตโนมัติตามแผนการสอน โดยตรวจสอบไม่ให้ตารางครูชนกัน',
+                  autoRespectLocked
+                    ? `คงคาบที่ปักหมุดล็อกไว้ทั้งหมด (${autoScopeSummary.lockedInScope} คาบ) โดยไม่เขียนทับ`
+                    : 'โหมดจัดใหม่ทั้งหมด: ระบบจะจัดเรียงคาบใหม่ทั้งหมดในขอบเขตที่เลือก',
+                  'หากมีรายวิชาที่ไม่สามารถจัดลงได้ ระบบจะแจ้งรายละเอียดไว้ในกล่องรายการรอจัด',
+                ],
+                confirmLabel: 'ยืนยันเริ่มจัดตารางอัตโนมัติ',
+                confirmClass: 'bg-sky-600 hover:bg-sky-500 text-white',
+                onConfirm: executeAutoSchedule,
+              }
+            : {
+                icon: Copy,
+                iconClass: 'text-sky-600 dark:text-sky-400',
+                title: 'ยืนยันการคัดลอกตารางสอนข้ามเทอม/ข้ามปี',
+                termLabel: `ต้นทาง: ${rolloverSourceYear}/${rolloverSourceSem} → ปลายทาง: ${rolloverTargetYear}/${rolloverTargetSem}`,
+                bullets: [
+                  rolloverMode === 'fixed_only'
+                    ? 'โหมดคัดลอกเฉพาะคาบประจำ: คัดลอกตั้งค่าเวลาเรียนและคาบประจำ/คาบที่ปักหมุดล็อกไว้เท่านั้น'
+                    : 'โหมดคัดลอกทั้งหมด: คัดลอกตั้งค่าเวลาเรียน แผนการสอน ตารางเรียนทั้งหมด และตารางปฐมวัย อ.1–อ.3',
+                  `คำเตือน: หากภาคเรียนปลายทาง (${rolloverTargetYear}/${rolloverTargetSem}) มีแผนการสอนหรือคาบเรียนอยู่แล้ว ระบบจะข้ามรายการที่ซ้ำซ้อนโดยไม่ลบข้อมูลเดิม`,
+                  'หลังคัดลอกเสร็จ ระบบจะสลับหน้าจอไปยังภาคเรียนปลายทางให้อัตโนมัติ',
+                ],
+                confirmLabel: 'ยืนยันคัดลอกตารางสอน',
+                confirmClass: 'bg-sky-600 hover:bg-sky-500 text-white',
+                onConfirm: executeTimetableRollover,
+              };
+
+        const ActionIcon = config.icon;
+
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="safety-confirm-modal-title"
+            className="fixed inset-0 z-[65] flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+          >
+            <div className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-slate-800 dark:text-slate-200 animate-in fade-in zoom-in-95 duration-150">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 shrink-0 mt-0.5">
+                    <ActionIcon className={`w-5 h-5 shrink-0 ${config.iconClass}`} />
+                  </div>
+                  <div className="min-w-0">
+                    <h3
+                      id="safety-confirm-modal-title"
+                      className="text-sm font-bold text-slate-900 dark:text-white leading-snug"
+                    >
+                      {config.title}
+                    </h3>
+                    <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
+                      {config.termLabel}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => setSafetyConfirmAction(null)}
+                  aria-label="ปิดหน้าต่าง"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <ul className="space-y-2 rounded-xl bg-slate-50 dark:bg-[#101822] border border-slate-200/80 dark:border-slate-800 p-3.5 text-xs text-slate-700 dark:text-slate-300 leading-relaxed list-disc pl-7">
+                {config.bullets.map((bullet, idx) => (
+                  <li key={idx}>{bullet}</li>
+                ))}
+              </ul>
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/90 dark:border-slate-800">
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => setSafetyConfirmAction(null)}
+                  className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  ยกเลิก
+                </button>
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={config.onConfirm}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer disabled:opacity-50 ${config.confirmClass}`}
+                >
+                  {isBusy && <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />}
+                  <span>{config.confirmLabel}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Phase 11.1: School Subject Catalog Modal */}
       <SubjectCatalogModal
