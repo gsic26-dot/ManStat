@@ -364,21 +364,11 @@ export const ViewRegStanding: React.FC = () => {
     <div className="space-y-6">
       {/* Header & Controls */}
       <div className="bg-white dark:bg-[#141b24] p-5 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 transition-colors duration-200">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 min-w-0">
           <Medal className="w-5 h-5 text-amber-500 dark:text-amber-400 shrink-0" />
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
-                ทะเบียนวิทยฐานะ
-              </h2>
-              <span className="text-xs font-mono font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                เฉพาะข้าราชการครู {civilServants.length} ท่าน
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              ทะเบียนวิทยฐานะและการแต่งตั้งให้มีหรือเลื่อนวิทยฐานะตามมาตรฐานตำแหน่ง ก.ค.ศ.
-            </p>
-          </div>
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white whitespace-nowrap">
+            ทะเบียนวิทยฐานะ
+          </h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">

@@ -1705,14 +1705,11 @@ export const ViewTimetable: React.FC = () => {
       <div className="bg-white dark:bg-[#121822] p-5 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 shadow-sm transition-colors duration-200">
         {/* Tier 1: Page Title & Time Context (Flush Right) */}
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="min-w-0">
-            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <CalendarRange className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
-              <span>ตารางสอนและชั่วโมงสอน</span>
+          <div className="flex items-center gap-2 min-w-0">
+            <CalendarRange className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white whitespace-nowrap">
+              ตารางสอนและชั่วโมงสอน
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 truncate">
-              บริหารจัดการตารางเรียน ป.1–ม.3, แผนการสอน และสรุปชั่วโมงตามเกณฑ์ ว 9/2564
-            </p>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">

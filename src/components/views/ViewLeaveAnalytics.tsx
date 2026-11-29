@@ -168,14 +168,11 @@ export function ViewLeaveAnalytics() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-white dark:bg-[#141b24] p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm transition-colors duration-200">
-        <div className="space-y-1">
-          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
-            <span>กราฟสถิติและบทวิเคราะห์การลา</span>
+        <div className="flex items-center gap-2 min-w-0">
+          <TrendingUp className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white whitespace-nowrap">
+            รายงานและสถิติวันลา
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            ภาพรวมความสม่ำเสมอในการปฏิบัติงาน แนวโน้มการลา และเกณฑ์สำนักนายกรัฐมนตรี
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">

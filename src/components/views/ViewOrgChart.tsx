@@ -437,16 +437,11 @@ export const ViewOrgChart: React.FC = () => {
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* 1. Header Strip with Academic Year Selector */}
       <div className="bg-white dark:bg-[#141b24] p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors duration-200">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 min-w-0">
           <Layers className="w-5 h-5 text-sky-500 shrink-0" />
-          <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-              ผังโครงสร้างการบริหารงานสถานศึกษา
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              เชื่อมโยงโครงสร้าง 4 ฝ่ายงานและหน้าที่ความรับผิดชอบจากฐานข้อมูลภาระงานแบบเรียลไทม์
-            </p>
-          </div>
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white whitespace-nowrap">
+            โครงสร้างการบริหารงาน
+          </h2>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
