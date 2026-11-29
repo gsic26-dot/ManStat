@@ -586,20 +586,37 @@ export function calculateTeacherWeeklyLoads(
     }
   }
 
+  const getTeacherSlotsWithFallback = (teacher: TeacherRecord): TimetableSlot[] => {
+    const byId = slotMapByTeacher.get(teacher.id) || [];
+    const empCode = (teacher.employeeCode || '').trim();
+    if (!empCode || empCode === teacher.id) return byId;
+    const byCode = slotMapByTeacher.get(empCode) || [];
+    if (byCode.length === 0) return byId;
+    const seen = new Set(byId.map((s) => s.id));
+    return [...byId, ...byCode.filter((s) => !seen.has(s.id))];
+  };
+
+  const getTeacherKgHoursWithFallback = (teacher: TeacherRecord): number => {
+    const byId = kgHoursByTeacher.get(teacher.id) || 0;
+    const empCode = (teacher.employeeCode || '').trim();
+    if (byId > 0 || !empCode || empCode === teacher.id) return byId;
+    return kgHoursByTeacher.get(empCode) || 0;
+  };
+
   return teachers
     .filter((teacher) => {
       if (isEligibleForTeaching(teacher)) return true;
       // Preserve data integrity if a legacy slot explicitly references an ineligible staff member
       return (
-        (slotMapByTeacher.get(teacher.id)?.length || 0) > 0 ||
-        (kgHoursByTeacher.get(teacher.id) || 0) > 0
+        getTeacherSlotsWithFallback(teacher).length > 0 ||
+        getTeacherKgHoursWithFallback(teacher) > 0
       );
     })
     .map((teacher) => {
       const pos = teacher.position || '';
       const isDirector = pos.includes('ผู้อำนวยการ') || pos.includes('ผู้บริหาร');
       const isSupport = !isDirector && getStaffBranch(teacher) === 'support';
-      const teacherSlots = slotMapByTeacher.get(teacher.id) || [];
+      const teacherSlots = getTeacherSlotsWithFallback(teacher);
 
       let coreAndElectiveHours = 0;
       let activityHours = 0;
@@ -630,7 +647,7 @@ export function calculateTeacherWeeklyLoads(
       const roundedCore = roundHours(coreAndElectiveHours);
       const roundedActivity = roundHours(activityHours);
       const roundedHomeroom = roundHours(homeroomHours);
-      const roundedKg = roundHours(kgHoursByTeacher.get(teacher.id) || 0);
+      const roundedKg = roundHours(getTeacherKgHoursWithFallback(teacher));
       const teachingHoursExclHomeroom = roundHours(roundedCore + roundedActivity + roundedKg);
       const totalHoursInclHomeroom = roundHours(teachingHoursExclHomeroom + roundedHomeroom);
       // Phase 13.3 (P1-10): Official Thai OBEC ว 9/2564 minimum threshold: >= 6 hrs/wk for Directors/Deputies, >= 12 hrs/wk for teachers

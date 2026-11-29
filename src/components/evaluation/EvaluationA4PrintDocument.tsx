@@ -194,7 +194,19 @@ export function EvaluationA4PrintDocument({
   }
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-300 dark:bg-slate-900 text-black print:static print:bg-white print:overflow-visible font-['Sarabun',sans-serif]">
+    <div
+      id="evaluation-print-root"
+      className="fixed inset-0 z-50 overflow-y-auto bg-slate-300 dark:bg-slate-900 text-black print:static print:bg-white print:overflow-visible font-['Sarabun',sans-serif]"
+    >
+      {/* Phase 13.4 (P1-12): Scoped A4 Portrait print isolation so workspace behind modal never prints */}
+      <style>{`
+        @media print {
+          @page { size: A4 portrait; margin: 15mm 15mm 15mm 18mm; }
+          body * { visibility: hidden !important; }
+          #evaluation-print-root, #evaluation-print-root * { visibility: visible !important; }
+          #evaluation-print-root { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; }
+        }
+      `}</style>
       {/* ------------------------------------------------------------------ */}
       {/* Sticky Screen Navigation Bar (Hidden during Print)                 */}
       {/* ------------------------------------------------------------------ */}

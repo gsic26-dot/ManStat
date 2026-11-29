@@ -279,12 +279,13 @@ export default function AdminPage() {
   const refreshAuditLogs = useCallback(async () => {
     try {
       const res = await fetch('/api/admin/audit', { cache: 'no-store' });
-      const data = await res.json();
-      if (data.success && Array.isArray(data.data)) {
+      if (!res.ok) return;
+      const data = await res.json().catch(() => null);
+      if (data?.success && Array.isArray(data.data)) {
         setAuditLogs(data.data);
       }
-    } catch {
-      // silent
+    } catch (err) {
+      console.warn('[AdminCenter] Failed to refresh audit logs:', err);
     }
   }, []);
 

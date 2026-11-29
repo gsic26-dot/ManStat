@@ -501,17 +501,7 @@ export function ViewSalaryHistory({
     }
   };
 
-  // Close confirmation modal on Escape key
-  useEffect(() => {
-    if (!pendingStatusChange) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setPendingStatusChange(null);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [pendingStatusChange]);
+  // Phase 13.4 (P2-09): Modal Close Lock enforced (no Escape / backdrop close)
 
   // Intercept clicks on the 3-state control — do nothing if already active, otherwise open confirmation modal
   const handleInitiateRoundStatusChange = (newStatus: EvaluationRoundStatus) => {
@@ -1191,12 +1181,8 @@ export function ViewSalaryHistory({
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/75 backdrop-blur-xs transition-opacity animate-in fade-in duration-150 print:hidden"
           role="dialog"
           aria-modal="true"
-          onClick={() => setPendingStatusChange(null)}
         >
-          <div
-            className="w-full max-w-md bg-white dark:bg-[#141b24] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xl p-6 space-y-5 text-left transition-all transform scale-100 animate-in zoom-in-95 duration-150"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="w-full max-w-md bg-white dark:bg-[#141b24] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xl p-6 space-y-5 text-left transition-all transform scale-100 animate-in zoom-in-95 duration-150">
             {/* Header with Icon & Title */}
             <div className="flex items-start gap-3.5">
               <div

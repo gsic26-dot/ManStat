@@ -56,6 +56,7 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
   const [rejectRemarkInput, setRejectRemarkInput] = useState('');
   const [deleteModalReq, setDeleteModalReq] = useState<LeaveRequestRecord | null>(null);
   const [isActionLoading, setIsActionLoading] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const canManage = isAdminRole(currentRole);
 
@@ -131,6 +132,7 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
 
   const handleApprove = async (id: string) => {
     if (!canManage) return;
+    setActionError(null);
     setIsActionLoading(true);
     try {
       const res = await fetch('/api/admin/leave', {
@@ -144,7 +146,10 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
         }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok || !json.success) return;
+      if (!res.ok || !json.success) {
+        setActionError(json.error || `ไม่สามารถอนุมัติคำร้องขอลาได้ (HTTP ${res.status})`);
+        return;
+      }
 
       setRequests((prev) =>
         prev.map((r) =>
@@ -172,7 +177,7 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
       }
       onLeaveMutated?.();
     } catch {
-      // ignore
+      setActionError('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่ออนุมัติคำร้องขอลาได้ กรุณาลองใหม่อีกครั้ง');
     } finally {
       setIsActionLoading(false);
     }
@@ -182,6 +187,7 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
     if (!canManage || !rejectModalReq) return;
     const id = rejectModalReq.id;
     const remark = `ไม่อนุมัติ: ${rejectRemarkInput.trim() || 'ภาระงานไม่เอื้ออำนวย'}`;
+    setActionError(null);
     setIsActionLoading(true);
     try {
       const res = await fetch('/api/admin/leave', {
@@ -195,7 +201,10 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
         }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok || !json.success) return;
+      if (!res.ok || !json.success) {
+        setActionError(json.error || `ไม่สามารถปฏิเสธคำร้องขอลาได้ (HTTP ${res.status})`);
+        return;
+      }
 
       setRequests((prev) =>
         prev.map((r) =>
@@ -225,7 +234,7 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
       setRejectRemarkInput('');
       onLeaveMutated?.();
     } catch {
-      // ignore
+      setActionError('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อปฏิเสธคำร้องขอลาได้ กรุณาลองใหม่อีกครั้ง');
     } finally {
       setIsActionLoading(false);
     }
@@ -249,7 +258,7 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
       setDeleteModalReq(null);
       onLeaveMutated?.();
     } catch {
-      // ignore
+      setActionError('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อลบคำร้องขอลาได้ กรุณาลองใหม่อีกครั้ง');
     } finally {
       setIsActionLoading(false);
     }
@@ -264,6 +273,23 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">รายการคำร้องและประวัติการลา</h2>
         </div>
       </div>
+
+      {/* Phase 13.4 (P1-11): Surface API / network errors instead of silent failure */}
+      {actionError && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/80 text-rose-700 dark:text-rose-300 text-xs font-medium"
+        >
+          <span>{actionError}</span>
+          <button
+            type="button"
+            onClick={() => setActionError(null)}
+            className="px-2 py-0.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 font-semibold cursor-pointer shrink-0"
+          >
+            ปิด
+          </button>
+        </div>
+      )}
 
       {/* Filter and Search Bar (Standard 40px Height) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">

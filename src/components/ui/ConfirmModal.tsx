@@ -26,17 +26,6 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   onConfirm,
   onCancel,
 }) => {
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isLoading) {
-        onCancel();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isLoading, onCancel]);
-
   if (!isOpen) return null;
 
   const isDanger = variant === 'danger';
@@ -47,12 +36,8 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
       aria-modal="true"
       aria-labelledby="confirm-modal-title"
       className="fixed inset-0 z-[70] flex items-center justify-center bg-black/65 dark:bg-black/75 backdrop-blur-xs p-4"
-      onClick={() => !isLoading && onCancel()}
     >
-      <div
-        className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-slate-800 dark:text-slate-200 animate-in fade-in zoom-in-95 duration-150"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-slate-800 dark:text-slate-200 animate-in fade-in zoom-in-95 duration-150">
         <div className="flex items-start justify-between gap-3">
           <div
             className={`flex items-center gap-2 font-bold text-sm ${

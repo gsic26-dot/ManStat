@@ -121,26 +121,28 @@ export const UserSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ 
       // Fetch global school defaults from Server DB API (never override user's explicit local theme)
       try {
         const res = await fetch('/api/admin/settings', { cache: 'no-store' });
-        const json = await res.json();
-        if (json.success && json.data && isMounted) {
-          const s = json.data;
-          setPreferences((prev) => {
-            const next: UserPreferences = {
-              ...prev,
-              preferred_view: prev.preferred_view || s.preferredView || 'table',
-              compact_mode: s.compactMode !== undefined ? s.compactMode : prev.compact_mode,
-              mask_citizen_id: s.maskCitizenId !== undefined ? s.maskCitizenId : prev.mask_citizen_id,
-            };
-            if (!hasExplicitLocalTheme && s.themeMode) {
-              next.theme_mode = s.themeMode;
-              setThemeMode(s.themeMode);
-            }
-            return next;
-          });
-          setSyncStatus('synced');
+        if (res.ok) {
+          const json = await res.json().catch(() => null);
+          if (json?.success && json.data && isMounted) {
+            const s = json.data;
+            setPreferences((prev) => {
+              const next: UserPreferences = {
+                ...prev,
+                preferred_view: prev.preferred_view || s.preferredView || 'table',
+                compact_mode: s.compactMode !== undefined ? s.compactMode : prev.compact_mode,
+                mask_citizen_id: s.maskCitizenId !== undefined ? s.maskCitizenId : prev.mask_citizen_id,
+              };
+              if (!hasExplicitLocalTheme && s.themeMode) {
+                next.theme_mode = s.themeMode;
+                setThemeMode(s.themeMode);
+              }
+              return next;
+            });
+            setSyncStatus('synced');
+          }
         }
-      } catch {
-        // continue to Supabase
+      } catch (err) {
+        console.warn('[UserSettings] Could not fetch /api/admin/settings, using local defaults:', err);
       }
 
       // Check Supabase Auth

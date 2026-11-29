@@ -121,9 +121,9 @@ export async function middleware(request: NextRequest) {
 
   // 7. Strict Role-Based Access Control (RBAC) for /admin/*
   if (pathname.startsWith('/admin')) {
-    // Resolve user role with safe default 'teacher' (NEVER fallback to superuser, NEVER trust unsigned cookie if token is invalid)
+    // SECURITY (Phase 13.4 P2-05): Read immutable app_metadata.role (NEVER mutable user_metadata.role)
     const userRole: UserRole =
-      (user?.user_metadata?.role as UserRole) ||
+      (user?.app_metadata?.role as UserRole) ||
       (sessionVerification.valid ? (sessionVerification.payload?.role as UserRole) : undefined) ||
       (user ? authRoleCookie : undefined) ||
       'teacher';

@@ -197,7 +197,8 @@ export default function DashboardPage() {
     }
     try {
       const acRes = await fetch('/api/admin/academic?schoolId=30030099', { cache: 'no-store' });
-      const acJson = await acRes.json();
+      if (!acRes.ok) return;
+      const acJson = await acRes.json().catch(() => null);
       const periods = acJson?.data?.fiscalPeriods;
       if (!acJson?.success || !Array.isArray(periods) || periods.length === 0) return;
       const activePeriod = periods.find((p: any) => p.isActive) || periods[0];
@@ -207,12 +208,15 @@ export default function DashboardPage() {
         `/api/admin/evaluations?year=${activePeriod.fiscalYearTh}&round=${activePeriod.roundNo}`,
         { cache: 'no-store' }
       );
-      const evJson = await evRes.json();
+      if (!evRes.ok) return;
+      const evJson = await evRes.json().catch(() => null);
       if (evJson?.success && Array.isArray(evJson.data)) {
         const count = evJson.data.filter((e: any) => e.status === 'self_submitted').length;
         setPendingEvalReviewCount(count);
       }
-    } catch {}
+    } catch (err) {
+      console.warn('[Dashboard] Failed to load pending evaluation review count:', err);
+    }
   }, [currentRole, currentUser?.position, currentUser?.department]);
 
   useEffect(() => {
@@ -228,46 +232,54 @@ export default function DashboardPage() {
 
   const loadLeaveList = useCallback(() => {
     fetch('/api/admin/leave', { cache: 'no-store' })
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((res) => {
-        if (res.success && Array.isArray(res.data)) {
+        if (res?.success && Array.isArray(res.data)) {
           setLeaveList(res.data);
         }
       })
-      .catch(() => {});
+      .catch((err) => {
+        console.warn('[Dashboard] Failed to load leave list:', err);
+      });
   }, []);
 
   useEffect(() => {
     let isMounted = true;
     fetch('/api/admin/staff', { cache: 'no-store' })
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((res) => {
-        if (res.success && Array.isArray(res.data) && isMounted) {
+        if (res?.success && Array.isArray(res.data) && isMounted) {
           setStaffList(res.data);
         }
       })
-      .catch(() => {})
+      .catch((err) => {
+        console.warn('[Dashboard] Failed to load staff list:', err);
+      })
       .finally(() => {
         if (isMounted) setIsStaffLoading(false);
       });
 
     fetch('/api/admin/school', { cache: 'no-store' })
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((res) => {
-        if (res.success && res.data && isMounted) {
+        if (res?.success && res.data && isMounted) {
           setSchoolInfo(res.data);
         }
       })
-      .catch(() => {});
+      .catch((err) => {
+        console.warn('[Dashboard] Failed to load school info:', err);
+      });
 
     fetch('/api/admin/holidays', { cache: 'no-store' })
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((res) => {
-        if (res.success && Array.isArray(res.data) && isMounted) {
+        if (res?.success && Array.isArray(res.data) && isMounted) {
           setHolidays(res.data);
         }
       })
-      .catch(() => {});
+      .catch((err) => {
+        console.warn('[Dashboard] Failed to load holidays:', err);
+      });
 
     loadLeaveList();
 

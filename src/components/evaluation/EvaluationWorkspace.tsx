@@ -456,17 +456,7 @@ export function EvaluationWorkspace({
     }
   };
 
-  // Escape key dismissal for confirmation modal (disabled while saving)
-  useEffect(() => {
-    if (!pendingAction) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isSaving) {
-        setPendingAction(null);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [pendingAction, isSaving]);
+  // Phase 13.4 (P2-09): Modal Close Lock enforced (no Escape / backdrop close)
 
   const effectiveTermsAcceptedAt = persistedTermsAcceptedAt || pendingTermsAcceptedAt;
 
@@ -1700,14 +1690,8 @@ export function EvaluationWorkspace({
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/75 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
-          onClick={() => {
-            if (!isSaving) setPendingAction(null);
-          }}
         >
-          <div
-            className="w-full max-w-md bg-white dark:bg-[#141b24] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xl p-6 space-y-4 text-left"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="w-full max-w-md bg-white dark:bg-[#141b24] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xl p-6 space-y-4 text-left">
             {pendingAction === 'finalize_evaluation' ? (
               <>
                 <div className="flex items-start gap-3">

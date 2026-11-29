@@ -152,9 +152,25 @@ input::-ms-clear {
    Official Civil Service Evaluation A4 Print Stylesheet (ก.ค.ศ. / สพฐ.)
    ========================================================================== */
 @media print {
+  /* Phase 13.4 (P1-12): Neutral default A4 size without forcing portrait over landscape print views */
   @page {
-    size: A4 portrait;
+    size: A4;
     margin: 15mm 15mm 15mm 18mm;
+  }
+
+  /* Reusable isolation hook for modal print documents */
+  body.printing-modal * {
+    visibility: hidden !important;
+  }
+  body.printing-modal .print-modal-root,
+  body.printing-modal .print-modal-root * {
+    visibility: visible !important;
+  }
+  body.printing-modal .print-modal-root {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
   }
 
   html, body {

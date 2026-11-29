@@ -330,7 +330,10 @@ export function getAuthCookieOptions(
   urlString?: string,
   rememberMe: boolean = false
 ): AuthCookieOptions {
-  const secure = isHttpsConnection(headers, urlString);
+  // SECURITY (Phase 13.4 P3-02): Always enforce Secure flag in production regardless of proxy headers
+  const secure =
+    (typeof process !== 'undefined' && process.env?.NODE_ENV === 'production') ||
+    isHttpsConnection(headers, urlString);
 
   return {
     httpOnly: true,
@@ -348,7 +351,9 @@ export function getClearCookieOptions(
   headers?: Headers | null,
   urlString?: string
 ): AuthCookieOptions {
-  const secure = isHttpsConnection(headers, urlString);
+  const secure =
+    (typeof process !== 'undefined' && process.env?.NODE_ENV === 'production') ||
+    isHttpsConnection(headers, urlString);
 
   return {
     httpOnly: true,

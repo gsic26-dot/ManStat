@@ -64,18 +64,7 @@ export const EvaluationAgreementModal: React.FC<EvaluationAgreementModalProps> =
     }
   }, [isOpen]);
 
-  // Escape key to cancel (disabled while submitting)
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isSubmitting) {
-        onCancel();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isSubmitting, onCancel]);
-
+  // Phase 13.4 (P2-09): Modal Close Lock enforced (no Escape / backdrop close)
   if (!isOpen) return null;
 
   return (
@@ -83,11 +72,6 @@ export const EvaluationAgreementModal: React.FC<EvaluationAgreementModalProps> =
       role="dialog"
       aria-modal="true"
       aria-labelledby="evaluation-agreement-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isSubmitting) {
-          onCancel();
-        }
-      }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 dark:bg-black/75 backdrop-blur-xs p-4 overflow-y-auto print:hidden"
     >
       <div className="w-full max-w-lg bg-white dark:bg-[#121822] border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-2xl p-5 sm:p-6 space-y-5 text-slate-800 dark:text-slate-200 animate-in fade-in zoom-in-95 duration-150">

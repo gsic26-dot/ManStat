@@ -507,7 +507,18 @@ export function ViewOfficialReports() {
             .print\\:hidden, nav, header, aside {
               display: none !important;
             }
+            /* Phase 13.4 (P1-12): Isolate official leave summary print sheet from background chrome */
+            body * {
+              visibility: hidden !important;
+            }
+            #print-leave-summary,
+            #print-leave-summary * {
+              visibility: visible !important;
+            }
             #print-leave-summary {
+              position: absolute !important;
+              left: 0 !important;
+              top: 0 !important;
               display: block !important;
               background: #ffffff !important;
               background-color: #ffffff !important;

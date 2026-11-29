@@ -1207,18 +1207,20 @@ export async function dbSaveSchoolInfo(info: Partial<SchoolInfoRecord>): Promise
         { key: 'วันที่อ้างอิงข้อมูลนักเรียน', val: merged.studentDataDate || '' },
       ];
 
-      for (const entry of verticalEntries) {
-        const { error: upErr } = await supabase.from('school_info').upsert(entry, { onConflict: 'key' });
-        if (upErr) {
-          throw new Error(`ไม่สามารถบันทึกข้อมูล ${entry.key} ลง Supabase ได้: ${upErr.message}`);
-        }
+      // Phase 13.4 (P1-13): Batch upsert school_info key/val entries in a single round-trip
+      const { error: upErr } = await supabase
+        .from('school_info')
+        .upsert(verticalEntries, { onConflict: 'key' });
+      if (upErr) {
+        throw new Error(`ไม่สามารถบันทึกข้อมูลสถานศึกษาลง Supabase ได้: ${upErr.message}`);
       }
 
-      // Sync active_classes table if updated
-      if (Array.isArray(info.activeClasses)) {
-        for (const cls of info.activeClasses) {
-          await supabase.from('active_classes').upsert({ class_name: cls }, { onConflict: 'class_name' });
-        }
+      // Sync active_classes table in a single batch upsert if updated
+      if (Array.isArray(info.activeClasses) && info.activeClasses.length > 0) {
+        const classRows = Array.from(new Set(info.activeClasses)).map((cls) => ({
+          class_name: cls,
+        }));
+        await supabase.from('active_classes').upsert(classRows, { onConflict: 'class_name' });
       }
 
       return merged;
@@ -1367,26 +1369,23 @@ export async function dbUpsertTeacher(teacher: TeacherRecord): Promise<TeacherRe
       throw new Error(`ไม่สามารถบันทึกข้อมูลบุคลากรลง Supabase ได้: ${error.message}`);
     }
 
-    // Keep history_licenses in sync if configured
+    // Keep history_licenses in sync via single batch upsert (Phase 13.4 P1-13)
     if (Array.isArray(teacher.licenses) && teacher.licenses.length > 0) {
       try {
-        for (let i = 0; i < teacher.licenses.length; i++) {
-          const lic = teacher.licenses[i];
-          const recId = `LIC-${teacher.id}-${i + 1}`;
-          await supabase.from('history_licenses').upsert(
-            {
-              record_id: recId,
-              emp_id: teacher.id,
-              license_category: lic.category,
-              license_type: lic.type,
-              license_number: lic.number,
-              issue_date: lic.issueDate,
-              expiry_date: lic.expiryDate,
-              timestamp: new Date().toISOString(),
-            },
-            { onConflict: 'record_id' }
-          );
-        }
+        const nowIso = new Date().toISOString();
+        const licenseRows = teacher.licenses.map((lic, i) => ({
+          record_id: `LIC-${teacher.id}-${i + 1}`,
+          emp_id: teacher.id,
+          license_category: lic.category,
+          license_type: lic.type,
+          license_number: lic.number,
+          issue_date: lic.issueDate,
+          expiry_date: lic.expiryDate,
+          timestamp: nowIso,
+        }));
+        await supabase
+          .from('history_licenses')
+          .upsert(licenseRows, { onConflict: 'record_id' });
       } catch (licSyncErr) {
         console.warn('[dbUpsertTeacher] Note: could not sync to history_licenses:', licSyncErr);
       }
@@ -3147,6 +3146,54 @@ export async function dbSnapshotStaffForFiscalPeriod(
   fiscalPeriodId: string,
   staffList: TeacherRecord[]
 ): Promise<SalaryPromotionRecord[]> {
+  if (staffList.length === 0) return [];
+
+  // Phase 13.4 (P1-13): Single batch upsert in Supabase instead of N+1 sequential loop
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseAdmin();
+    const nowIso = new Date().toISOString();
+    const payloads = staffList.map((staff) => ({
+      fiscal_period_id: fiscalPeriodId,
+      staff_id: staff.id,
+      position_snapshot: staff.position || 'ครูผู้สอน',
+      standing_snapshot: staff.academicStanding || '-',
+      salary_before: 0,
+      calculation_base: 0,
+      promotion_percent: 0,
+      salary_after: 0,
+      order_no: '',
+      order_date: null,
+      notes: '',
+      updated_at: nowIso,
+    }));
+
+    const { data, error } = await supabase
+      .from('salary_promotion_records')
+      .upsert(payloads, { onConflict: 'fiscal_period_id,staff_id' })
+      .select();
+
+    if (error) {
+      throw new Error(`ไม่สามารถสร้างข้อมูล Snapshot เลื่อนเงินเดือนได้: ${error.message}`);
+    }
+
+    return (data || []).map((row: any) => ({
+      id: row.id,
+      fiscalPeriodId: row.fiscal_period_id,
+      staffId: row.staff_id,
+      positionSnapshot: row.position_snapshot,
+      standingSnapshot: row.standing_snapshot,
+      salaryBefore: Number(row.salary_before),
+      calculationBase: Number(row.calculation_base),
+      promotionPercent: Number(row.promotion_percent),
+      salaryAfter: Number(row.salary_after),
+      orderNo: row.order_no || '',
+      orderDate: row.order_date || null,
+      notes: row.notes || '',
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    }));
+  }
+
   const records: SalaryPromotionRecord[] = [];
   for (const staff of staffList) {
     const record = await dbSaveSalaryPromotionRecord({

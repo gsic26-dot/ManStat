@@ -808,12 +808,8 @@ export function ViewRegScout() {
           role="dialog"
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-          onClick={() => !isSaving && setDeletingScout(null)}
         >
-          <div
-            className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-slate-800 dark:text-slate-200"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-slate-800 dark:text-slate-200">
             <div className="flex items-center gap-2.5 text-rose-600 dark:text-rose-400 font-bold text-sm">
               <AlertCircle className="w-5 h-5 shrink-0" />
               <span>ยืนยันการลบข้อมูลวุฒิทางลูกเสือ</span>

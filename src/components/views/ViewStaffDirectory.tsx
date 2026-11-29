@@ -93,15 +93,6 @@ export const ViewStaffDirectory: React.FC = () => {
   const [currentRole, setCurrentRole] = useState<string>('teacher');
 
   useEffect(() => {
-    if (!selectedTeacher) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedTeacher(null);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedTeacher]);
-
-  useEffect(() => {
     if (typeof window !== 'undefined') {
       try {
         const storedRole = localStorage.getItem('manstat_auth_role');
@@ -922,12 +913,8 @@ export const ViewStaffDirectory: React.FC = () => {
           role="dialog"
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 dark:bg-black/80 backdrop-blur-sm p-4 overflow-y-auto"
-          onClick={() => setSelectedTeacher(null)}
         >
-          <div
-            className="w-full max-w-xl bg-white dark:bg-[#171a21] border border-slate-200 dark:border-[#2a475e] rounded-2xl shadow-2xl p-6 text-slate-900 dark:text-slate-100 animate-in fade-in zoom-in-95 duration-150"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="w-full max-w-xl bg-white dark:bg-[#171a21] border border-slate-200 dark:border-[#2a475e] rounded-2xl shadow-2xl p-6 text-slate-900 dark:text-slate-100 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3.5 border-b border-slate-200 dark:border-slate-700 mb-4">
               <div className="flex items-center gap-2.5">
                 <GraduationCap className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
