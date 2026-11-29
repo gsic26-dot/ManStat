@@ -24,6 +24,7 @@ import {
   type StaffModalTabKey,
   type StaffQuickJumpView,
 } from '@/components/admin/StaffEditModal';
+import { ResetPasswordModal } from '@/components/admin/ResetPasswordModal';
 import type { WorkloadItem } from '@/lib/data/schoolData';
 import {
   ShieldAlert,
@@ -33,6 +34,7 @@ import {
   UserCheck,
   CheckCircle2,
   Lock,
+  KeyRound,
   Building,
   Calendar,
   PlusCircle,
@@ -211,6 +213,8 @@ export default function AdminPage() {
   const [teachers, setTeachers] = useState<TeacherRecord[]>([]);
   const [workloads, setWorkloads] = useState<WorkloadItem[]>([]);
   const [staffSearch, setStaffSearch] = useState('');
+  const [staffMissingPasswordOnly, setStaffMissingPasswordOnly] = useState(false);
+  const [resetPasswordTarget, setResetPasswordTarget] = useState<TeacherRecord | null>(null);
   const [expandedStaffId, setExpandedStaffId] = useState<string | null>(null);
   const [expandedBoardId, setExpandedBoardId] = useState<string | null>(null);
   const [expandedLogId, setExpandedLogId] = useState<string | null>(null);
@@ -1181,13 +1185,22 @@ export default function AdminPage() {
     });
   };
 
-  const filteredTeachers = teachers.filter(
-    (t) =>
-      t.name.toLowerCase().includes(staffSearch.toLowerCase()) ||
-      t.employeeCode.toLowerCase().includes(staffSearch.toLowerCase()) ||
-      t.position.toLowerCase().includes(staffSearch.toLowerCase()) ||
-      t.department.toLowerCase().includes(staffSearch.toLowerCase())
+  const missingPasswordCount = useMemo(
+    () => teachers.filter((t) => !t.hasPassword).length,
+    [teachers]
   );
+
+  const filteredTeachers = teachers.filter((t) => {
+    if (staffMissingPasswordOnly && t.hasPassword) return false;
+    const q = staffSearch.toLowerCase();
+    if (!q) return true;
+    return (
+      t.name.toLowerCase().includes(q) ||
+      t.employeeCode.toLowerCase().includes(q) ||
+      t.position.toLowerCase().includes(q) ||
+      t.department.toLowerCase().includes(q)
+    );
+  });
 
   const sortedTeacherGroups = useMemo(() => {
     return groupAndSortTeachers(filteredTeachers);
@@ -1373,16 +1386,31 @@ export default function AdminPage() {
                 />
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setStaffMissingPasswordOnly((prev) => !prev)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                    staffMissingPasswordOnly
+                      ? 'bg-amber-500 text-white border-amber-500'
+                      : missingPasswordCount > 0
+                      ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200/90 dark:border-amber-800/70 hover:bg-amber-100 dark:hover:bg-amber-950/70'
+                      : 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/60'
+                  }`}
+                  title="กรองเฉพาะบุคลากรที่ยังไม่ได้ตั้งค่ารหัสผ่าน"
+                >
+                  <KeyRound className="w-3.5 h-3.5 shrink-0" />
+                  <span>ยังไม่ตั้งรหัสผ่าน ({missingPasswordCount} ท่าน)</span>
+                </button>
                 <span className="text-xs text-slate-400 font-mono">
-                  {staffSearch.trim()
+                  {staffSearch.trim() || staffMissingPasswordOnly
                     ? `แสดง ${filteredTeachers.length} จาก ${teachers.length} ท่าน`
                     : `ทั้งหมด ${teachers.length} ท่าน`}
                 </span>
                 <button
                   type="button"
                   onClick={handleOpenAddStaff}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium border border-transparent transition-colors duration-200"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium border border-transparent transition-colors duration-200 cursor-pointer"
                 >
                   <UserPlus className="w-4 h-4 shrink-0" />
                   <span>เพิ่มบุคลากร</span>
@@ -1485,32 +1513,59 @@ export default function AdminPage() {
                                       )}
                                     </td>
                                     <td className="px-4 py-3.5 text-center whitespace-nowrap">
-                                      {t.accessLevel === 'Superuser' || t.role === 'superuser' ? (
-                                        <div className="inline-flex items-center gap-1.5">
-                                          <span className="w-1.5 h-1.5 rounded-full bg-violet-400 shrink-0" />
-                                          <span className="text-violet-600 dark:text-violet-300 font-medium text-sm">
-                                            Superuser
+                                      <div className="inline-flex flex-col items-center gap-1">
+                                        {t.accessLevel === 'Superuser' || t.role === 'superuser' ? (
+                                          <div className="inline-flex items-center gap-1.5">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-violet-400 shrink-0" />
+                                            <span className="text-violet-600 dark:text-violet-300 font-medium text-sm">
+                                              Superuser
+                                            </span>
+                                          </div>
+                                        ) : t.accessLevel === 'Admin' || t.role === 'hr_admin' ? (
+                                          <div className="inline-flex items-center gap-1.5">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
+                                            <span className="text-sky-600 dark:text-sky-300 font-medium text-sm">
+                                              Admin
+                                            </span>
+                                          </div>
+                                        ) : (
+                                          <span className="text-slate-400 text-sm">
+                                            Teacher
                                           </span>
-                                        </div>
-                                      ) : t.accessLevel === 'Admin' || t.role === 'hr_admin' ? (
-                                        <div className="inline-flex items-center gap-1.5">
-                                          <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
-                                          <span className="text-sky-600 dark:text-sky-300 font-medium text-sm">
-                                            Admin
+                                        )}
+                                        {t.hasPassword ? (
+                                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60">
+                                            ตั้งรหัสแล้ว
                                           </span>
-                                        </div>
-                                      ) : (
-                                        <span className="text-slate-400 text-sm">
-                                          Teacher
-                                        </span>
-                                      )}
+                                        ) : (
+                                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60">
+                                            ยังไม่ตั้งรหัส
+                                          </span>
+                                        )}
+                                      </div>
                                     </td>
-                                    <td className="w-36 px-4 py-3.5 text-right whitespace-nowrap">
+                                    <td className="w-40 px-4 py-3.5 text-right whitespace-nowrap">
                                       <div className="inline-flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+                                        {(currentRole === 'superuser' ||
+                                          !(t.accessLevel === 'Superuser' || t.role === 'superuser')) && (
+                                          <button
+                                            type="button"
+                                            onClick={() => setResetPasswordTarget(t)}
+                                            className={`p-1.5 rounded-md transition-colors duration-200 cursor-pointer ${
+                                              t.hasPassword
+                                                ? 'text-slate-400 dark:text-slate-500 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30'
+                                                : 'text-amber-600 dark:text-amber-400 bg-amber-50/70 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-950/60'
+                                            }`}
+                                            title="ตั้งค่า / รีเซ็ตรหัสผ่าน"
+                                            aria-label="ตั้งค่า / รีเซ็ตรหัสผ่าน"
+                                          >
+                                            <KeyRound className="w-3.5 h-3.5" />
+                                          </button>
+                                        )}
                                         <button
                                           type="button"
                                           onClick={() => handleOpenEditStaff(t)}
-                                          className="p-1.5 rounded-md text-slate-400 dark:text-slate-500 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors duration-200"
+                                          className="p-1.5 rounded-md text-slate-400 dark:text-slate-500 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors duration-200 cursor-pointer"
                                           title="ตั้งค่าและแก้ไขข้อมูลบุคลากร"
                                         >
                                           <Edit className="w-3.5 h-3.5" />
@@ -2540,14 +2595,36 @@ export default function AdminPage() {
         departments={DEPARTMENTS}
         activeClasses={ACTIVE_CLASSES}
         deriveEmploymentType={deriveEmploymentType}
+        currentRole={currentRole}
         onTabChange={setStaffModalTab}
         onChangeStaff={setSelectedStaff}
         onChangeCustomMajor={setIsCustomMajor}
         onNavigateToView={handleNavigateToView}
         onScoutSynced={handleScoutSynced}
+        onOpenResetPassword={(target) => setResetPasswordTarget(target)}
         onDeleteStaff={handleDeleteStaff}
         onSave={handleSaveStaff}
         onClose={handleRequestCloseStaffModal}
+      />
+
+      {/* Phase 14.1: 1-Click Staff Password Reset Modal (Close-Locked) */}
+      <ResetPasswordModal
+        isOpen={Boolean(resetPasswordTarget)}
+        staff={resetPasswordTarget}
+        onClose={() => setResetPasswordTarget(null)}
+        onSuccess={(staffId) => {
+          setTeachers((prev) =>
+            prev.map((item) => (item.id === staffId ? { ...item, hasPassword: true } : item))
+          );
+          setSelectedStaff((prev) =>
+            prev && prev.id === staffId ? { ...prev, hasPassword: true } : prev
+          );
+          setResetPasswordTarget((prev) =>
+            prev && prev.id === staffId ? { ...prev, hasPassword: true } : prev
+          );
+          showToast('ตั้งค่ารหัสผ่านบุคลากรเรียบร้อยแล้ว', 'success');
+          refreshAuditLogs();
+        }}
       />
 
       {/* School Board Modal (Feature-complete legacy GAS restoration) */}

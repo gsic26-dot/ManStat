@@ -347,14 +347,19 @@ export function sanitizeStaffForViewer<T extends Partial<TeacherRecord>>(
     position?: string;
     department?: string;
   } | null
-): T {
+): T & { hasPassword: boolean } {
   const safeBase: any = { ...staff };
+  const rawHash = safeBase.passwordHash ?? safeBase.password_hash;
+  safeBase.hasPassword =
+    typeof rawHash === 'string'
+      ? rawHash.trim().length > 0
+      : Boolean(safeBase.hasPassword);
   if ('passwordHash' in safeBase) delete safeBase.passwordHash;
   if ('password_hash' in safeBase) delete safeBase.password_hash;
 
   const check = canViewSensitiveData(viewer, staff);
   if (check.allowed) {
-    return safeBase as T;
+    return safeBase as T & { hasPassword: boolean };
   }
 
   const sanitized: any = {
@@ -371,7 +376,7 @@ export function sanitizeStaffForViewer<T extends Partial<TeacherRecord>>(
     delete sanitized.currentSalary;
   }
 
-  return sanitized as T;
+  return sanitized as T & { hasPassword: boolean };
 }
 
 /**

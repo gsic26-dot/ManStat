@@ -35,6 +35,8 @@ import {
   ChevronRight,
   Lock,
   Unlock,
+  KeyRound,
+  ShieldCheck,
   ExternalLink,
   CheckCircle2,
   AlertCircle,
@@ -95,11 +97,13 @@ export interface StaffEditModalProps {
   departments: string[];
   activeClasses: string[];
   deriveEmploymentType: (t: TeacherRecord) => 'civil_servant' | 'government_employee' | 'temporary_employee';
+  currentRole?: string;
   onTabChange: (tab: StaffModalTabKey) => void;
   onChangeStaff: (updated: TeacherRecord) => void;
   onChangeCustomMajor: (isCustom: boolean) => void;
   onNavigateToView: (view: StaffQuickJumpView, staffKey?: string) => void;
   onScoutSynced?: (staffId: string, highestScout: string, scoutCertNo: string) => void;
+  onOpenResetPassword?: (staff: TeacherRecord) => void;
   onDeleteStaff: (staffId: string) => void;
   onSave: () => void;
   onClose: () => void;
@@ -195,11 +199,13 @@ export const StaffEditModal: React.FC<StaffEditModalProps> = ({
   departments,
   activeClasses,
   deriveEmploymentType,
+  currentRole = 'hr_admin',
   onTabChange,
   onChangeStaff,
   onChangeCustomMajor,
   onNavigateToView,
   onScoutSynced,
+  onOpenResetPassword,
   onDeleteStaff,
   onSave,
   onClose,
@@ -1468,10 +1474,25 @@ export const StaffEditModal: React.FC<StaffEditModalProps> = ({
                 </div>
               </div>
 
-              {/* Relocated Sub-group: บัญชีและสิทธิ์ระบบ (2-Column) */}
+              {/* Relocated Sub-group: บัญชีและสิทธิ์ระบบ (2-Column + Password Status & Action) */}
               <div className="bg-slate-50 dark:bg-[#101822] p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 space-y-3">
-                <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 border-b border-slate-200/80 dark:border-slate-800 pb-2">
-                  บัญชีและสิทธิ์ระบบ
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-2">
+                  <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                    บัญชีและสิทธิ์ระบบ
+                  </span>
+                  {!isNewStaff && (
+                    staff.hasPassword ? (
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70">
+                        <ShieldCheck className="w-3 h-3 shrink-0" />
+                        <span>ตั้งรหัสผ่านแล้ว</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/70">
+                        <AlertCircle className="w-3 h-3 shrink-0" />
+                        <span>ยังไม่ตั้งรหัสผ่าน</span>
+                      </span>
+                    )
+                  )}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
@@ -1499,6 +1520,59 @@ export const StaffEditModal: React.FC<StaffEditModalProps> = ({
                       <option value="User">User (ครูและบุคลากรทั่วไป)</option>
                     </select>
                   </div>
+                </div>
+
+                {/* Phase 14.1: Password Management & Login Identifier Info */}
+                <div className="pt-2.5 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+                    <div className="font-medium text-slate-700 dark:text-slate-300">
+                      ข้อมูลสำหรับเข้าสู่ระบบ (Username):
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {staff.email?.trim() && (
+                        <span className="px-2 py-0.5 rounded-md bg-white dark:bg-[#16212e] border border-slate-200/90 dark:border-slate-700 font-mono text-slate-700 dark:text-slate-300">
+                          {staff.email.trim()}
+                        </span>
+                      )}
+                      {staff.employeeCode?.trim() && (
+                        <span className="px-2 py-0.5 rounded-md bg-white dark:bg-[#16212e] border border-slate-200/90 dark:border-slate-700 font-mono text-slate-700 dark:text-slate-300">
+                          {staff.employeeCode.trim()}
+                        </span>
+                      )}
+                      {!staff.email?.trim() && !staff.employeeCode?.trim() && (
+                        <span>ระบุอีเมลหรือรหัสประจำตัวบุคลากรเพื่อใช้เข้าสู่ระบบ</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {isNewStaff ? (
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                      บันทึกข้อมูลบุคลากรใหม่ก่อน เพื่อตั้งค่ารหัสผ่าน
+                    </span>
+                  ) : (
+                    (() => {
+                      const isTargetSuper =
+                        staff.accessLevel === 'Superuser' || staff.role === 'superuser';
+                      const canResetPwd = currentRole === 'superuser' || !isTargetSuper;
+                      if (!canResetPwd || !onOpenResetPassword) {
+                        return (
+                          <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                            สงวนสิทธิ์รีเซ็ตรหัสผ่าน Superuser
+                          </span>
+                        );
+                      }
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => onOpenResetPassword(staff)}
+                          className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium shadow-xs transition-colors cursor-pointer shrink-0"
+                        >
+                          <KeyRound className="w-3.5 h-3.5 shrink-0" />
+                          <span>ตั้งค่า / รีเซ็ตรหัสผ่าน</span>
+                        </button>
+                      );
+                    })()
+                  )}
                 </div>
               </div>
             </div>

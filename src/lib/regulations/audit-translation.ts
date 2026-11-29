@@ -61,6 +61,8 @@ const ACTION_MAP: Record<string, { title: string; category: AuditCategory }> = {
   UPDATE_SYSTEM_SETTINGS: { title: 'แก้ไขตั้งค่าระบบ', category: 'update' },
   CREATE_STAFF: { title: 'เพิ่มบุคลากร', category: 'update' },
   UPDATE_STAFF: { title: 'แก้ไขข้อมูลบุคลากร', category: 'update' },
+  RESET_STAFF_PASSWORD: { title: 'ตั้งค่า/รีเซ็ตรหัสผ่านบุคลากร', category: 'sensitive' },
+  CHANGE_OWN_PASSWORD: { title: 'เปลี่ยนรหัสผ่านบัญชีตนเอง', category: 'sensitive' },
   UPDATE_WORKLOAD: { title: 'แก้ไขภาระงานสอน', category: 'update' },
   CREATE_LEAVE_REQUEST: { title: 'บันทึกการลา', category: 'update' },
   UPDATE_LEAVE_REQUEST: { title: 'แก้ไขรายการลา', category: 'update' },

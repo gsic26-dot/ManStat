@@ -121,12 +121,18 @@ export function resolveEvaluationFieldsForRole<
 }
 
 /**
- * Strips `passwordHash` and `password_hash` from any staff object before returning in API responses.
+ * Strips `passwordHash` and `password_hash` from any staff object before returning in API responses,
+ * while exposing a safe boolean `hasPassword` indicator (Phase 14.1).
  */
-export function stripPasswordHash<T extends Record<string, any>>(record: T): T {
-  if (!record || typeof record !== 'object') return record;
-  const clone = { ...record };
+export function stripPasswordHash<T extends Record<string, any>>(record: T): T & { hasPassword: boolean } {
+  if (!record || typeof record !== 'object') return record as T & { hasPassword: boolean };
+  const clone: Record<string, any> = { ...record };
+  const rawHash = clone.passwordHash ?? clone.password_hash;
+  clone.hasPassword =
+    typeof rawHash === 'string'
+      ? rawHash.trim().length > 0
+      : Boolean(clone.hasPassword);
   if ('passwordHash' in clone) delete clone.passwordHash;
   if ('password_hash' in clone) delete clone.password_hash;
-  return clone;
+  return clone as T & { hasPassword: boolean };
 }

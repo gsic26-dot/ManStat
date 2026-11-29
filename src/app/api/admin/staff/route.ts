@@ -171,48 +171,67 @@ export async function POST(request: Request) {
     const saved = stripPasswordHash(await dbUpsertTeacher(staffToSave));
 
     // Record Immutable PDPA Audit Log with actual authenticated admin identity
-    const changes: string[] = [];
-    if (isNew) {
-      changes.push(`เพิ่มบุคลากรใหม่: ${updatedStaff.name} (${updatedStaff.position})`);
-    } else if (oldStaff) {
-      if (oldStaff.accessLevel !== updatedStaff.accessLevel) {
-        changes.push(`เปลี่ยนสิทธิ์: ${oldStaff.accessLevel || 'User'} -> ${updatedStaff.accessLevel}`);
-      }
-      if (oldStaff.academicStanding !== updatedStaff.academicStanding) {
-        changes.push(`เปลี่ยนวิทยฐานะ: ${oldStaff.academicStanding} -> ${updatedStaff.academicStanding}`);
-      }
-      if (oldStaff.employment_type !== updatedStaff.employment_type) {
-        changes.push(`เปลี่ยนประเภทบุคลากร: ${oldStaff.employment_type || 'civil_servant'} -> ${updatedStaff.employment_type}`);
-      }
-      if (oldStaff.position !== updatedStaff.position) {
-        changes.push(`เปลี่ยนตำแหน่ง: ${oldStaff.position} -> ${updatedStaff.position}`);
-      }
-      if (oldStaff.department !== updatedStaff.department) {
-        changes.push(`เปลี่ยนกลุ่มสาระฯ: ${oldStaff.department} -> ${updatedStaff.department}`);
-      }
-      if ((oldStaff.major || '') !== (staffToSave.major || '')) {
-        changes.push(`เปลี่ยนวิชาเอก: ${oldStaff.major || '-'} -> ${staffToSave.major || '-'}`);
-      }
-      if ((oldStaff.currentPositionDate || '') !== (staffToSave.currentPositionDate || '')) {
-        changes.push(
-          `เปลี่ยนวันที่ดำรงตำแหน่งปัจจุบัน: ${oldStaff.currentPositionDate || '-'} -> ${staffToSave.currentPositionDate || '-'}`
-        );
-      }
-      if (changes.length === 0) {
-        changes.push(`แก้ไขข้อมูลทั่วไปของ ${updatedStaff.name}`);
-      }
-    }
-
     const actorName = `${adminSession.user?.name || 'ผู้ดูแลระบบ'} (${adminSession.user?.position || 'Admin'})`;
     const actorRole = adminSession.user?.role || 'hr_admin';
+    const targetDisplayName = staffToSave.name || oldStaff?.name || staffToSave.id;
 
-    recordAuditLog(
-      isNew ? 'CREATE_STAFF' : 'UPDATE_STAFF',
-      actorName,
-      actorRole,
-      updatedStaff.name,
-      changes.join(', ')
-    );
+    // Phase 14.1: Dedicated RESET_STAFF_PASSWORD audit entry (NEVER log plaintext or hashed password)
+    if (rawNewPassword.length > 0) {
+      recordAuditLog(
+        'RESET_STAFF_PASSWORD',
+        actorName,
+        actorRole,
+        targetDisplayName,
+        `ตั้งค่า/รีเซ็ตรหัสผ่านบัญชีผู้ใช้งานสำหรับ ${targetDisplayName} (${staffToSave.employeeCode || staffToSave.id})`
+      );
+    }
+
+    const isPasswordOnlyReset =
+      !isNew &&
+      rawNewPassword.length > 0 &&
+      Object.keys(safeUpdatedStaff).every((k) => k === 'id' || k === 'employeeCode');
+
+    if (!isPasswordOnlyReset) {
+      const changes: string[] = [];
+      if (isNew) {
+        changes.push(`เพิ่มบุคลากรใหม่: ${targetDisplayName} (${staffToSave.position})`);
+      } else if (oldStaff) {
+        if (oldStaff.accessLevel !== staffToSave.accessLevel) {
+          changes.push(`เปลี่ยนสิทธิ์: ${oldStaff.accessLevel || 'User'} -> ${staffToSave.accessLevel}`);
+        }
+        if (oldStaff.academicStanding !== staffToSave.academicStanding) {
+          changes.push(`เปลี่ยนวิทยฐานะ: ${oldStaff.academicStanding} -> ${staffToSave.academicStanding}`);
+        }
+        if (oldStaff.employment_type !== staffToSave.employment_type) {
+          changes.push(`เปลี่ยนประเภทบุคลากร: ${oldStaff.employment_type || 'civil_servant'} -> ${staffToSave.employment_type}`);
+        }
+        if (oldStaff.position !== staffToSave.position) {
+          changes.push(`เปลี่ยนตำแหน่ง: ${oldStaff.position} -> ${staffToSave.position}`);
+        }
+        if (oldStaff.department !== staffToSave.department) {
+          changes.push(`เปลี่ยนกลุ่มสาระฯ: ${oldStaff.department} -> ${staffToSave.department}`);
+        }
+        if ((oldStaff.major || '') !== (staffToSave.major || '')) {
+          changes.push(`เปลี่ยนวิชาเอก: ${oldStaff.major || '-'} -> ${staffToSave.major || '-'}`);
+        }
+        if ((oldStaff.currentPositionDate || '') !== (staffToSave.currentPositionDate || '')) {
+          changes.push(
+            `เปลี่ยนวันที่ดำรงตำแหน่งปัจจุบัน: ${oldStaff.currentPositionDate || '-'} -> ${staffToSave.currentPositionDate || '-'}`
+          );
+        }
+        if (changes.length === 0) {
+          changes.push(`แก้ไขข้อมูลทั่วไปของ ${targetDisplayName}`);
+        }
+      }
+
+      recordAuditLog(
+        isNew ? 'CREATE_STAFF' : 'UPDATE_STAFF',
+        actorName,
+        actorRole,
+        targetDisplayName,
+        changes.join(', ')
+      );
+    }
 
     return NextResponse.json(
       {

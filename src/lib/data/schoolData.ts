@@ -32,6 +32,7 @@ export interface TeacherRecord {
   accessLevel?: string;
   role?: string;
   passwordHash?: string | null;
+  hasPassword?: boolean;
   startDate: string;
   currentPositionDate?: string | null;
   birthDate?: string | null;

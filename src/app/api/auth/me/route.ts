@@ -58,6 +58,8 @@ export async function GET(request: Request) {
               department: 'บริหารสถานศึกษา',
               accessLevel: 'Superuser',
               role: 'superuser',
+              isBootstrapAdmin: true,
+              hasPassword: true,
             },
           },
           {
@@ -92,6 +94,8 @@ export async function GET(request: Request) {
       accessLevel: currentStaff.accessLevel || 'User',
       role: currentRole,
       email: currentStaff.email,
+      isBootstrapAdmin: false,
+      hasPassword: Boolean(currentStaff.passwordHash),
     };
 
     const response = NextResponse.json(
