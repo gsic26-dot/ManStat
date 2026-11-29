@@ -20,7 +20,7 @@ import {
   LayoutGrid,
   ChevronDown,
   Compass,
-  PlusCircle,
+  Plus,
   Pencil,
   Trash2,
   X,
@@ -302,8 +302,8 @@ export function ViewRegScout() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-[#141b24] p-5 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm transition-colors duration-200">
         <div className="flex items-center gap-2.5">
           <Award className="w-5 h-5 text-amber-500 dark:text-amber-400 shrink-0" />
-          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
-            ทะเบียนวุฒิทางลูกเสือ
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white whitespace-nowrap">
+            ทะเบียนวุฒิลูกเสือ
           </h2>
         </div>
 
@@ -325,10 +325,11 @@ export function ViewRegScout() {
             <button
               type="button"
               onClick={handleOpenCreateModal}
-              className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap"
+              title="เพิ่มวุฒิลูกเสือ"
+              aria-label="เพิ่มวุฒิลูกเสือ"
+              className="inline-flex items-center justify-center h-9 w-9 rounded-lg bg-sky-600 hover:bg-sky-500 text-white transition-colors duration-200 shrink-0 cursor-pointer shadow-sm"
             >
-              <PlusCircle className="w-4 h-4 shrink-0" />
-              <span>เพิ่มวุฒิลูกเสือ</span>
+              <Plus className="w-[18px] h-[18px] shrink-0" />
             </button>
           )}
           <div className="inline-flex p-1 bg-slate-100 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-800/80 rounded-lg h-9 items-center">

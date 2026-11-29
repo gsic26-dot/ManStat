@@ -24,6 +24,7 @@ import {
   FileText,
   ChevronDown,
   Loader2,
+  Plus,
   PlusCircle,
   Pencil,
   Trash2,
@@ -383,10 +384,11 @@ export const ViewRegStanding: React.FC = () => {
             <button
               type="button"
               onClick={() => openAddModal()}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer shadow-sm"
+              title="เพิ่มวิทยฐานะ"
+              aria-label="เพิ่มวิทยฐานะ"
+              className="inline-flex items-center justify-center h-9 w-9 rounded-lg bg-sky-600 hover:bg-sky-500 text-white transition-colors duration-200 shrink-0 cursor-pointer shadow-sm"
             >
-              <PlusCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>เพิ่มวิทยฐานะ</span>
+              <Plus className="w-[18px] h-[18px] shrink-0" />
             </button>
           )}
 
