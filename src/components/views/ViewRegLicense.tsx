@@ -30,6 +30,9 @@ import {
   Trash2,
   X,
   FileSpreadsheet,
+  LayoutList,
+  LayoutGrid,
+  Calendar,
 } from 'lucide-react';
 import { type TeacherRecord } from '@/lib/data/schoolData';
 import { ThaiDatePicker, formatThaiDateDisplay } from '@/components/ui/ThaiDatePicker';
@@ -44,6 +47,7 @@ import { formatStaffName } from '@/lib/regulations/staff-formatting';
 import { sortTeachersByBranch } from '@/lib/regulations/staff-sorting';
 import { isAdminRole } from '@/lib/auth/roles';
 import { buildLicenseExpiryCsv, triggerCsvDownload } from '@/lib/exports/hrExports';
+import { useUserSettings } from '@/context/UserSettingsContext';
 
 const LICENSE_TYPE_OPTIONS = [
   'ใบอนุญาตปฏิบัติหน้าที่ครู (P-License)',
@@ -83,7 +87,22 @@ function findMatchingLicenseIndex(
   );
 }
 
+function getStaffInitials(fullName: string): string {
+  const cleaned = fullName
+    .replace(/^(ว่าที่\s*ร\.ต\.(หญิง)?|นางสาว|นาย|นาง|ดร\.|ผอ\.)\s*/u, '')
+    .trim();
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0].charAt(0)}${parts[1].charAt(0)}`.toUpperCase();
+  }
+  return cleaned.slice(0, 2).toUpperCase() || 'บ';
+}
+
 export const ViewRegLicense: React.FC = () => {
+  const { preferences, updatePreferences } = useUserSettings();
+  const viewMode = preferences.preferred_view;
+  const setViewMode = (mode: 'table' | 'grid') => updatePreferences({ preferred_view: mode });
+
   const [teachersList, setTeachersList] = useState<TeacherRecord[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -415,11 +434,41 @@ export const ViewRegLicense: React.FC = () => {
             href="https://ksp-eservice.ksp.or.th/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border border-slate-200/90 dark:bg-[#121822] dark:hover:bg-slate-800/70 dark:text-slate-300 dark:hover:text-white dark:border-slate-800/80 text-xs font-medium transition-colors duration-200 whitespace-nowrap shrink-0"
+            title="เปิดระบบ KSP e-Service (คุรุสภา)"
+            aria-label="เปิดระบบ KSP e-Service (คุรุสภา)"
+            className="inline-flex items-center justify-center h-9 w-9 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border border-slate-200/90 dark:bg-[#101822] dark:hover:bg-slate-800 dark:text-slate-300 dark:hover:text-white dark:border-slate-700/80 transition-colors duration-200 shrink-0"
           >
-            <ExternalLink className="w-3.5 h-3.5 shrink-0 text-sky-500 dark:text-sky-400" />
-            <span>KSP e-Service</span>
+            <ExternalLink className="w-4 h-4 shrink-0 text-sky-500 dark:text-sky-400" />
           </a>
+
+          <div className="inline-flex p-1 bg-slate-100 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-800/80 rounded-lg h-9 items-center">
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              title="มุมมองตาราง"
+              aria-label="มุมมองตาราง"
+              className={`inline-flex items-center justify-center h-7 w-7 rounded-md transition-colors duration-200 cursor-pointer ${
+                viewMode === 'table'
+                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
+              }`}
+            >
+              <LayoutList className="w-4 h-4 shrink-0" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              title="มุมมองการ์ด"
+              aria-label="มุมมองการ์ด"
+              className={`inline-flex items-center justify-center h-7 w-7 rounded-md transition-colors duration-200 cursor-pointer ${
+                viewMode === 'grid'
+                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
+              }`}
+            >
+              <LayoutGrid className="w-4 h-4 shrink-0" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -546,8 +595,9 @@ export const ViewRegLicense: React.FC = () => {
         </div>
       </div>
 
-      {/* Table List */}
-      <div className="bg-white dark:bg-[#111823]/80 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 shadow-sm overflow-hidden transition-colors duration-200">
+      {/* Table or Card (Grid) List */}
+      {viewMode === 'table' ? (
+        <div className="bg-white dark:bg-[#111823]/80 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 shadow-sm overflow-hidden transition-colors duration-200">
         <div className="overflow-x-auto w-full">
           <table className="w-full text-left text-sm text-slate-700 dark:text-slate-200">
             <thead className="bg-slate-50 dark:bg-[#101822] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold text-xs border-b border-slate-200/90 dark:border-slate-800">
@@ -906,6 +956,303 @@ export const ViewRegLicense: React.FC = () => {
           </table>
         </div>
       </div>
+      ) : isLoading ? (
+        <div className="bg-white dark:bg-[#111823] p-12 rounded-2xl border border-slate-200/90 dark:border-slate-800 text-center text-slate-500 dark:text-slate-400">
+          <div className="inline-flex items-center gap-2 text-xs">
+            <Loader2 className="w-4 h-4 animate-spin text-sky-500" />
+            <span>กำลังโหลดทะเบียนใบอนุญาตประกอบวิชาชีพ...</span>
+          </div>
+        </div>
+      ) : totalFilteredCount === 0 ? (
+        <div className="bg-white dark:bg-[#111823] p-12 rounded-2xl border border-slate-200/90 dark:border-slate-800 text-center">
+          <div className="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500">
+            <Award className="w-8 h-8 mb-2 opacity-40 shrink-0" />
+            <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
+              {filterHealth !== 'ALL' || searchQuery.trim() !== ''
+                ? 'ไม่พบข้อมูลตามเงื่อนไขที่เลือก'
+                : 'ยังไม่มีข้อมูลทะเบียนใบอนุญาตประกอบวิชาชีพ'}
+            </p>
+            {(filterHealth !== 'ALL' || searchQuery.trim() !== '') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFilterHealth('ALL');
+                  setSearchQuery('');
+                }}
+                className="mt-2 text-xs text-sky-600 dark:text-sky-400 hover:underline cursor-pointer"
+              >
+                แสดงทั้งหมด
+              </button>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {filteredGroups.map((group) => (
+            <div key={group.category} className="space-y-3">
+              {/* Branch Group Header */}
+              <div className="flex items-center justify-between px-1">
+                <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <span
+                    className={`w-2 h-2 rounded-full shrink-0 ${
+                      group.category === 'management'
+                        ? 'bg-purple-400'
+                        : group.category === 'teaching'
+                        ? 'bg-sky-400'
+                        : 'bg-amber-400'
+                    }`}
+                  />
+                  <span>{group.title}</span>
+                  <span className="font-mono text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                    ({group.members.length} ท่าน)
+                  </span>
+                </div>
+              </div>
+
+              {/* Staff License Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {group.members.map((person) => {
+                  const posDisplay = person.position.replace('ผู้อำนวยการสถานศึกษา', 'ผอ.สถานศึกษา');
+                  const displayName = formatStaffName(person.name);
+                  const initials = getStaffInitials(displayName);
+                  const isExpanded = expandedId === person.id;
+
+                  return (
+                    <div
+                      key={person.id}
+                      onClick={() => toggleExpand(person.id)}
+                      className={`bg-white dark:bg-[#111823]/90 p-5 rounded-2xl border shadow-sm hover:shadow-md transition-all flex flex-col justify-between cursor-pointer ${
+                        isExpanded
+                          ? 'border-sky-400/70 dark:border-sky-500/60 ring-1 ring-sky-500/20'
+                          : 'border-slate-200/90 dark:border-slate-800 hover:border-sky-500/40'
+                      }`}
+                    >
+                      <div>
+                        {/* Card Header: Avatar + Name + Position + Status Pill */}
+                        <div className="flex items-start justify-between gap-3 mb-3.5">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-500/15 border border-sky-200/80 dark:border-sky-500/30 flex items-center justify-center text-xs font-bold text-sky-700 dark:text-sky-300 shrink-0">
+                              {initials}
+                            </div>
+                            <div className="min-w-0">
+                              <div
+                                className="text-sm font-bold text-slate-900 dark:text-white truncate"
+                                title={displayName}
+                              >
+                                {displayName}
+                              </div>
+                              <div
+                                className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5"
+                                title={person.position}
+                              >
+                                {posDisplay}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="shrink-0">
+                            {person.overallHealth === 'VALID' ? (
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                                <span>ปกติ</span>
+                              </span>
+                            ) : person.overallHealth === 'EXPIRING_SOON' ? (
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/80 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30">
+                                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
+                                <span>ใกล้หมดอายุ</span>
+                              </span>
+                            ) : person.overallHealth === 'EXPIRED' ? (
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/30">
+                                <span className="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" />
+                                <span>หมดอายุแล้ว</span>
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200/80 dark:bg-slate-800/70 dark:text-slate-400 dark:border-slate-700">
+                                <span className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" />
+                                <span>ยังไม่บันทึกข้อมูล</span>
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Card Body: License Summary + Nearest Expiry + Remaining Days */}
+                        <div className="space-y-2.5 pt-3 border-t border-slate-200/80 dark:border-slate-800 text-xs">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <span className="text-[11px] text-slate-400 dark:text-slate-500 block">
+                                ใบอนุญาตที่ถือครอง
+                              </span>
+                              {person.licensesCount > 0 ? (
+                                <span className="text-slate-800 dark:text-slate-100 font-medium block mt-0.5">
+                                  {person.licensesDisplay}
+                                </span>
+                              ) : (
+                                <span className="text-slate-400 dark:text-slate-500 block mt-0.5">
+                                  ยังไม่บันทึกข้อมูล
+                                </span>
+                              )}
+                            </div>
+                            {person.licensesCount > 0 && (
+                              <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-[11px] font-semibold shrink-0">
+                                {person.licensesCount} ฉบับ
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/70">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              <div className="min-w-0">
+                                <span className="text-[11px] text-slate-400 dark:text-slate-500 block">
+                                  หมดอายุใกล้สุด
+                                </span>
+                                <span className="font-mono text-slate-700 dark:text-slate-200 font-medium">
+                                  {person.nearestExpiryDate
+                                    ? formatThaiDateDisplay(person.nearestExpiryDate)
+                                    : '-'}
+                                </span>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <span className="text-[11px] text-slate-400 dark:text-slate-500 block">
+                                วันคงเหลือ
+                              </span>
+                              {person.minDaysRemaining !== null ? (
+                                <span
+                                  className={`font-mono font-bold ${
+                                    person.minDaysRemaining <= 0
+                                      ? 'text-rose-600 dark:text-rose-400'
+                                      : person.minDaysRemaining <= 90
+                                      ? 'text-amber-600 dark:text-amber-400'
+                                      : 'text-emerald-600 dark:text-emerald-400'
+                                  }`}
+                                >
+                                  {person.minDaysRemaining.toLocaleString('en-US')} วัน
+                                </span>
+                              ) : (
+                                <span className="font-mono text-slate-400 dark:text-slate-500">-</span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Expanded License Details inside Card */}
+                        {isExpanded && (
+                          <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="mt-3.5 pt-3 border-t border-slate-200/90 dark:border-slate-800 space-y-2"
+                          >
+                            {person.licensesCount > 0 ? (
+                              person.licenses.map((lic, licIdx) => (
+                                <div
+                                  key={`${lic.number}-${licIdx}`}
+                                  className="p-3 rounded-xl bg-slate-50 dark:bg-[#0e1520] border border-slate-200/80 dark:border-slate-800 space-y-1.5 text-xs"
+                                >
+                                  <div className="flex items-start justify-between gap-2">
+                                    <div className="min-w-0">
+                                      <div className="font-semibold text-slate-900 dark:text-white leading-snug">
+                                        {lic.type}
+                                      </div>
+                                      <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                                        เลขที่ {lic.number}
+                                      </div>
+                                    </div>
+                                    {canManage && (
+                                      <div className="inline-flex items-center gap-1 shrink-0">
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            openEditModal(person.id, lic);
+                                          }}
+                                          title="แก้ไขใบอนุญาต"
+                                          aria-label="แก้ไขใบอนุญาต"
+                                          className="p-1.5 rounded-md text-slate-500 hover:text-sky-600 hover:bg-sky-50 dark:text-slate-400 dark:hover:text-sky-400 dark:hover:bg-sky-500/10 transition-colors cursor-pointer"
+                                        >
+                                          <Pencil className="w-3.5 h-3.5" />
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            requestDeleteLicense(person.id, person.name, lic);
+                                          }}
+                                          title="ลบใบอนุญาต"
+                                          aria-label="ลบใบอนุญาต"
+                                          className="p-1.5 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
+                                        >
+                                          <Trash2 className="w-3.5 h-3.5" />
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
+                                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+                                    <span className="font-mono">
+                                      ออก {formatThaiDateDisplay(lic.issueDate)} · หมดอายุ {formatThaiDateDisplay(lic.expiryDate)}
+                                    </span>
+                                    <span
+                                      className={`font-mono font-semibold ${
+                                        lic.daysRemaining <= 0
+                                          ? 'text-rose-600 dark:text-rose-400'
+                                          : lic.daysRemaining <= 90
+                                          ? 'text-amber-600 dark:text-amber-400'
+                                          : 'text-emerald-600 dark:text-emerald-400'
+                                      }`}
+                                    >
+                                      {lic.daysRemaining.toLocaleString('en-US')} วัน
+                                    </span>
+                                  </div>
+                                </div>
+                              ))
+                            ) : (
+                              <p className="text-[11px] text-slate-400 dark:text-slate-500">
+                                ยังไม่มีข้อมูลใบอนุญาตประกอบวิชาชีพในระบบ
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Card Footer */}
+                      <div className="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleExpand(person.id);
+                          }}
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-sky-600 dark:text-slate-400 dark:hover:text-sky-400 transition-colors cursor-pointer"
+                        >
+                          <ChevronDown
+                            className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                              isExpanded ? 'rotate-180 text-sky-500 dark:text-sky-400' : ''
+                            }`}
+                          />
+                          <span>{isExpanded ? 'ซ่อนรายละเอียด' : 'ดูรายละเอียด'}</span>
+                        </button>
+
+                        {canManage && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openAddModal(person.id);
+                            }}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 text-xs font-medium transition-colors cursor-pointer"
+                          >
+                            <PlusCircle className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                            <span>เพิ่มใบอนุญาต</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Add / Edit License Modal (Admin Only — locked against accidental backdrop close) */}
       {isModalOpen && canManage && (
