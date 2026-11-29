@@ -25,6 +25,7 @@ import {
   Layers,
   PlusCircle,
   ChevronDown,
+  ChevronRight,
   Trash2,
   Pencil,
   X,
@@ -33,13 +34,13 @@ import {
   Users,
   Database,
   FileText,
+  FileSpreadsheet,
   Calendar,
   Archive,
   Check,
   Copy,
   Sparkles,
   Info,
-  Download,
   Printer,
   ClipboardList,
   Award,
@@ -80,11 +81,13 @@ import {
   buildPaStaffSummary,
   exportObecDirectoryCsv,
   exportPaSummaryCsv,
+  type PaStaffSummaryRow,
 } from '@/lib/regulations/pa-summary-utils';
 import {
   PaReportPrintView,
   type PaReportPrintMode,
 } from '@/components/views/PaReportPrintView';
+import { PaStaffDetailModal } from '@/components/workload/PaStaffDetailModal';
 
 const ADMIN_DIVISION_CATEGORY: WorkloadCategory = WORKLOAD_ADMIN_CATEGORY;
 const ADHOC_PROJECT_CATEGORY: WorkloadCategory = 'งานโครงการ กิจกรรม และงานที่ได้รับมอบหมายพิเศษ';
@@ -150,6 +153,7 @@ export const ViewWorkload: React.FC = () => {
   const [paPeriodsConfig, setPaPeriodsConfig] = useState<PeriodConfigItem[] | undefined>(undefined);
   const [isLoadingPaData, setIsLoadingPaData] = useState<boolean>(false);
   const [printMode, setPrintMode] = useState<PaReportPrintMode | null>(null);
+  const [selectedPaRow, setSelectedPaRow] = useState<PaStaffSummaryRow | null>(null);
 
   // Filters & Accordion
   const [searchTerm, setSearchTerm] = useState<string>('');
@@ -1594,19 +1598,21 @@ export const ViewWorkload: React.FC = () => {
               <button
                 type="button"
                 onClick={handleExportObecDirectoryCsv}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition-colors cursor-pointer"
+                title="ส่งออก CSV (Excel) ทำเนียบระบบ สพฐ."
+                aria-label="ส่งออก CSV (Excel) ทำเนียบระบบ สพฐ."
+                className="inline-flex items-center justify-center h-9 w-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/90 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 dark:text-emerald-300 dark:border-emerald-800/70 transition-colors cursor-pointer shrink-0"
               >
-                <Download className="w-3.5 h-3.5 shrink-0" />
-                <span>ส่งออก CSV (Excel)</span>
+                <FileSpreadsheet className="w-4 h-4 shrink-0" />
               </button>
 
               <button
                 type="button"
                 onClick={() => setPrintMode('obec_directory')}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-medium transition-colors cursor-pointer"
+                title="พิมพ์ทำเนียบระบบ สพฐ. (A4)"
+                aria-label="พิมพ์ทำเนียบระบบ สพฐ. (A4)"
+                className="inline-flex items-center justify-center h-9 w-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/90 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 transition-colors cursor-pointer shrink-0"
               >
-                <Printer className="w-3.5 h-3.5 shrink-0" />
-                <span>พิมพ์ A4</span>
+                <Printer className="w-4 h-4 shrink-0" />
               </button>
             </div>
           </div>
@@ -1679,10 +1685,10 @@ export const ViewWorkload: React.FC = () => {
                     <th scope="col" className="px-3 py-3 whitespace-nowrap">
                       ฝ่ายที่เกี่ยวข้อง
                     </th>
-                    <th scope="col" className="px-3 py-3">
+                    <th scope="col" className="px-3 py-3 whitespace-nowrap">
                       ผู้รับผิดชอบหลัก
                     </th>
-                    <th scope="col" className="px-3 py-3">
+                    <th scope="col" className="px-3 py-3 whitespace-nowrap">
                       ผู้ร่วมรับผิดชอบ
                     </th>
                     <th scope="col" className="px-3 py-3 text-center whitespace-nowrap">
@@ -1829,19 +1835,21 @@ export const ViewWorkload: React.FC = () => {
               <button
                 type="button"
                 onClick={handleExportPaSummaryCsv}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition-colors cursor-pointer"
+                title="ส่งออก CSV (Excel) สรุปภาระงานรวม PA"
+                aria-label="ส่งออก CSV (Excel) สรุปภาระงานรวม PA"
+                className="inline-flex items-center justify-center h-9 w-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/90 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 dark:text-emerald-300 dark:border-emerald-800/70 transition-colors cursor-pointer shrink-0"
               >
-                <Download className="w-3.5 h-3.5 shrink-0" />
-                <span>ส่งออก CSV (Excel)</span>
+                <FileSpreadsheet className="w-4 h-4 shrink-0" />
               </button>
 
               <button
                 type="button"
                 onClick={() => setPrintMode('pa_summary')}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-medium transition-colors cursor-pointer"
+                title="พิมพ์สรุปภาระงานรวม PA (A4 แนวนอน)"
+                aria-label="พิมพ์สรุปภาระงานรวม PA (A4 แนวนอน)"
+                className="inline-flex items-center justify-center h-9 w-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/90 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 transition-colors cursor-pointer shrink-0"
               >
-                <Printer className="w-3.5 h-3.5 shrink-0" />
-                <span>พิมพ์สรุป PA (A4 แนวนอน)</span>
+                <Printer className="w-4 h-4 shrink-0" />
               </button>
             </div>
           </div>
@@ -1925,12 +1933,13 @@ export const ViewWorkload: React.FC = () => {
                     <th scope="col" className="px-3 py-3 whitespace-nowrap">
                       สังกัดฝ่ายงาน
                     </th>
-                    <th scope="col" className="px-3 py-3">
+                    <th scope="col" className="px-3 py-3 text-center whitespace-nowrap">
                       งานบริหาร / โครงการ
                     </th>
-                    <th scope="col" className="px-3 py-3">
+                    <th scope="col" className="px-3 py-3 text-center whitespace-nowrap">
                       ระบบ สพฐ.
                     </th>
+                    <th scope="col" className="w-9 px-2 py-3 text-right" aria-label="รายละเอียด" />
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
@@ -1944,16 +1953,22 @@ export const ViewWorkload: React.FC = () => {
                         ? 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800/70'
                         : 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
 
+                    const totalTasksCount = row.adminRoles.length + row.projects.length;
+                    const primaryDivision = row.divisions[0];
+                    const extraDivisionsCount = Math.max(0, row.divisions.length - 1);
+                    const allDivisionsTitle = row.divisions.join(', ');
+
                     return (
                       <tr
                         key={row.teacherId}
-                        className="hover:bg-slate-50 dark:hover:bg-[#1a2636]/50 transition-colors"
+                        onClick={() => setSelectedPaRow(row)}
+                        className="group hover:bg-slate-50 dark:hover:bg-[#1a2636]/50 transition-colors cursor-pointer"
                       >
                         <td className="px-3 py-3 text-center font-mono tabular-nums text-slate-400">
                           {idx + 1}
                         </td>
                         <td className="px-3 py-3 whitespace-nowrap">
-                          <div className="font-semibold text-slate-900 dark:text-white">
+                          <div className="font-semibold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
                             {row.name}
                           </div>
                           <div className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -1979,31 +1994,22 @@ export const ViewWorkload: React.FC = () => {
                             '-'
                           )}
                         </td>
-                        <td className="px-3 py-3">
-                          {row.divisions.length > 0 ? (
-                            <div className="flex flex-wrap gap-1">
-                              {row.divisions.map((div) => (
-                                <span
-                                  key={div}
-                                  className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium border ${getDivisionBadgeStyle(
-                                    div
-                                  )}`}
-                                >
-                                  {div.replace('ฝ่ายบริหาร', '')}
-                                </span>
-                              ))}
-                            </div>
-                          ) : (
-                            <span className="text-slate-400 dark:text-slate-500">-</span>
-                          )}
-                        </td>
-                        <td className="px-3 py-3 max-w-xs">
-                          {row.adminRoles.length + row.projects.length > 0 ? (
-                            <div className="text-[11px] text-slate-700 dark:text-slate-200 leading-relaxed">
-                              {[...row.adminRoles, ...row.projects].slice(0, 3).join(' · ')}
-                              {row.adminRoles.length + row.projects.length > 3 && (
-                                <span className="ml-1 font-mono text-slate-400">
-                                  +{row.adminRoles.length + row.projects.length - 3}
+                        <td className="px-3 py-3 whitespace-nowrap">
+                          {primaryDivision ? (
+                            <div
+                              className="inline-flex items-center gap-1 whitespace-nowrap"
+                              title={allDivisionsTitle}
+                            >
+                              <span
+                                className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border ${getDivisionBadgeStyle(
+                                  primaryDivision
+                                )}`}
+                              >
+                                {primaryDivision.replace('ฝ่ายบริหาร', '')}
+                              </span>
+                              {extraDivisionsCount > 0 && (
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-100 text-slate-600 border border-slate-200/90 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+                                  +{extraDivisionsCount}
                                 </span>
                               )}
                             </div>
@@ -2011,26 +2017,42 @@ export const ViewWorkload: React.FC = () => {
                             <span className="text-slate-400 dark:text-slate-500">-</span>
                           )}
                         </td>
-                        <td className="px-3 py-3">
+                        <td className="px-3 py-3 text-center whitespace-nowrap">
+                          {totalTasksCount > 0 ? (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedPaRow(row);
+                              }}
+                              className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-medium font-mono bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 dark:bg-sky-950/40 dark:hover:bg-sky-900/60 dark:text-sky-300 dark:border-sky-800/70 transition-colors cursor-pointer whitespace-nowrap"
+                              title="คลิกดูรายละเอียดงานบริหารและโครงการทั้งหมด"
+                            >
+                              {totalTasksCount} งาน
+                            </button>
+                          ) : (
+                            <span className="text-slate-400 dark:text-slate-500">-</span>
+                          )}
+                        </td>
+                        <td className="px-3 py-3 text-center whitespace-nowrap">
                           {row.obecSystems.length > 0 ? (
-                            <div className="flex flex-wrap gap-1">
-                              {row.obecSystems.slice(0, 3).map((code) => (
-                                <span
-                                  key={code}
-                                  className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800/80"
-                                >
-                                  {code}
-                                </span>
-                              ))}
-                              {row.obecSystems.length > 3 && (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                                  +{row.obecSystems.length - 3}
-                                </span>
-                              )}
-                            </div>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedPaRow(row);
+                              }}
+                              className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-medium font-mono bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/60 dark:text-indigo-300 dark:border-indigo-800/80 transition-colors cursor-pointer whitespace-nowrap"
+                              title={`ระบบ สพฐ.: ${row.obecSystems.join(', ')}`}
+                            >
+                              {row.obecSystems.length} ระบบ
+                            </button>
                           ) : (
                             <span className="text-slate-400 dark:text-slate-500">-</span>
                           )}
+                        </td>
+                        <td className="w-9 px-2 py-3 text-right whitespace-nowrap">
+                          <ChevronRight className="w-4 h-4 inline-block text-slate-400 group-hover:text-sky-500 transition-colors" />
                         </td>
                       </tr>
                     );
@@ -2053,6 +2075,15 @@ export const ViewWorkload: React.FC = () => {
           onClose={() => setPrintMode(null)}
         />
       )}
+
+      {/* Phase 14.2: Close-Locked Staff PA Workload Detail Modal */}
+      <PaStaffDetailModal
+        row={selectedPaRow}
+        workloads={workloads}
+        academicYear={effectivePaYear}
+        semester={paSemester}
+        onClose={() => setSelectedPaRow(null)}
+      />
 
       {/* Add / Edit Modal (Locked against backdrop click & Escape key) */}
       {isModalOpen && (
