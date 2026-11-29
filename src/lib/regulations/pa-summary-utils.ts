@@ -24,6 +24,7 @@ import {
   type W9StatusLabel,
 } from '@/lib/regulations/timetable-utils';
 import { formatStaffName } from '@/lib/regulations/staff-formatting';
+import { escapeCsvCell } from '@/lib/exports/hrExports';
 import {
   WORKLOAD_ADMIN_CATEGORY,
   getStaffDivisions,
@@ -359,15 +360,10 @@ export function buildPaStaffSummary(params: {
 }
 
 /**
- * RFC-4180 compliant CSV cell escaper.
+ * Re-export hardened CWE-1236 + RFC-4180 CSV cell escaper so all regulation CSV exporters
+ * (pa-summary-utils, academic-deliverables-utils, curriculum-audit-utils) share one safe implementation.
  */
-export function escapeCsvCell(value: string | number | null | undefined): string {
-  const str = value === null || value === undefined ? '' : String(value);
-  if (/[",\n\r]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
-}
+export { escapeCsvCell };
 
 /**
  * Exports OBEC 38-System Directory as UTF-8 BOM CSV for Microsoft Excel.

@@ -13,13 +13,14 @@ import type {
   KindergartenSchedule,
   LunchBreakConfig,
   PeriodConfigItem,
+  TeachingSubstitution,
   TimetableSemester,
   TimetableSettings,
   TimetableSlot,
   TimetableSubjectType,
 } from '@/lib/data/timetableTypes';
 import { getStaffBranch } from '@/lib/regulations/staff-sorting';
-import { getBangkokDateParts } from '@/lib/utils/bangkokDate';
+import { getBangkokDateParts, parseIsoDateParts } from '@/lib/utils/bangkokDate';
 
 export const KINDERGARTEN_ROOMS = ['อ.1', 'อ.2', 'อ.3'] as const;
 
@@ -238,11 +239,14 @@ export interface ConflictDetectionResult {
 }
 
 /**
- * Detects teacher double-booking across DIFFERENT rooms at the same (dayOfWeek, periodNo).
+ * Detects teacher double-booking across DIFFERENT rooms at the same (dayOfWeek, periodNo),
+ * AND flags conflicts when a kindergarten homeroom/assistant teacher is also scheduled
+ * into a P.1–M.3 teaching slot during kindergarten hours (Periods 1–6).
  * Co-teaching (teacherId + coTeacherId in the SAME room & slot) is 100% valid and NOT a conflict.
  */
 export function detectTimetableConflicts(
-  slots: readonly TimetableSlot[]
+  slots: readonly TimetableSlot[],
+  kindergartenSchedules: readonly KindergartenSchedule[] = []
 ): ConflictDetectionResult {
   // Key: `${teacherId}::${dayOfWeek}::${periodNo}` -> list of slots
   const occupancy = new Map<string, TimetableSlot[]>();
@@ -302,11 +306,208 @@ export function detectTimetableConflicts(
     }
   }
 
+  // Phase 13.3 (P1-09): Detect conflicts between P.1–M.3 teaching slots (Periods 1–6) and active Kindergarten schedules
+  if (kindergartenSchedules.length > 0) {
+    const kgRoomsByTeacher = new Map<string, string[]>();
+    const addKgRoom = (staffId: string | undefined, roomName: string) => {
+      const cleanId = (staffId || '').trim();
+      if (!cleanId || !roomName) return;
+      const list = kgRoomsByTeacher.get(cleanId) || [];
+      if (!list.includes(roomName)) list.push(roomName);
+      kgRoomsByTeacher.set(cleanId, list);
+    };
+
+    for (const kg of kindergartenSchedules) {
+      addKgRoom(kg.homeroomTeacherId, kg.roomName);
+      if (kg.assistantTeacherId && kg.assistantTeacherId !== kg.homeroomTeacherId) {
+        addKgRoom(kg.assistantTeacherId, kg.roomName);
+      }
+    }
+
+    for (const slot of slots) {
+      if (slot.subjectType === 'ประจำชั้น' || slot.periodNo < 1 || slot.periodNo > 6) {
+        continue;
+      }
+      const staffIds = [slot.teacherId, slot.coTeacherId]
+        .map((id) => (id || '').trim())
+        .filter((id, idx, arr) => Boolean(id) && arr.indexOf(id) === idx);
+
+      for (const staffId of staffIds) {
+        const kgRooms = kgRoomsByTeacher.get(staffId);
+        if (!kgRooms || kgRooms.length === 0) continue;
+
+        const rooms = Array.from(new Set([slot.roomName, ...kgRooms]));
+        const reason = `ครูชนคาบ: สอนพร้อมกันที่ ${slot.roomName} และ ${kgRooms.join(', ')} (ปฐมวัย)`;
+        conflicts.push({
+          teacherId: staffId,
+          dayOfWeek: slot.dayOfWeek,
+          periodNo: slot.periodNo,
+          rooms,
+          slotIds: [slot.id],
+          reason,
+        });
+        conflictingSlotIds.add(slot.id);
+        const existingReasons = slotReasons.get(slot.id) || [];
+        if (!existingReasons.includes(reason)) {
+          existingReasons.push(reason);
+          slotReasons.set(slot.id, existingReasons);
+        }
+      }
+    }
+  }
+
   return {
     conflicts,
     conflictingSlotIds,
     slotReasons,
   };
+}
+
+/**
+ * Phase 13.3 (P1-09): Server-side guard helper for `POST /api/admin/timetable/slots`.
+ * Checks whether saving `candidate` creates a double-booking conflict for either
+ * `teacherId` or `coTeacherId` against existing slots or kindergarten schedules.
+ */
+export function checkSlotConflict(
+  candidate: TimetableSlot,
+  existingSlots: readonly TimetableSlot[],
+  kindergartenSchedules: readonly KindergartenSchedule[] = []
+): TimetableConflict[] {
+  const withoutReplaced = existingSlots.filter(
+    (s) =>
+      s.id !== candidate.id &&
+      !(
+        s.roomName === candidate.roomName &&
+        s.dayOfWeek === candidate.dayOfWeek &&
+        s.periodNo === candidate.periodNo
+      )
+  );
+  const detection = detectTimetableConflicts(
+    [...withoutReplaced, candidate],
+    kindergartenSchedules
+  );
+  return detection.conflicts.filter((c) => c.slotIds.includes(candidate.id));
+}
+
+export interface SubstitutionLeaveLike {
+  staffId?: string;
+  teacherId?: string;
+  status?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
+/**
+ * Phase 13.3 (P1-09): Server-side availability guard for `POST /api/admin/timetable/substitutions`.
+ * Verifies the substitute teacher is NOT:
+ *  1) Already assigned another substitution at the same date & period,
+ *  2) On approved leave covering `subDate`,
+ *  3) Scheduled to teach a regular/co-teaching slot at `(dayOfWeek, periodNo)`,
+ *  4) Assigned to an active kindergarten schedule during teaching hours.
+ */
+export function validateSubstitutionAvailability(params: {
+  subDate: string;
+  dayOfWeek?: number;
+  periodNo: number;
+  roomName: string;
+  substituteTeacherId: string;
+  existingSubstitutions: readonly TeachingSubstitution[];
+  slots: readonly TimetableSlot[];
+  kindergartenSchedules: readonly KindergartenSchedule[];
+  approvedLeaves: readonly SubstitutionLeaveLike[];
+}): { ok: boolean; reason?: string } {
+  const {
+    subDate,
+    periodNo,
+    roomName,
+    substituteTeacherId,
+    existingSubstitutions,
+    slots,
+    kindergartenSchedules,
+    approvedLeaves,
+  } = params;
+
+  const cleanSubId = (substituteTeacherId || '').trim();
+  if (!cleanSubId) {
+    return { ok: false, reason: 'กรุณาระบุครูผู้สอนแทน' };
+  }
+
+  // 1. Existing substitution clash on the same date & period (or whole-day kindergarten period 0)
+  const subClash = existingSubstitutions.find(
+    (s) =>
+      s.substituteTeacherId === cleanSubId &&
+      s.roomName !== roomName &&
+      (s.periodNo === periodNo || s.periodNo === 0 || periodNo === 0)
+  );
+  if (subClash) {
+    return {
+      ok: false,
+      reason: `บุคลากรท่านนี้ถูกจัดให้สอนแทนห้อง ${subClash.roomName} ในช่วงเวลานี้แล้ว`,
+    };
+  }
+
+  // 2. Approved leave check on `subDate`
+  const onApprovedLeave = approvedLeaves.some((leave) => {
+    if (leave.status && leave.status !== 'approved') return false;
+    const ownerId = (leave.staffId || leave.teacherId || '').trim();
+    if (ownerId !== cleanSubId) return false;
+    const start = (leave.startDate || '').slice(0, 10);
+    const end = (leave.endDate || start).slice(0, 10);
+    if (!start) return false;
+    return subDate >= start && subDate <= end;
+  });
+  if (onApprovedLeave) {
+    return {
+      ok: false,
+      reason: 'วันดังกล่าวครูผู้สอนแทนอยู่ระหว่างการลาที่อนุมัติแล้ว ไม่สามารถจัดสอนแทนได้',
+    };
+  }
+
+  // Derive dayOfWeek (1=Mon..5=Fri) accurately via UTC calendar math (zero timezone drift)
+  let effectiveDayOfWeek = params.dayOfWeek || 0;
+  const dateParts = parseIsoDateParts(subDate);
+  if (dateParts) {
+    const utcDay = new Date(Date.UTC(dateParts.year, dateParts.month - 1, dateParts.day)).getUTCDay();
+    if (utcDay >= 1 && utcDay <= 5) {
+      effectiveDayOfWeek = utcDay;
+    }
+  }
+
+  // 3. Regular / Co-teaching slot clash at (effectiveDayOfWeek, periodNo)
+  if (effectiveDayOfWeek >= 1 && effectiveDayOfWeek <= 5) {
+    const teachingClash = slots.find((s) => {
+      const isSameTeacher = s.teacherId === cleanSubId || s.coTeacherId === cleanSubId;
+      if (!isSameTeacher) return false;
+      if (s.dayOfWeek !== effectiveDayOfWeek) return false;
+      if (periodNo === 0) {
+        return s.periodNo >= 1 && s.periodNo <= 6;
+      }
+      return s.periodNo === periodNo;
+    });
+    if (teachingClash) {
+      return {
+        ok: false,
+        reason: `ครูผู้สอนแทนติดสอนคาบปกติในชั่วโมงดังกล่าว (ห้อง ${teachingClash.roomName} วิชา ${teachingClash.subjectName})`,
+      };
+    }
+  }
+
+  // 4. Kindergarten schedule clash (homeroom or assistant teacher during Periods 0–6)
+  if (periodNo >= 0 && periodNo <= 6) {
+    const kgClash = kindergartenSchedules.find(
+      (kg) =>
+        (kg.homeroomTeacherId === cleanSubId || kg.assistantTeacherId === cleanSubId) &&
+        kg.roomName !== roomName
+    );
+    if (kgClash) {
+      return {
+        ok: false,
+        reason: `ครูผู้สอนแทนติดสอนประจำชั้นปฐมวัยในชั่วโมงดังกล่าว (ห้อง ${kgClash.roomName})`,
+      };
+    }
+  }
+
+  return { ok: true };
 }
 
 export type W9StatusLabel =
@@ -372,10 +573,17 @@ export function calculateTeacherWeeklyLoads(
 
   const kgHoursByTeacher = new Map<string, number>();
   for (const kg of kindergartenSchedules) {
-    const homeroomId = (kg.homeroomTeacherId || '').trim();
-    if (!homeroomId) continue;
     const hrs = Number(kg.weeklyHours) || 0;
-    kgHoursByTeacher.set(homeroomId, (kgHoursByTeacher.get(homeroomId) || 0) + hrs);
+    if (hrs <= 0) continue;
+    const homeroomId = (kg.homeroomTeacherId || '').trim();
+    const assistantId = (kg.assistantTeacherId || '').trim();
+    if (homeroomId) {
+      kgHoursByTeacher.set(homeroomId, (kgHoursByTeacher.get(homeroomId) || 0) + hrs);
+    }
+    // Phase 13.3 (P1-10): Credit assistant kindergarten teacher hours as well (deduping if same ID)
+    if (assistantId && assistantId !== homeroomId) {
+      kgHoursByTeacher.set(assistantId, (kgHoursByTeacher.get(assistantId) || 0) + hrs);
+    }
   }
 
   return teachers
@@ -389,7 +597,7 @@ export function calculateTeacherWeeklyLoads(
     })
     .map((teacher) => {
       const pos = teacher.position || '';
-      const isDirector = pos.includes('ผู้อำนวยการ');
+      const isDirector = pos.includes('ผู้อำนวยการ') || pos.includes('ผู้บริหาร');
       const isSupport = !isDirector && getStaffBranch(teacher) === 'support';
       const teacherSlots = slotMapByTeacher.get(teacher.id) || [];
 
@@ -399,15 +607,16 @@ export function calculateTeacherWeeklyLoads(
 
       for (const slot of teacherSlots) {
         const pCfg = periodMap.get(slot.periodNo);
+        // Phase 13.3 (P1-10): Rely strictly on subjectType / periodsConfig.isHomeroom — never hardcode periodNo === 7
+        const isHomeroomSlot =
+          slot.subjectType === 'ประจำชั้น' || Boolean(pCfg?.isHomeroom);
+
         const durationHours =
           pCfg !== undefined
             ? Number(pCfg.durationHours)
-            : slot.periodNo === 7
+            : isHomeroomSlot
             ? 0.5
             : 1.0;
-
-        const isHomeroomSlot =
-          slot.subjectType === 'ประจำชั้น' || Boolean(pCfg?.isHomeroom) || slot.periodNo === 7;
 
         if (isHomeroomSlot) {
           homeroomHours += durationHours;
@@ -424,7 +633,9 @@ export function calculateTeacherWeeklyLoads(
       const roundedKg = roundHours(kgHoursByTeacher.get(teacher.id) || 0);
       const teachingHoursExclHomeroom = roundHours(roundedCore + roundedActivity + roundedKg);
       const totalHoursInclHomeroom = roundHours(teachingHoursExclHomeroom + roundedHomeroom);
-      const meetsW9Threshold = teachingHoursExclHomeroom >= 12;
+      // Phase 13.3 (P1-10): Official Thai OBEC ว 9/2564 minimum threshold: >= 6 hrs/wk for Directors/Deputies, >= 12 hrs/wk for teachers
+      const minRequiredHours = isDirector ? 6 : 12;
+      const meetsW9Threshold = teachingHoursExclHomeroom >= minRequiredHours;
 
       const w9StatusLabel: W9StatusLabel = isDirector
         ? 'ผู้บริหารสถานศึกษา'

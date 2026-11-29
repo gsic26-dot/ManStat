@@ -68,6 +68,8 @@ export async function POST(request: Request) {
       allocations: bundle.allocations,
       existingSlots: bundle.slots,
       periodsConfig: bundle.settings.periodsConfig,
+      kindergartenSchedules: bundle.kindergartenSchedules,
+      lunchAfterPeriod: bundle.settings.lunchConfig?.afterPeriod ?? 3,
       scopeRooms: effectiveRooms,
       respectLockedSlots,
       clearUnlockedFirst: true,

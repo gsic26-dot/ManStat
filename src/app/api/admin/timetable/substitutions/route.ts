@@ -1,11 +1,14 @@
 import { NextResponse } from 'next/server';
 import {
   dbGetTeachingSubstitutions,
+  dbGetTimetableBundle,
+  dbGetLeaveRequests,
   dbUpsertTeachingSubstitution,
   dbDeleteTeachingSubstitution,
   recordAuditLog,
 } from '@/lib/db/serverDb';
 import { verifyTimetableManagerSession } from '@/lib/auth/serverAuth';
+import { validateSubstitutionAvailability } from '@/lib/regulations/timetable-utils';
 import type { TeachingSubstitution, TimetableSemester } from '@/lib/data/timetableTypes';
 
 export const dynamic = 'force-dynamic';
@@ -49,19 +52,30 @@ export async function POST(request: Request) {
       );
     }
 
-    // Server-side check: prevent assigning the same substitute to 2 rooms at the exact same date & period
-    const existingForDate = await dbGetTeachingSubstitutions(academicYear, semester, subDate);
-    const clash = existingForDate.find(
-      (s) =>
-        s.substituteTeacherId === substituteTeacherId &&
-        s.roomName !== roomName &&
-        (s.periodNo === periodNo || s.periodNo === 0 || periodNo === 0)
-    );
-    if (clash) {
+    // Phase 13.3 (P1-09): Server-side availability guard (existing subs, approved leave, regular/co-teaching & kindergarten)
+    const [existingForDate, bundle, approvedLeaves] = await Promise.all([
+      dbGetTeachingSubstitutions(academicYear, semester, subDate),
+      dbGetTimetableBundle(academicYear, semester),
+      dbGetLeaveRequests('approved'),
+    ]);
+
+    const availability = validateSubstitutionAvailability({
+      subDate,
+      dayOfWeek,
+      periodNo,
+      roomName,
+      substituteTeacherId,
+      existingSubstitutions: existingForDate,
+      slots: bundle.slots,
+      kindergartenSchedules: bundle.kindergartenSchedules,
+      approvedLeaves,
+    });
+
+    if (!availability.ok) {
       return NextResponse.json(
         {
           success: false,
-          error: `บุคลากรท่านนี้ถูกจัดให้สอนแทนห้อง ${clash.roomName} ในช่วงเวลานี้แล้ว`,
+          error: availability.reason || 'ครูผู้สอนแทนไม่ว่างในช่วงเวลาดังกล่าว',
         },
         { status: 409 }
       );

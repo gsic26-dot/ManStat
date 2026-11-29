@@ -19,6 +19,7 @@
  */
 
 import type {
+  KindergartenSchedule,
   PeriodConfigItem,
   TimetableAllocation,
   TimetableSemester,
@@ -48,6 +49,8 @@ export interface AutoScheduleParams {
   allocations: readonly TimetableAllocation[];
   existingSlots: readonly TimetableSlot[];
   periodsConfig?: readonly PeriodConfigItem[];
+  kindergartenSchedules?: readonly KindergartenSchedule[];
+  lunchAfterPeriod?: number;
   scopeRooms?: readonly string[];
   respectLockedSlots?: boolean;
   clearUnlockedFirst?: boolean;
@@ -117,12 +120,21 @@ export interface SlotCoord {
   periodNo: number;
 }
 
-const VALID_DOUBLE_PAIRS: readonly [number, number][] = [
-  [1, 2],
-  [2, 3],
-  [4, 5],
-  [5, 6],
-];
+/**
+ * Phase 13.3 (P2-08): Dynamically builds consecutive double-period pairs [p, p+1]
+ * without crossing the configured lunch break (`lunchAfterPeriod`).
+ */
+export function buildValidDoublePairs(
+  lunchAfterPeriod: number = 3,
+  maxTeachingPeriod: number = 6
+): Array<[number, number]> {
+  const pairs: Array<[number, number]> = [];
+  for (let p = 1; p < maxTeachingPeriod; p++) {
+    if (p === lunchAfterPeriod) continue;
+    pairs.push([p, p + 1]);
+  }
+  return pairs;
+}
 
 const TEACHING_PERIODS = [1, 2, 3, 4, 5, 6] as const;
 const DAYS = [1, 2, 3, 4, 5] as const;
@@ -182,6 +194,11 @@ export function generateAutoSchedule(params: AutoScheduleParams): AutoScheduleRe
 
   const homeroomPeriodNo =
     periodsCfg.find((p) => p.isHomeroom)?.periodNo ?? 7;
+  const lunchAfter =
+    typeof params.lunchAfterPeriod === 'number' && params.lunchAfterPeriod >= 1
+      ? params.lunchAfterPeriod
+      : 3;
+  const validDoublePairs = buildValidDoublePairs(lunchAfter, 6);
 
   const targetRoomSet =
     params.scopeRooms && params.scopeRooms.length > 0
@@ -194,6 +211,25 @@ export function generateAutoSchedule(params: AutoScheduleParams): AutoScheduleRe
   const roomDaySubjectCount = new Map<string, Map<string, number>>();
   const roomDayTotalCount = new Map<string, number>();
   const teacherDayPeriods = new Map<string, Set<number>>();
+
+  // Phase 13.3 (P1-09): Reserve kindergarten homeroom & assistant teachers across Periods 1–6
+  if (params.kindergartenSchedules && params.kindergartenSchedules.length > 0) {
+    for (const kg of params.kindergartenSchedules) {
+      const kgStaffIds = [kg.homeroomTeacherId, kg.assistantTeacherId]
+        .map((id) => (id || '').trim())
+        .filter((id, idx, arr) => Boolean(id) && arr.indexOf(id) === idx);
+      for (const staffId of kgStaffIds) {
+        for (const day of DAYS) {
+          for (const period of TEACHING_PERIODS) {
+            const tKey = makeTeacherKey(staffId, day, period);
+            const rooms = teacherBusy.get(tKey) || new Set<string>();
+            rooms.add(kg.roomName);
+            teacherBusy.set(tKey, rooms);
+          }
+        }
+      }
+    }
+  }
 
   const registerSlot = (slot: TimetableSlot) => {
     roomOccupied.set(makeRoomKey(slot.roomName, slot.dayOfWeek, slot.periodNo), slot);
@@ -355,7 +391,7 @@ export function generateAutoSchedule(params: AutoScheduleParams): AutoScheduleRe
         let hasAnyFreeRoomPair = false;
 
         for (const day of DAYS) {
-          for (const [p1, p2] of VALID_DOUBLE_PAIRS) {
+          for (const [p1, p2] of validDoublePairs) {
             if (
               roomOccupied.has(makeRoomKey(alloc.roomName, day, p1)) ||
               roomOccupied.has(makeRoomKey(alloc.roomName, day, p2))
@@ -376,12 +412,12 @@ export function generateAutoSchedule(params: AutoScheduleParams): AutoScheduleRe
             let score = 0;
             if (strategy === 'primary_morning_core') {
               if (subjectWeight === 'core_heavy') {
-                score += p2 <= 3 ? 50 : -20;
+                score += p2 <= lunchAfter ? 50 : -20;
               } else if (subjectWeight === 'light_afternoon') {
-                score += p1 >= 4 ? 40 : -18;
+                score += p1 > lunchAfter ? 40 : -18;
               }
             } else if (alloc.preferMorning) {
-              if (p2 <= 3) score += 40;
+              if (p2 <= lunchAfter) score += 40;
               else score -= 10;
             }
 
@@ -539,7 +575,7 @@ export function generateAutoSchedule(params: AutoScheduleParams): AutoScheduleRe
   }
 
   const allSlots = [...keptSlots, ...newlyPlacedSlots];
-  const conflictCheck = detectTimetableConflicts(allSlots);
+  const conflictCheck = detectTimetableConflicts(allSlots, params.kindergartenSchedules);
 
   return {
     slots: allSlots,

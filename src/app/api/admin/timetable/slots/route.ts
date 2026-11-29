@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import {
+  dbGetTimetableBundle,
   dbUpsertTimetableSlot,
   dbGetTimetableSlotById,
   dbDeleteTimetableSlot,
@@ -8,6 +9,7 @@ import {
   recordAuditLog,
 } from '@/lib/db/serverDb';
 import { verifyTimetableManagerSession } from '@/lib/auth/serverAuth';
+import { checkSlotConflict } from '@/lib/regulations/timetable-utils';
 import type { TimetableSemester, TimetableSlot } from '@/lib/data/timetableTypes';
 
 export const dynamic = 'force-dynamic';
@@ -73,6 +75,20 @@ export async function POST(request: Request) {
       coTeacherId: String(body?.coTeacherId || '').trim(),
       isLocked: Boolean(body?.isLocked),
     };
+
+    // Phase 13.3 (P1-09): Server-side double-booking conflict guard (primary, co-teacher & kindergarten)
+    const bundle = await dbGetTimetableBundle(academicYear, semester);
+    const conflicts = checkSlotConflict(slot, bundle.slots, bundle.kindergartenSchedules);
+    if (conflicts.length > 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `ไม่สามารถบันทึกคาบเรียนได้ เนื่องจากเกิดคาบสอนซ้ำซ้อน: ${conflicts[0].reason}`,
+          conflicts,
+        },
+        { status: 409 }
+      );
+    }
 
     const saved = await dbUpsertTimetableSlot(slot);
 

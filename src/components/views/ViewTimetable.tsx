@@ -552,7 +552,10 @@ export const ViewTimetable: React.FC = () => {
   }, [substitutions, getCleanName]);
 
   // Real-time Conflict Detection & ว 9/2564 Loads
-  const conflictResult = useMemo(() => detectTimetableConflicts(slots), [slots]);
+  const conflictResult = useMemo(
+    () => detectTimetableConflicts(slots, kindergartenSchedules),
+    [slots, kindergartenSchedules]
+  );
   const teacherLoads = useMemo(
     () => calculateTeacherWeeklyLoads(slots, sortedTeachers, periodsConfig, kindergartenSchedules),
     [slots, sortedTeachers, periodsConfig, kindergartenSchedules]

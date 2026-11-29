@@ -65,9 +65,12 @@ export function escapeCsvCell(value: string | number | null | undefined): string
 
   let str = String(value);
 
-  // Neutralize Excel formula prefixes (=, +, @, tab, CR, or '-' when not a plain dash or plain negative number)
+  // Neutralize Excel formula prefixes (=, +, @, tab, CR, or '-' when not a plain dash or plain negative number),
+  // including formulas preceded by leading whitespace (CWE-1236).
   if (str.length > 0) {
+    const trimmedLeading = str.replace(/^[ \t\r\n]+/, '');
     const first = str[0];
+    const firstNonSpace = trimmedLeading[0] || '';
     const isPlainDashOrNegNumber = str === '-' || /^-\d+(\.\d+)?$/.test(str);
     if (
       first === '=' ||
@@ -75,7 +78,12 @@ export function escapeCsvCell(value: string | number | null | undefined): string
       first === '@' ||
       first === '\t' ||
       first === '\r' ||
-      (first === '-' && !isPlainDashOrNegNumber)
+      (first === '-' && !isPlainDashOrNegNumber) ||
+      (trimmedLeading.length !== str.length &&
+        (firstNonSpace === '=' ||
+          firstNonSpace === '+' ||
+          firstNonSpace === '@' ||
+          firstNonSpace === '-'))
     ) {
       str = `'${str}`;
     }
