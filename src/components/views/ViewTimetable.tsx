@@ -51,6 +51,7 @@ import {
   UserCheck,
   ClipboardCopy,
   Utensils,
+  GripVertical,
 } from 'lucide-react';
 import type { LeaveRequestRecord, TeacherRecord, WorkloadItem } from '@/lib/data/schoolData';
 import type {
@@ -116,6 +117,10 @@ import {
   getAffectedSlotsForDate,
   formatSubstitutionLineSummary,
 } from '@/lib/regulations/substitute-utils';
+import {
+  evaluateDropTargetsForSlot,
+  type DragSourceItem,
+} from '@/lib/timetable/drag-drop-utils';
 import { getStaffDivisions } from '@/lib/staffDivisions';
 
 type TimetableTab = 'room' | 'teacher' | 'allocations' | 'kindergarten' | 'substitutes' | 'summary';
@@ -260,6 +265,10 @@ export const ViewTimetable: React.FC = () => {
   const [swapSource, setSwapSource] = useState<SlotCoord | null>(null);
   const [isSwapping, setIsSwapping] = useState<boolean>(false);
   const [togglingLockId, setTogglingLockId] = useState<string | null>(null);
+
+  // Phase 15.1: Interactive Drag & Drop State
+  const [dragState, setDragState] = useState<DragSourceItem | null>(null);
+  const [dragOverKey, setDragOverKey] = useState<string | null>(null);
 
   // Phase 9.3: Kindergarten, Cross-Term Rollover, Print A4 & Legacy Migration State
   const [selectedKgRoom, setSelectedKgRoom] = useState<string>(KINDERGARTEN_ROOMS[0]);
@@ -1287,6 +1296,17 @@ export const ViewTimetable: React.FC = () => {
     });
   }, [isSmartSwapMode, swapSource, selectedRoom, slots, teacherNamesMap]);
 
+  // Phase 15.1: Real-time Drag & Drop Conflict Evaluation Map
+  const dragEvalMap = useMemo(() => {
+    if (!dragState) return null;
+    return evaluateDropTargetsForSlot({
+      dragSource: dragState,
+      roomName: selectedRoom,
+      allSlots: slots,
+      teacherNames: teacherNamesMap,
+    });
+  }, [dragState, selectedRoom, slots, teacherNamesMap]);
+
   // Phase 9.2: Auto-Schedule Modal preview counts
   const autoScopeSummary = useMemo(() => {
     const targetRooms =
@@ -1486,6 +1506,118 @@ export const ViewTimetable: React.FC = () => {
       showNotice('success', `สลับคาบเรียนห้อง ${roomName} เรียบร้อยแล้ว`);
     } catch (err: unknown) {
       showNotice('error', err instanceof Error ? err.message : 'เกิดข้อผิดพลาดในการสลับคาบเรียน');
+    } finally {
+      setIsSwapping(false);
+    }
+  };
+
+  // Phase 15.1: Native HTML5 Drag & Drop Handlers
+  const handleDragEndReset = () => {
+    setDragState(null);
+    setDragOverKey(null);
+  };
+
+  const handleDropOnRoomCell = async (
+    e: React.DragEvent,
+    dayOfWeek: number,
+    periodNo: number
+  ) => {
+    e.preventDefault();
+    const activeDrag = dragState;
+    const cellKey = `${dayOfWeek}-${periodNo}`;
+    const evalItem = dragEvalMap?.[cellKey];
+
+    setDragState(null);
+    setDragOverKey(null);
+
+    if (!canManage || !activeDrag || isSwapping) return;
+
+    if (!evalItem || (evalItem.status !== 'valid-move' && evalItem.status !== 'valid-swap')) {
+      if (evalItem?.reason) {
+        showNotice('error', evalItem.reason);
+      }
+      return;
+    }
+
+    setIsSwapping(true);
+    try {
+      if (activeDrag.kind === 'grid-slot') {
+        const res = await fetch('/api/admin/timetable/slots/swap', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            academicYear,
+            semester,
+            roomName: selectedRoom,
+            source: {
+              dayOfWeek: activeDrag.slot.dayOfWeek,
+              periodNo: activeDrag.slot.periodNo,
+            },
+            target: { dayOfWeek, periodNo },
+          }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.success) {
+          throw new Error(json.error || 'ไม่สามารถย้ายหรือสลับชั่วโมงเรียนได้');
+        }
+        if (Array.isArray(json.data?.slots)) {
+          setSlots(json.data.slots);
+        } else {
+          await loadBundle(academicYear, semester);
+        }
+        showNotice(
+          'success',
+          evalItem.status === 'valid-swap'
+            ? `สลับชั่วโมงเรียนห้อง ${selectedRoom} เรียบร้อยแล้ว`
+            : `ย้ายวิชา "${activeDrag.slot.subjectName}" เรียบร้อยแล้ว`
+        );
+      } else {
+        const alloc = activeDrag.allocation;
+        const res = await fetch('/api/admin/timetable/slots', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            academicYear,
+            semester,
+            roomName: selectedRoom,
+            dayOfWeek,
+            periodNo,
+            allocationId: alloc.id,
+            subjectCode: alloc.subjectCode || undefined,
+            subjectName: alloc.subjectName,
+            subjectGroup: alloc.subjectGroup,
+            subjectType: alloc.subjectType,
+            teacherId: alloc.teacherId,
+            coTeacherId: alloc.coTeacherId || '',
+            isLocked: false,
+          }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.success) {
+          throw new Error(json.error || 'ไม่สามารถวางรายวิชาลงตารางได้');
+        }
+        if (json.data) {
+          setSlots((prev) => {
+            const filtered = prev.filter(
+              (s) =>
+                !(
+                  s.roomName === selectedRoom &&
+                  s.dayOfWeek === dayOfWeek &&
+                  s.periodNo === periodNo
+                )
+            );
+            return [...filtered, json.data];
+          });
+        } else {
+          await loadBundle(academicYear, semester);
+        }
+        showNotice('success', `วางวิชา "${alloc.subjectName}" ลงตารางห้อง ${selectedRoom} เรียบร้อยแล้ว`);
+      }
+    } catch (err: unknown) {
+      showNotice(
+        'error',
+        err instanceof Error ? err.message : 'เกิดข้อผิดพลาดในการบันทึกตำแหน่งตารางสอน'
+      );
     } finally {
       setIsSwapping(false);
     }
@@ -2159,6 +2291,47 @@ export const ViewTimetable: React.FC = () => {
                   </div>
                 )}
 
+                {/* Phase 15.1: Live Drag & Drop Status Legend Strip */}
+                {(dragState || isSwapping) && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-2 rounded-xl bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 text-xs"
+                  >
+                    <div className="flex flex-wrap items-center gap-4">
+                      {isSwapping ? (
+                        <div className="inline-flex items-center gap-2 text-sky-600 dark:text-sky-400 font-medium">
+                          <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                          <span>กำลังบันทึกตำแหน่งตารางสอน...</span>
+                        </div>
+                      ) : (
+                        <>
+                          <span className="font-semibold text-slate-700 dark:text-slate-200">
+                            กำลังลาก:{' '}
+                            <span className="text-sky-600 dark:text-sky-400">
+                              {dragState?.kind === 'grid-slot'
+                                ? dragState.slot.subjectName
+                                : dragState?.allocation.subjectName}
+                            </span>
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300">
+                            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+                            <span>เขียว: ว่าง — วางได้ทันที</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 text-sky-700 dark:text-sky-300">
+                            <span className="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0" />
+                            <span>ฟ้า: สลับชั่วโมงได้</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 text-rose-700 dark:text-rose-300">
+                            <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" />
+                            <span>แดง: ครูติดสอนชน / คาบล็อก</span>
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
+
                 <div
                   tabIndex={0}
                   role="region"
@@ -2222,18 +2395,40 @@ export const ViewTimetable: React.FC = () => {
                           </th>
 
                           {morningPeriods.map((p) => {
-                            const slot = selectedRoomSlotMap.get(`${day.dayOfWeek}-${p.periodNo}`);
+                            const cellKey = `${day.dayOfWeek}-${p.periodNo}`;
+                            const slot = selectedRoomSlotMap.get(cellKey);
                             const isConflict = slot ? conflictResult.conflictingSlotIds.has(slot.id) : false;
                             const reasons = slot ? conflictResult.slotReasons.get(slot.id) : undefined;
                             const swapEval = isSmartSwapMode && swapSource
-                              ? smartSwapEvalMap.get(`${day.dayOfWeek}-${p.periodNo}`)
+                              ? smartSwapEvalMap.get(cellKey)
                               : undefined;
+                            const dragEval = dragEvalMap ? dragEvalMap[cellKey] : undefined;
+                            const isDragOver = dragOverKey === cellKey;
+                            const canDragThisSlot = Boolean(
+                              slot && canManage && !isSmartSwapMode && !slot.isLocked && !isSwapping
+                            );
                             const cellTooltip =
-                              swapEval?.reason || (reasons ? reasons.join(' | ') : undefined);
+                              dragEval?.reason ||
+                              swapEval?.reason ||
+                              (reasons ? reasons.join(' | ') : undefined);
 
                             let cellClass =
                               'border border-dashed border-slate-200 dark:border-slate-800 hover:border-sky-400 hover:bg-sky-50/40 dark:hover:bg-sky-950/20';
-                            if (swapEval?.status === 'source') {
+                            if (dragEval?.status === 'source') {
+                              cellClass =
+                                'opacity-40 border-2 border-dashed border-sky-400 dark:border-sky-500 bg-sky-50/40 dark:bg-sky-950/30';
+                            } else if (dragEval?.status === 'valid-move') {
+                              cellClass = isDragOver
+                                ? 'ring-2 ring-emerald-500 bg-emerald-500/20 border-2 border-emerald-500'
+                                : 'ring-2 ring-emerald-500/70 bg-emerald-500/10 border border-emerald-500/60';
+                            } else if (dragEval?.status === 'valid-swap') {
+                              cellClass = isDragOver
+                                ? 'ring-2 ring-sky-500 bg-sky-500/20 border-2 border-sky-500'
+                                : 'ring-2 ring-sky-500/70 bg-sky-500/10 border border-sky-500/60';
+                            } else if (dragEval?.status === 'conflict' || dragEval?.status === 'locked') {
+                              cellClass =
+                                'bg-rose-500/10 border border-rose-500/40 opacity-75 cursor-not-allowed';
+                            } else if (swapEval?.status === 'source') {
                               cellClass =
                                 'bg-sky-50 dark:bg-sky-950/50 border-2 border-sky-500 ring-2 ring-sky-400/40';
                             } else if (swapEval?.status === 'valid') {
@@ -2256,25 +2451,69 @@ export const ViewTimetable: React.FC = () => {
                                 key={p.periodNo}
                                 className="p-1.5 border border-slate-200 dark:border-slate-800 align-top h-24 w-[12%]"
                               >
-                                <div className="relative h-full">
+                                <div
+                                  className="relative h-full"
+                                  onDragOver={(e) => {
+                                    if (!dragState || !dragEval) return;
+                                    if (
+                                      dragEval.status === 'valid-move' ||
+                                      dragEval.status === 'valid-swap'
+                                    ) {
+                                      e.preventDefault();
+                                      e.dataTransfer.dropEffect = 'move';
+                                    } else {
+                                      e.dataTransfer.dropEffect = 'none';
+                                    }
+                                    if (dragOverKey !== cellKey) setDragOverKey(cellKey);
+                                  }}
+                                  onDragLeave={() => {
+                                    if (dragOverKey === cellKey) setDragOverKey(null);
+                                  }}
+                                  onDrop={(e) => {
+                                    if (!dragState) return;
+                                    handleDropOnRoomCell(e, day.dayOfWeek, p.periodNo);
+                                  }}
+                                >
                                   <button
                                     type="button"
                                     disabled={!canManage || isSwapping}
+                                    draggable={canDragThisSlot}
+                                    onDragStart={(e) => {
+                                      if (!canDragThisSlot || !slot) {
+                                        e.preventDefault();
+                                        return;
+                                      }
+                                      e.dataTransfer.effectAllowed = 'move';
+                                      e.dataTransfer.setData('text/plain', slot.id);
+                                      setDragState({ kind: 'grid-slot', slot });
+                                    }}
+                                    onDragEnd={handleDragEndReset}
                                     onClick={() =>
                                       handleRoomCellClick(selectedRoom, day.dayOfWeek, p.periodNo, slot)
                                     }
                                     title={cellTooltip}
                                     className={`w-full h-full min-h-[82px] rounded-lg p-2 text-left flex flex-col justify-between transition-all ${cellClass} ${
-                                      canManage ? 'cursor-pointer' : 'cursor-default'
+                                      dragEval?.status === 'conflict' || dragEval?.status === 'locked'
+                                        ? 'cursor-not-allowed'
+                                        : canDragThisSlot
+                                        ? 'cursor-grab active:cursor-grabbing select-none'
+                                        : canManage
+                                        ? 'cursor-pointer'
+                                        : 'cursor-default'
                                     }`}
                                   >
                                     {slot ? (
                                       <>
                                         <div className="space-y-0.5 pr-5">
                                           <div className="flex items-start justify-between gap-1">
-                                            <span className="font-semibold text-slate-900 dark:text-white leading-tight line-clamp-2">
-                                              {slot.subjectName}
-                                            </span>
+                                            <div className="flex items-start gap-1 min-w-0">
+                                              {canDragThisSlot && (
+                                                <GripVertical className="w-3 h-3 mt-0.5 text-slate-400 group-hover:text-slate-600 dark:text-slate-500 shrink-0" />
+                                              )}
+                                              <span className="font-semibold text-slate-900 dark:text-white leading-tight line-clamp-2">
+                                                {slot.subjectName}
+                                              </span>
+                                            </div>
                                             {isConflict && (
                                               <AlertTriangle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
                                             )}
@@ -2298,7 +2537,11 @@ export const ViewTimetable: React.FC = () => {
                                       </>
                                     ) : (
                                       <div className="m-auto text-[11px] text-slate-400 dark:text-slate-600 flex items-center gap-1">
-                                        {swapEval?.status === 'valid' ? (
+                                        {dragEval?.status === 'valid-move' ? (
+                                          <span className="font-medium text-emerald-700 dark:text-emerald-300">
+                                            วางที่นี่
+                                          </span>
+                                        ) : swapEval?.status === 'valid' ? (
                                           <span className="font-medium text-emerald-700 dark:text-emerald-300">
                                             ย้ายมาที่นี่
                                           </span>
@@ -2311,6 +2554,14 @@ export const ViewTimetable: React.FC = () => {
                                       </div>
                                     )}
                                   </button>
+
+                                  {isDragOver &&
+                                    (dragEval?.status === 'conflict' || dragEval?.status === 'locked') &&
+                                    dragEval.reason && (
+                                      <div className="pointer-events-none absolute inset-x-1 bottom-1 z-20 px-1.5 py-0.5 rounded bg-rose-600/95 text-white text-[10px] font-medium truncate text-center shadow-sm">
+                                        {dragEval.reason}
+                                      </div>
+                                    )}
 
                                   {/* Quick 1-click Pin / Lock Toggle (Admin, non-swap mode) */}
                                   {slot && canManage && !isSmartSwapMode && (
@@ -2357,18 +2608,40 @@ export const ViewTimetable: React.FC = () => {
                           )}
 
                           {afternoonPeriods.map((p) => {
-                            const slot = selectedRoomSlotMap.get(`${day.dayOfWeek}-${p.periodNo}`);
+                            const cellKey = `${day.dayOfWeek}-${p.periodNo}`;
+                            const slot = selectedRoomSlotMap.get(cellKey);
                             const isConflict = slot ? conflictResult.conflictingSlotIds.has(slot.id) : false;
                             const reasons = slot ? conflictResult.slotReasons.get(slot.id) : undefined;
                             const swapEval = isSmartSwapMode && swapSource
-                              ? smartSwapEvalMap.get(`${day.dayOfWeek}-${p.periodNo}`)
+                              ? smartSwapEvalMap.get(cellKey)
                               : undefined;
+                            const dragEval = dragEvalMap ? dragEvalMap[cellKey] : undefined;
+                            const isDragOver = dragOverKey === cellKey;
+                            const canDragThisSlot = Boolean(
+                              slot && canManage && !isSmartSwapMode && !slot.isLocked && !isSwapping
+                            );
                             const cellTooltip =
-                              swapEval?.reason || (reasons ? reasons.join(' | ') : undefined);
+                              dragEval?.reason ||
+                              swapEval?.reason ||
+                              (reasons ? reasons.join(' | ') : undefined);
 
                             let cellClass =
                               'border border-dashed border-slate-200 dark:border-slate-800 hover:border-sky-400 hover:bg-sky-50/40 dark:hover:bg-sky-950/20';
-                            if (swapEval?.status === 'source') {
+                            if (dragEval?.status === 'source') {
+                              cellClass =
+                                'opacity-40 border-2 border-dashed border-sky-400 dark:border-sky-500 bg-sky-50/40 dark:bg-sky-950/30';
+                            } else if (dragEval?.status === 'valid-move') {
+                              cellClass = isDragOver
+                                ? 'ring-2 ring-emerald-500 bg-emerald-500/20 border-2 border-emerald-500'
+                                : 'ring-2 ring-emerald-500/70 bg-emerald-500/10 border border-emerald-500/60';
+                            } else if (dragEval?.status === 'valid-swap') {
+                              cellClass = isDragOver
+                                ? 'ring-2 ring-sky-500 bg-sky-500/20 border-2 border-sky-500'
+                                : 'ring-2 ring-sky-500/70 bg-sky-500/10 border border-sky-500/60';
+                            } else if (dragEval?.status === 'conflict' || dragEval?.status === 'locked') {
+                              cellClass =
+                                'bg-rose-500/10 border border-rose-500/40 opacity-75 cursor-not-allowed';
+                            } else if (swapEval?.status === 'source') {
                               cellClass =
                                 'bg-sky-50 dark:bg-sky-950/50 border-2 border-sky-500 ring-2 ring-sky-400/40';
                             } else if (swapEval?.status === 'valid') {
@@ -2393,25 +2666,69 @@ export const ViewTimetable: React.FC = () => {
                                 key={p.periodNo}
                                 className="p-1.5 border border-slate-200 dark:border-slate-800 align-top h-24 w-[12%]"
                               >
-                                <div className="relative h-full">
+                                <div
+                                  className="relative h-full"
+                                  onDragOver={(e) => {
+                                    if (!dragState || !dragEval) return;
+                                    if (
+                                      dragEval.status === 'valid-move' ||
+                                      dragEval.status === 'valid-swap'
+                                    ) {
+                                      e.preventDefault();
+                                      e.dataTransfer.dropEffect = 'move';
+                                    } else {
+                                      e.dataTransfer.dropEffect = 'none';
+                                    }
+                                    if (dragOverKey !== cellKey) setDragOverKey(cellKey);
+                                  }}
+                                  onDragLeave={() => {
+                                    if (dragOverKey === cellKey) setDragOverKey(null);
+                                  }}
+                                  onDrop={(e) => {
+                                    if (!dragState) return;
+                                    handleDropOnRoomCell(e, day.dayOfWeek, p.periodNo);
+                                  }}
+                                >
                                   <button
                                     type="button"
                                     disabled={!canManage || isSwapping}
+                                    draggable={canDragThisSlot}
+                                    onDragStart={(e) => {
+                                      if (!canDragThisSlot || !slot) {
+                                        e.preventDefault();
+                                        return;
+                                      }
+                                      e.dataTransfer.effectAllowed = 'move';
+                                      e.dataTransfer.setData('text/plain', slot.id);
+                                      setDragState({ kind: 'grid-slot', slot });
+                                    }}
+                                    onDragEnd={handleDragEndReset}
                                     onClick={() =>
                                       handleRoomCellClick(selectedRoom, day.dayOfWeek, p.periodNo, slot)
                                     }
                                     title={cellTooltip}
                                     className={`w-full h-full min-h-[82px] rounded-lg p-2 text-left flex flex-col justify-between transition-all ${cellClass} ${
-                                      canManage ? 'cursor-pointer' : 'cursor-default'
+                                      dragEval?.status === 'conflict' || dragEval?.status === 'locked'
+                                        ? 'cursor-not-allowed'
+                                        : canDragThisSlot
+                                        ? 'cursor-grab active:cursor-grabbing select-none'
+                                        : canManage
+                                        ? 'cursor-pointer'
+                                        : 'cursor-default'
                                     }`}
                                   >
                                     {slot ? (
                                       <>
                                         <div className="space-y-0.5 pr-5">
                                           <div className="flex items-start justify-between gap-1">
-                                            <span className="font-semibold text-slate-900 dark:text-white leading-tight line-clamp-2">
-                                              {slot.subjectName}
-                                            </span>
+                                            <div className="flex items-start gap-1 min-w-0">
+                                              {canDragThisSlot && (
+                                                <GripVertical className="w-3 h-3 mt-0.5 text-slate-400 group-hover:text-slate-600 dark:text-slate-500 shrink-0" />
+                                              )}
+                                              <span className="font-semibold text-slate-900 dark:text-white leading-tight line-clamp-2">
+                                                {slot.subjectName}
+                                              </span>
+                                            </div>
                                             {isConflict && (
                                               <AlertTriangle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
                                             )}
@@ -2435,7 +2752,11 @@ export const ViewTimetable: React.FC = () => {
                                       </>
                                     ) : (
                                       <div className="m-auto text-[11px] text-slate-400 dark:text-slate-600 flex items-center gap-1">
-                                        {swapEval?.status === 'valid' ? (
+                                        {dragEval?.status === 'valid-move' ? (
+                                          <span className="font-medium text-emerald-700 dark:text-emerald-300">
+                                            วางที่นี่
+                                          </span>
+                                        ) : swapEval?.status === 'valid' ? (
                                           <span className="font-medium text-emerald-700 dark:text-emerald-300">
                                             ย้ายมาที่นี่
                                           </span>
@@ -2448,6 +2769,14 @@ export const ViewTimetable: React.FC = () => {
                                       </div>
                                     )}
                                   </button>
+
+                                  {isDragOver &&
+                                    (dragEval?.status === 'conflict' || dragEval?.status === 'locked') &&
+                                    dragEval.reason && (
+                                      <div className="pointer-events-none absolute inset-x-1 bottom-1 z-20 px-1.5 py-0.5 rounded bg-rose-600/95 text-white text-[10px] font-medium truncate text-center shadow-sm">
+                                        {dragEval.reason}
+                                      </div>
+                                    )}
 
                                   {slot && canManage && !isSmartSwapMode && (
                                     <button
@@ -2516,42 +2845,75 @@ export const ViewTimetable: React.FC = () => {
 
                   {isUnplacedExpanded && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                      {displayedUnplacedItems.map((u) => (
-                        <div
-                          key={`${u.allocationId}-${u.roomName}`}
-                          className="flex items-start justify-between gap-3 p-3 rounded-xl bg-white dark:bg-[#141d27] border border-amber-200/80 dark:border-amber-800/60 text-xs"
-                        >
-                          <div className="space-y-1 min-w-0">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-600 text-white">
-                                {u.roomName}
-                              </span>
-                              <span className="font-semibold text-slate-900 dark:text-white truncate">
-                                {u.subjectName}
-                              </span>
-                              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">
-                                เหลือ {u.remainingPeriods} คาบ
-                              </span>
-                            </div>
-                            <div className="text-[11px] text-slate-600 dark:text-slate-300">
-                              ผู้สอน: {getCleanName(u.teacherId)}
-                              {u.coTeacherId ? ` · ร่วมสอน: ${getCleanName(u.coTeacherId)}` : ''}
-                            </div>
-                            <div className="text-[11px] text-amber-700 dark:text-amber-300">
-                              สาเหตุ: {u.reason}
-                            </div>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => setSelectedRoom(u.roomName)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-50 dark:bg-slate-800 dark:hover:bg-sky-950/50 text-slate-700 dark:text-slate-200 text-[11px] font-medium shrink-0 cursor-pointer"
+                      {displayedUnplacedItems.map((u) => {
+                        const matchedAlloc = allocations.find((a) => a.id === u.allocationId);
+                        const canDragUnplaced = Boolean(
+                          canManage &&
+                            !isSmartSwapMode &&
+                            !isSwapping &&
+                            u.roomName === selectedRoom &&
+                            matchedAlloc
+                        );
+                        return (
+                          <div
+                            key={`${u.allocationId}-${u.roomName}`}
+                            draggable={canDragUnplaced}
+                            onDragStart={(e) => {
+                              if (!canDragUnplaced || !matchedAlloc) {
+                                e.preventDefault();
+                                return;
+                              }
+                              e.dataTransfer.effectAllowed = 'move';
+                              e.dataTransfer.setData('text/plain', matchedAlloc.id);
+                              setDragState({ kind: 'unplaced', allocation: matchedAlloc });
+                            }}
+                            onDragEnd={handleDragEndReset}
+                            title={
+                              canDragUnplaced
+                                ? 'ลากการ์ดนี้ไปวางบนช่องว่างสีเขียวในตารางเรียนด้านบน'
+                                : undefined
+                            }
+                            className={`flex items-start justify-between gap-3 p-3 rounded-xl bg-white dark:bg-[#141d27] border border-amber-200/80 dark:border-amber-800/60 text-xs ${
+                              canDragUnplaced
+                                ? 'cursor-grab active:cursor-grabbing select-none hover:border-sky-400 transition-colors'
+                                : ''
+                            }`}
                           >
-                            <span>ไปห้อง {u.roomName}</span>
-                            <ArrowUpRight className="w-3 h-3" />
-                          </button>
-                        </div>
-                      ))}
+                            <div className="space-y-1 min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                {canDragUnplaced && (
+                                  <GripVertical className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                )}
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-600 text-white">
+                                  {u.roomName}
+                                </span>
+                                <span className="font-semibold text-slate-900 dark:text-white truncate">
+                                  {u.subjectName}
+                                </span>
+                                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">
+                                  เหลือ {u.remainingPeriods} คาบ
+                                </span>
+                              </div>
+                              <div className="text-[11px] text-slate-600 dark:text-slate-300">
+                                ผู้สอน: {getCleanName(u.teacherId)}
+                                {u.coTeacherId ? ` · ร่วมสอน: ${getCleanName(u.coTeacherId)}` : ''}
+                              </div>
+                              <div className="text-[11px] text-amber-700 dark:text-amber-300">
+                                สาเหตุ: {u.reason}
+                              </div>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => setSelectedRoom(u.roomName)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-50 dark:bg-slate-800 dark:hover:bg-sky-950/50 text-slate-700 dark:text-slate-200 text-[11px] font-medium shrink-0 cursor-pointer"
+                            >
+                              <span>ไปห้อง {u.roomName}</span>
+                              <ArrowUpRight className="w-3 h-3" />
+                            </button>
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
