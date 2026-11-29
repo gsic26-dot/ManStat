@@ -36,6 +36,7 @@ import { isAdminRole } from '@/lib/auth/roles';
 import { ThaiDatePicker } from '@/components/ui/ThaiDatePicker';
 import { ExpandableSearch } from '@/components/ui/ExpandableSearch';
 import { FilterToggleButton } from '@/components/ui/FilterToggleButton';
+import { useUserSettings } from '@/context/UserSettingsContext';
 
 function formatScoutDate(dateStr?: string | null): string {
   if (!dateStr) return '-';
@@ -66,6 +67,10 @@ const SCOUT_CATEGORIES = [
 ];
 
 export function ViewRegScout() {
+  const { preferences, updatePreferences } = useUserSettings();
+  const viewMode = preferences.preferred_view;
+  const setViewMode = (mode: 'table' | 'grid') => updatePreferences({ preferred_view: mode });
+
   const [scouts, setScouts] = useState<ScoutRecord[]>([]);
   const [teachers, setTeachers] = useState<TeacherRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -73,7 +78,6 @@ export function ViewRegScout() {
   const [searchQuery, setSearchQuery] = useState('');
   const [levelFilter, setLevelFilter] = useState('ALL');
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -618,7 +622,7 @@ export function ViewRegScout() {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {filteredScouts.map((s) => (
               <div
                 key={s.id}
@@ -636,16 +640,18 @@ export function ViewRegScout() {
                           <button
                             type="button"
                             onClick={() => handleOpenEditModal(s)}
-                            title="แก้ไข"
-                            className="p-1.5 rounded-md text-slate-400 hover:text-sky-600 dark:hover:text-sky-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                            title="แก้ไขวุฒิลูกเสือ"
+                            aria-label="แก้ไขวุฒิลูกเสือ"
+                            className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-slate-400 hover:text-sky-600 dark:hover:text-sky-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                           >
                             <Pencil className="w-3.5 h-3.5 shrink-0" />
                           </button>
                           <button
                             type="button"
                             onClick={() => setDeletingScout(s)}
-                            title="ลบ"
-                            className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
+                            title="ลบวุฒิลูกเสือ"
+                            aria-label="ลบวุฒิลูกเสือ"
+                            className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5 shrink-0" />
                           </button>

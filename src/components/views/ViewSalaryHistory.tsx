@@ -1486,9 +1486,10 @@ function SalaryPromotionMasterRow({
               type="button"
               onClick={onPrintA4}
               title="พิมพ์แบบประเมิน A4"
-              className="p-1.5 rounded-md border transition-colors bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-700 whitespace-nowrap cursor-pointer shrink-0"
+              aria-label="พิมพ์แบบประเมิน A4"
+              className="inline-flex items-center justify-center h-8 w-8 rounded-lg border transition-colors bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-700 whitespace-nowrap cursor-pointer shrink-0"
             >
-              <Printer className="w-4 h-4" />
+              <Printer className="w-4 h-4 shrink-0" />
             </button>
           </div>
         </td>

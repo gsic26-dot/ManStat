@@ -2311,10 +2311,11 @@ export default function AdminPage() {
                 <button
                   type="button"
                   onClick={refreshAuditLogs}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                  className="inline-flex items-center justify-center h-9 w-9 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200/80 dark:hover:border-slate-700 transition-colors cursor-pointer shrink-0"
                   title="รีเฟรชประวัติ"
+                  aria-label="รีเฟรชประวัติ"
                 >
-                  <RefreshCw className="w-4 h-4" />
+                  <RefreshCw className="w-4 h-4 shrink-0" />
                 </button>
               </div>
             </div>

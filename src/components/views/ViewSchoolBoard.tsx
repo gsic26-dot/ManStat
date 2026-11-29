@@ -27,6 +27,7 @@ import { BOARD_STATUTORY_ORDER, BoardMemberRecord } from '@/lib/data/schoolData'
 import { formatServiceDuration } from '@/lib/regulations/fiscal-and-retirement';
 import { formatStaffName } from '@/lib/regulations/staff-formatting';
 import { PhoneShield } from '@/components/security/PhoneShield';
+import { useUserSettings } from '@/context/UserSettingsContext';
 
 function formatBoardDate(dateStr?: string | null): string {
   if (!dateStr) return '-';
@@ -82,9 +83,12 @@ const normalizeMember = (b: any): BoardMemberRecord => {
 };
 
 export const ViewSchoolBoard: React.FC = () => {
+  const { preferences, updatePreferences } = useUserSettings();
+  const viewMode = preferences.preferred_view;
+  const setViewMode = (mode: 'table' | 'grid') => updatePreferences({ preferred_view: mode });
+
   const [boardList, setBoardList] = useState<BoardMemberRecord[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
   const [expandedMemberId, setExpandedMemberId] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [currentRole, setCurrentRole] = useState<string>('teacher');
@@ -144,9 +148,9 @@ export const ViewSchoolBoard: React.FC = () => {
     <div className="space-y-6">
       {/* Header & Controls */}
       <div className="bg-white dark:bg-[#141b24] p-5 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 transition-colors duration-200">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
           <Shield className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
-          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white whitespace-nowrap">
             คณะกรรมการสถานศึกษาขั้นพื้นฐาน
           </h2>
         </div>
@@ -385,7 +389,7 @@ export const ViewSchoolBoard: React.FC = () => {
         </div>
       ) : (
         /* Alternative Responsive Cards View */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {sortedMembers.map((member) => {
             const isDirector = member.position === 'DIRECTOR_SEC' || Boolean(member.isExOfficio);
             const isChair = member.position === 'CHAIR';

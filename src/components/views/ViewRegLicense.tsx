@@ -855,7 +855,8 @@ export const ViewRegLicense: React.FC = () => {
                                                         openEditModal(person.id, lic);
                                                       }}
                                                       title="แก้ไขใบอนุญาต"
-                                                      className="p-1.5 rounded-md text-slate-500 hover:text-sky-600 hover:bg-sky-50 dark:text-slate-400 dark:hover:text-sky-400 dark:hover:bg-sky-500/10 transition-colors cursor-pointer"
+                                                      aria-label="แก้ไขใบอนุญาต"
+                                                      className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-50 dark:text-slate-400 dark:hover:text-sky-400 dark:hover:bg-sky-500/10 transition-colors cursor-pointer"
                                                     >
                                                       <Pencil className="w-3.5 h-3.5" />
                                                     </button>
@@ -866,7 +867,8 @@ export const ViewRegLicense: React.FC = () => {
                                                         requestDeleteLicense(person.id, person.name, lic);
                                                       }}
                                                       title="ลบใบอนุญาต"
-                                                      className="p-1.5 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
+                                                      aria-label="ลบใบอนุญาต"
+                                                      className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
                                                     >
                                                       <Trash2 className="w-3.5 h-3.5" />
                                                     </button>
@@ -1167,7 +1169,7 @@ export const ViewRegLicense: React.FC = () => {
                                           }}
                                           title="แก้ไขใบอนุญาต"
                                           aria-label="แก้ไขใบอนุญาต"
-                                          className="p-1.5 rounded-md text-slate-500 hover:text-sky-600 hover:bg-sky-50 dark:text-slate-400 dark:hover:text-sky-400 dark:hover:bg-sky-500/10 transition-colors cursor-pointer"
+                                          className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-50 dark:text-slate-400 dark:hover:text-sky-400 dark:hover:bg-sky-500/10 transition-colors cursor-pointer"
                                         >
                                           <Pencil className="w-3.5 h-3.5" />
                                         </button>
@@ -1179,7 +1181,7 @@ export const ViewRegLicense: React.FC = () => {
                                           }}
                                           title="ลบใบอนุญาต"
                                           aria-label="ลบใบอนุญาต"
-                                          className="p-1.5 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
+                                          className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
                                         >
                                           <Trash2 className="w-3.5 h-3.5" />
                                         </button>

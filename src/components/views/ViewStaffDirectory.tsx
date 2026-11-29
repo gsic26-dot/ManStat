@@ -291,9 +291,9 @@ export const ViewStaffDirectory: React.FC = () => {
       {/* View Header & Controls */}
       <div className="glass-panel p-5 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 space-y-4 shadow-sm transition-colors duration-200">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
             <Users className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
-            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white whitespace-nowrap">
               ทะเบียนประวัติบุคลากร
             </h2>
           </div>
@@ -817,7 +817,7 @@ export const ViewStaffDirectory: React.FC = () => {
                   <span>{group.title}</span>
                   <span className="text-slate-400 dark:text-slate-500 font-mono">({group.members.length})</span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                   {group.members.map((teacher) => {
                     const tenure = calculateTenure(teacher.startDate);
                     return (

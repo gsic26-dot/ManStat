@@ -648,7 +648,8 @@ export const ViewRegStanding: React.FC = () => {
                                                       openEditModal(teacher.id, ord);
                                                     }}
                                                     title="แก้ไขคำสั่งวิทยฐานะ"
-                                                    className="p-1.5 rounded-md text-slate-500 hover:text-sky-600 hover:bg-sky-50 dark:text-slate-400 dark:hover:text-sky-400 dark:hover:bg-sky-500/10 transition-colors cursor-pointer"
+                                                    aria-label="แก้ไขคำสั่งวิทยฐานะ"
+                                                    className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-50 dark:text-slate-400 dark:hover:text-sky-400 dark:hover:bg-sky-500/10 transition-colors cursor-pointer"
                                                   >
                                                     <Pencil className="w-3.5 h-3.5" />
                                                   </button>
@@ -659,7 +660,8 @@ export const ViewRegStanding: React.FC = () => {
                                                       requestDeleteStanding(teacher, ord);
                                                     }}
                                                     title="ลบคำสั่งวิทยฐานะ"
-                                                    className="p-1.5 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
+                                                    aria-label="ลบคำสั่งวิทยฐานะ"
+                                                    className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
                                                   >
                                                     <Trash2 className="w-3.5 h-3.5" />
                                                   </button>
@@ -702,7 +704,7 @@ export const ViewRegStanding: React.FC = () => {
         </div>
       ) : (
         /* Grid of Standings */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {sortedTeachers.map((teacher) => {
             const posDisplay = formatOfficialPosition(teacher);
             const standingDisplay = formatShortStanding(teacher.academicStanding);
@@ -770,7 +772,8 @@ export const ViewRegStanding: React.FC = () => {
                           type="button"
                           onClick={() => openEditModal(teacher.id, latestOrder)}
                           title="แก้ไขคำสั่งล่าสุด"
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-50 dark:text-slate-400 dark:hover:text-sky-400 dark:hover:bg-sky-500/10 transition-colors cursor-pointer"
+                          aria-label="แก้ไขคำสั่งล่าสุด"
+                          className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-50 dark:text-slate-400 dark:hover:text-sky-400 dark:hover:bg-sky-500/10 transition-colors cursor-pointer"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
@@ -778,7 +781,8 @@ export const ViewRegStanding: React.FC = () => {
                           type="button"
                           onClick={() => requestDeleteStanding(teacher, latestOrder)}
                           title="ลบคำสั่งล่าสุด"
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
+                          aria-label="ลบคำสั่งล่าสุด"
+                          className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
