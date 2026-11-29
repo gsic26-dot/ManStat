@@ -315,30 +315,32 @@ export function ViewRegScout() {
               <span>เพิ่มวุฒิลูกเสือ</span>
             </button>
           )}
-          <div className="inline-flex p-1 bg-slate-100 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-800/80 rounded-lg">
+          <div className="inline-flex p-1 bg-slate-100 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-800/80 rounded-lg h-9 items-center">
             <button
               type="button"
               onClick={() => setViewMode('table')}
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors duration-200 cursor-pointer ${
+              title="มุมมองตาราง"
+              aria-label="มุมมองตาราง"
+              className={`inline-flex items-center justify-center h-7 w-7 rounded-md transition-colors duration-200 cursor-pointer ${
                 viewMode === 'table'
                   ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
               }`}
             >
               <LayoutList className="w-4 h-4 shrink-0" />
-              <span>ตาราง</span>
             </button>
             <button
               type="button"
               onClick={() => setViewMode('grid')}
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors duration-200 cursor-pointer ${
+              title="มุมมองการ์ด"
+              aria-label="มุมมองการ์ด"
+              className={`inline-flex items-center justify-center h-7 w-7 rounded-md transition-colors duration-200 cursor-pointer ${
                 viewMode === 'grid'
                   ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
               }`}
             >
               <LayoutGrid className="w-4 h-4 shrink-0" />
-              <span>การ์ด</span>
             </button>
           </div>
         </div>
@@ -539,17 +541,18 @@ export function ViewRegScout() {
                               </div>
 
                               {canManage && (
-                                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-800/80">
+                                <div className="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-200/80 dark:border-slate-800/80">
                                   <button
                                     type="button"
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       handleOpenEditModal(s);
                                     }}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 text-xs font-medium transition-colors cursor-pointer"
+                                    title="แก้ไขวุฒิทางลูกเสือ"
+                                    aria-label="แก้ไขวุฒิทางลูกเสือ"
+                                    className="inline-flex items-center justify-center h-8 w-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
                                   >
                                     <Pencil className="w-3.5 h-3.5 shrink-0" />
-                                    <span>แก้ไข</span>
                                   </button>
                                   <button
                                     type="button"
@@ -557,10 +560,11 @@ export function ViewRegScout() {
                                       e.stopPropagation();
                                       setDeletingScout(s);
                                     }}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 dark:text-rose-400 text-xs font-medium transition-colors cursor-pointer"
+                                    title="ลบวุฒิทางลูกเสือ"
+                                    aria-label="ลบวุฒิทางลูกเสือ"
+                                    className="inline-flex items-center justify-center h-8 w-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 dark:text-rose-400 transition-colors cursor-pointer"
                                   >
                                     <Trash2 className="w-3.5 h-3.5 shrink-0" />
-                                    <span>ลบ</span>
                                   </button>
                                 </div>
                               )}

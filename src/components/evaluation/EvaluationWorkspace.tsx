@@ -571,10 +571,11 @@ export function EvaluationWorkspace({
                   setShowPrintModal(true);
                 }
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs transition-colors cursor-pointer"
+              title="พิมพ์แบบประเมิน A4"
+              aria-label="พิมพ์แบบประเมิน A4"
+              className="inline-flex items-center justify-center h-9 w-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/90 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 transition-colors cursor-pointer shrink-0"
             >
-              <Printer className="w-3.5 h-3.5" />
-              <span>พิมพ์ A4</span>
+              <Printer className="w-4 h-4 shrink-0" />
             </button>
           </div>
         </div>

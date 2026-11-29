@@ -127,10 +127,10 @@ export const MyRecentLeaveRequests: React.FC<MyRecentLeaveRequestsProps> = ({
                     href={`/leave/print/${req.id}`}
                     target="_blank"
                     title="พิมพ์ใบลา A4"
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-slate-200/80 text-slate-600 hover:text-slate-900 dark:bg-slate-800/70 dark:hover:bg-slate-800 dark:text-slate-300 dark:hover:text-white border border-slate-200/80 dark:border-slate-700/70 transition-colors"
+                    aria-label="พิมพ์ใบลา A4"
+                    className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-slate-100 hover:bg-slate-200/80 text-slate-600 hover:text-slate-900 dark:bg-slate-800/70 dark:hover:bg-slate-800 dark:text-slate-300 dark:hover:text-white border border-slate-200/80 dark:border-slate-700/70 transition-colors shrink-0"
                   >
-                    <Printer className="w-3 h-3 text-sky-500 dark:text-sky-400 shrink-0" />
-                    <span>พิมพ์ A4</span>
+                    <Printer className="w-3.5 h-3.5 text-sky-500 dark:text-sky-400 shrink-0" />
                   </Link>
                 </div>
               </div>

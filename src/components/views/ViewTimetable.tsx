@@ -2053,11 +2053,12 @@ export const ViewTimetable: React.FC = () => {
                         type="button"
                         aria-haspopup="menu"
                         aria-expanded={isPrintMenuOpen}
+                        title="เมนูพิมพ์เอกสาร A4"
+                        aria-label="เมนูพิมพ์เอกสาร A4"
                         onClick={() => setIsPrintMenuOpen((prev) => !prev)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-1 h-9 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer shrink-0"
                       >
-                        <Printer className="w-3.5 h-3.5 shrink-0" />
-                        <span>พิมพ์ A4</span>
+                        <Printer className="w-4 h-4 shrink-0" />
                         <ChevronDown className="w-3.5 h-3.5 shrink-0" />
                       </button>
 
@@ -2631,10 +2632,11 @@ export const ViewTimetable: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setPrintMode('teacher')}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-medium cursor-pointer"
+                      title="พิมพ์ตารางสอนรายบุคคล A4"
+                      aria-label="พิมพ์ตารางสอนรายบุคคล A4"
+                      className="inline-flex items-center justify-center h-9 w-9 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer shrink-0"
                     >
-                      <Printer className="w-3.5 h-3.5 shrink-0" />
-                      <span>พิมพ์ตารางสอน A4</span>
+                      <Printer className="w-4 h-4 shrink-0" />
                     </button>
                   </div>
                 )}
@@ -3293,10 +3295,11 @@ export const ViewTimetable: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setPrintMode('kindergarten')}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-medium cursor-pointer"
+                    title="พิมพ์ตารางปฐมวัย A4"
+                    aria-label="พิมพ์ตารางปฐมวัย A4"
+                    className="inline-flex items-center justify-center h-9 w-9 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer shrink-0"
                   >
-                    <Printer className="w-3.5 h-3.5 shrink-0" />
-                    <span>พิมพ์ตารางปฐมวัย A4</span>
+                    <Printer className="w-4 h-4 shrink-0" />
                   </button>
                   {canManage && (
                     <button

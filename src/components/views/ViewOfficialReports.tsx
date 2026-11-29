@@ -262,17 +262,17 @@ export function ViewOfficialReports() {
             </div>
           </div>
 
-          {/* Action Buttons: Excel Export & Print */}
-          <div className="flex items-center gap-2.5">
+          {/* Action Buttons: Excel Export & Print (Icon-Only Uniform Squares) */}
+          <div className="flex items-center gap-2 shrink-0">
             <ExcelExportButton fiscalYear={fiscalYearBE} />
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-xs transition-colors duration-200 cursor-pointer"
+              className="inline-flex items-center justify-center h-9 w-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/90 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 transition-colors duration-200 cursor-pointer shrink-0"
               title="พิมพ์แบบสรุปวันลา A4 แนวนอน"
+              aria-label="พิมพ์แบบสรุปวันลา A4 แนวนอน"
             >
               <Printer className="w-4 h-4 shrink-0" />
-              <span>พิมพ์รายงาน A4</span>
             </button>
           </div>
         </div>

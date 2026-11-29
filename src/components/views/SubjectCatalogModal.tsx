@@ -454,10 +454,11 @@ export const SubjectCatalogModal: React.FC<SubjectCatalogModalProps> = ({
                       : selectedPrintGrade
                   )
                 }
-                className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md bg-white dark:bg-[#141d27] hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors cursor-pointer"
+                title="พิมพ์โครงสร้างหลักสูตร A4"
+                aria-label="พิมพ์โครงสร้างหลักสูตร A4"
+                className="inline-flex items-center justify-center h-7 w-7 rounded-md bg-white dark:bg-[#141d27] hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer shrink-0"
               >
                 <Printer className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
-                <span>พิมพ์โครงสร้างหลักสูตร A4</span>
               </button>
             </div>
 

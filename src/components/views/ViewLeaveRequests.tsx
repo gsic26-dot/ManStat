@@ -520,10 +520,11 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
                                   <Link
                                     href={`/leave/print/${req.id}`}
                                     target="_blank"
-                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border border-slate-200/90 dark:bg-[#121822] dark:hover:bg-slate-800/70 dark:text-slate-300 dark:hover:text-white dark:border-slate-800/80 text-xs transition-colors duration-200"
+                                    title="พิมพ์ใบลา A4"
+                                    aria-label="พิมพ์ใบลา A4"
+                                    className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border border-slate-200/90 dark:bg-[#121822] dark:hover:bg-slate-800/70 dark:text-slate-300 dark:hover:text-white dark:border-slate-800/80 transition-colors duration-200 shrink-0"
                                   >
-                                    <Printer className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                                    <span>พิมพ์ A4</span>
+                                    <Printer className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400 shrink-0" />
                                   </Link>
                                 </div>
                               </div>

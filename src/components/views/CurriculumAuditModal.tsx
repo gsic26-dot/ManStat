@@ -15,7 +15,7 @@ import React, { useMemo, useState } from 'react';
 import {
   ClipboardCheck,
   X,
-  Download,
+  FileSpreadsheet,
   Printer,
   CheckCircle2,
   AlertTriangle,
@@ -134,26 +134,29 @@ export const CurriculumAuditModal: React.FC<CurriculumAuditModalProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition-colors cursor-pointer"
+              title="ส่งออก CSV (Excel) ผลตรวจหลักสูตร SAR"
+              aria-label="ส่งออก CSV (Excel) ผลตรวจหลักสูตร SAR"
+              className="inline-flex items-center justify-center h-9 w-9 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/90 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 dark:text-emerald-300 dark:border-emerald-800/70 transition-colors cursor-pointer shrink-0"
             >
-              <Download className="w-4 h-4 shrink-0" />
-              <span>ส่งออก CSV (Excel)</span>
+              <FileSpreadsheet className="w-4 h-4 shrink-0" />
             </button>
             <button
               type="button"
               onClick={() => setIsPrintOpen(true)}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-medium transition-colors cursor-pointer"
+              title="พิมพ์รายงานตรวจหลักสูตร SAR (A4)"
+              aria-label="พิมพ์รายงานตรวจหลักสูตร SAR (A4)"
+              className="inline-flex items-center justify-center h-9 w-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/90 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 transition-colors cursor-pointer shrink-0"
             >
               <Printer className="w-4 h-4 shrink-0" />
-              <span>พิมพ์รายงาน SAR (A4)</span>
             </button>
             <button
               type="button"
               onClick={onClose}
+              title="ปิดหน้าต่าง"
               aria-label="ปิดหน้าต่างตรวจหลักสูตร"
               className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
