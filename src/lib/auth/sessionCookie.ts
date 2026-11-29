@@ -87,18 +87,52 @@ export function isHttpsConnection(headers?: Headers | null, urlString?: string):
   return false;
 }
 
-/**
- * Returns the HMAC secret key for signing and verifying session tokens.
- */
-function getSessionSecret(): string {
-  if (typeof process !== 'undefined' && process.env) {
-    return (
-      process.env.SESSION_SECRET ||
-      process.env.SUPABASE_SERVICE_ROLE_KEY ||
-      'manstat-obec-hmac-secret-key-30030099'
+// Process-scoped ephemeral secret for local dev / test ONLY (NEVER used in production)
+const EPHEMERAL_DEV_SECRET_KEY = '__manstat_ephemeral_dev_session_secret__';
+
+function generateEphemeralDevSecret(): string {
+  const g = globalThis as Record<string, unknown>;
+  if (typeof g[EPHEMERAL_DEV_SECRET_KEY] === 'string') {
+    return g[EPHEMERAL_DEV_SECRET_KEY] as string;
+  }
+  const bytes = new Uint8Array(32);
+  if (typeof globalThis.crypto !== 'undefined' && typeof globalThis.crypto.getRandomValues === 'function') {
+    globalThis.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i++) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  g[EPHEMERAL_DEV_SECRET_KEY] = hex;
+  if (typeof process !== 'undefined' && process.env?.NODE_ENV !== 'test') {
+    console.warn(
+      '[ManStat Security] SESSION_SECRET is not set. Using ephemeral dev secret for this process only.'
     );
   }
-  return 'manstat-obec-hmac-secret-key-30030099';
+  return hex;
+}
+
+/**
+ * Returns the dedicated HMAC secret key for signing and verifying session tokens.
+ * - Requires `process.env.SESSION_SECRET` in production (throws if missing).
+ * - NEVER falls back to hardcoded strings or SUPABASE_SERVICE_ROLE_KEY.
+ */
+function getSessionSecret(): string {
+  const envSecret =
+    typeof process !== 'undefined' && process.env ? process.env.SESSION_SECRET?.trim() : undefined;
+
+  if (envSecret && envSecret.length > 0) {
+    return envSecret;
+  }
+
+  if (typeof process !== 'undefined' && process.env?.NODE_ENV === 'production') {
+    throw new Error(
+      '[ManStat Security] SESSION_SECRET environment variable is required in production.'
+    );
+  }
+
+  return generateEphemeralDevSecret();
 }
 
 // Pure universal SHA-256 & HMAC-SHA256 (works in Node.js, Edge Runtime, and Web)
@@ -273,6 +307,10 @@ export function verifySessionToken(token?: string | null): {
           return { valid: false, payload: null, error: 'Invalid session token signature' };
         }
 
+        if (!payload.uid || typeof payload.uid !== 'string' || payload.uid.trim() === '') {
+          return { valid: false, payload: null, error: 'Session token missing user identity' };
+        }
+
         return { valid: true, payload };
       }
     } catch (err: any) {
@@ -280,43 +318,8 @@ export function verifySessionToken(token?: string | null): {
     }
   }
 
-  // 2. Backward Compatibility with legacy token (mst_<rand>_<timestamp>)
-  if (token.startsWith('mst_')) {
-    const parts = token.split('_');
-    if (parts.length >= 3) {
-      const timestamp = Number(parts[2]);
-      if (!isNaN(timestamp)) {
-        const isExpired = Date.now() - timestamp > REMEMBER_ME_MAX_AGE * 1000;
-        return {
-          valid: !isExpired,
-          payload: {
-            v: 1,
-            uid: '',
-            role: 'teacher',
-            rem: true,
-            iat: timestamp,
-            exp: timestamp + REMEMBER_ME_MAX_AGE * 1000,
-          },
-          error: isExpired ? 'Legacy session token expired' : undefined,
-        };
-      }
-    }
-
-    // Default legacy token valid
-    return {
-      valid: true,
-      payload: {
-        v: 1,
-        uid: '',
-        role: 'teacher',
-        rem: true,
-        iat: Date.now(),
-        exp: Date.now() + REMEMBER_ME_MAX_AGE * 1000,
-      },
-    };
-  }
-
-  return { valid: false, payload: null, error: 'Unrecognized token format' };
+  // Legacy unsigned mst_* tokens are strictly rejected (Phase 13.1 P0-01)
+  return { valid: false, payload: null, error: 'Unrecognized or unsigned token format' };
 }
 
 /**

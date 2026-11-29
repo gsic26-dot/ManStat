@@ -696,6 +696,7 @@ export function teacherToDb(t: TeacherRecord) {
     licenses: Array.isArray(t.licenses) ? t.licenses : [],
     standings: Array.isArray(t.standings) ? t.standings : [],
     educations: Array.isArray(t.educations) ? t.educations : [],
+    ...(t.passwordHash !== undefined ? { password_hash: t.passwordHash } : {}),
   };
 }
 
@@ -758,6 +759,7 @@ export function teacherFromDb(row: any): TeacherRecord {
     dutyDay: row.duty_day || '-',
     accessLevel,
     role: systemRole,
+    ...(row.password_hash ? { passwordHash: row.password_hash } : {}),
     startDate: row.start_date || '',
     currentPositionDate: row.current_position_date || '',
     birthDate: row.birth_date || '',

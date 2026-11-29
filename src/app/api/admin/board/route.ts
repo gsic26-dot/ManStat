@@ -5,7 +5,8 @@ import {
   dbDeleteBoardMember,
   recordAuditLog,
 } from '@/lib/db/serverDb';
-import { verifyAdminSession } from '@/lib/auth/serverAuth';
+import { getSessionUser, verifyAdminSession } from '@/lib/auth/serverAuth';
+import { isAdminRole, maskPhoneNumber } from '@/lib/auth/roles';
 import type { BoardMemberRecord } from '@/lib/data/schoolData';
 
 const BOARD_POSITIONS_MAP: Record<string, string> = {
@@ -64,8 +65,20 @@ export const revalidate = 0;
 
 export async function GET() {
   try {
+    const sessionUser = await getSessionUser();
+    if (!sessionUser) {
+      return NextResponse.json(
+        { success: false, error: 'กรุณาเข้าสู่ระบบก่อนเข้าถึงข้อมูลคณะกรรมการสถานศึกษา' },
+        { status: 401 }
+      );
+    }
+
+    const canViewPhone = isAdminRole(sessionUser.role);
     const rawList = await dbGetBoardMembers();
-    const normalized = rawList.map(normalizeMember);
+    const normalized = rawList.map((row) => {
+      const item = normalizeMember(row);
+      return canViewPhone ? item : { ...item, phone: maskPhoneNumber(item.phone) };
+    });
     return NextResponse.json(
       { success: true, data: normalized },
       {

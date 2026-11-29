@@ -348,13 +348,17 @@ export function sanitizeStaffForViewer<T extends Partial<TeacherRecord>>(
     department?: string;
   } | null
 ): T {
+  const safeBase: any = { ...staff };
+  if ('passwordHash' in safeBase) delete safeBase.passwordHash;
+  if ('password_hash' in safeBase) delete safeBase.password_hash;
+
   const check = canViewSensitiveData(viewer, staff);
   if (check.allowed) {
-    return staff;
+    return safeBase as T;
   }
 
   const sanitized: any = {
-    ...staff,
+    ...safeBase,
     idCard: '',
     memberId: '',
     phone: maskPhoneNumber(staff.phone),

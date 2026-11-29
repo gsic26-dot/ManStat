@@ -27,6 +27,14 @@ export const revalidate = 0;
 
 export async function GET(request: Request) {
   try {
+    const sessionUser = await getSessionUser();
+    if (!sessionUser) {
+      return NextResponse.json(
+        { success: false, error: 'กรุณาเข้าสู่ระบบก่อนเข้าถึงข้อมูลปีการศึกษาและงบประมาณ' },
+        { status: 401 }
+      );
+    }
+
     const { searchParams } = new URL(request.url);
     const schoolId = searchParams.get('schoolId') || '30030099';
     const academicYearId = searchParams.get('academicYearId') || undefined;
@@ -46,24 +54,21 @@ export async function GET(request: Request) {
     // Confidentiality Guard:
     // - Managers: get all civil servants' records
     // - Regular Civil-Servant Teachers: get ONLY their own record
-    // - Non-eligible / Unauthenticated: get empty array
-    const sessionUser = await getSessionUser();
-    const isManager = sessionUser
-      ? canManageSalaryPromotions(sessionUser.role, sessionUser.position, sessionUser.department)
-      : false;
+    const isManager = canManageSalaryPromotions(
+      sessionUser.role,
+      sessionUser.position,
+      sessionUser.department
+    );
 
     let salaryPromotionRecords: SalaryPromotionRecord[] = [];
     if (isManager) {
       salaryPromotionRecords = rawSalaryRecords.filter((r) => civilServantIds.has(r.staffId));
-    } else if (sessionUser) {
+    } else {
       salaryPromotionRecords = rawSalaryRecords.filter(
         (r) =>
           civilServantIds.has(r.staffId) &&
           (r.staffId === sessionUser.id || r.staffId === sessionUser.employeeCode)
       );
-    } else {
-      // Unauthenticated requests NEVER receive confidential salary promotion records
-      salaryPromotionRecords = [];
     }
 
     return NextResponse.json(

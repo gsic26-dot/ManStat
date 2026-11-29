@@ -27,6 +27,7 @@ import {
 import { createClient } from '@/lib/supabase/server';
 import { dbGetLeaveRequests, dbGetSchoolInfo, dbGetTeachers } from '@/lib/db/serverDb';
 import { formatStaffName, parseThaiName } from '@/lib/regulations/staff-formatting';
+import { isValidLeaveDocNo } from '@/lib/auth/securityHelpers';
 import { formatOfficialThaiDate } from '@/lib/regulations/thai-numerals';
 
 interface PageProps {
@@ -92,16 +93,26 @@ export default async function LeaveVerificationPage({ params }: PageProps) {
         approvedAt: (localReq as any).approvedAt || null,
         approverName: formatStaffName(schoolInfo.directorName || 'ผู้อำนวยการสถานศึกษา'),
       };
-    } else {
-      // 2. Fallback to Supabase
+    } else if (isValidLeaveDocNo(decodedDocNo)) {
+      // 2. Fallback to Supabase using strict parameterized .eq() queries (zero .or() filter injection)
       const supabase = await createClient();
 
-      const { data: request } = await supabase
+      let { data: request } = await supabase
         .from('leave_requests')
         .select('*')
-        .or(`document_no.eq.${decodedDocNo},id.eq.${decodedDocNo}`)
+        .eq('document_no', decodedDocNo)
         .limit(1)
         .maybeSingle();
+
+      if (!request) {
+        const byId = await supabase
+          .from('leave_requests')
+          .select('*')
+          .eq('id', decodedDocNo)
+          .limit(1)
+          .maybeSingle();
+        request = byId.data;
+      }
 
       if (request) {
         const { data: staff } = await supabase

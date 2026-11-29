@@ -39,71 +39,54 @@ export async function getSessionUser(): Promise<AuthenticatedUser | null> {
   try {
     const cookieStore = await cookies();
     const sessionToken = cookieStore.get('manstat_session_token')?.value;
-    const cookieUserId = cookieStore.get('manstat_user_id')?.value;
-    const roleCookie = cookieStore.get('manstat_auth_role')?.value;
 
     if (!sessionToken) {
       return null;
     }
 
     const verification = verifySessionToken(sessionToken);
-    if (!verification.valid) {
+    if (!verification.valid || !verification.payload?.uid) {
       return null;
     }
 
-    // SECURITY: Always prioritize cryptographically verified payload.uid over plaintext cookie
-    const userId = verification.payload?.uid || cookieUserId;
+    // SECURITY (Phase 13.1 P0-01): Derive userId EXCLUSIVELY from HMAC-verified token payload
+    const userId = verification.payload.uid.trim();
     const teachers = await dbGetTeachers();
 
-    // 1. Lookup staff in database by userId as highest priority
-    if (userId) {
-      const teacher = teachers.find(
-        (t) => t.id === userId || t.employeeCode === userId
-      );
+    const teacher = teachers.find(
+      (t) => t.id === userId || t.employeeCode === userId
+    );
 
-      if (teacher) {
-        const realRole = mapAccessLevelToRole(teacher.accessLevel);
-        return {
-          id: teacher.id,
-          employeeCode: teacher.employeeCode,
-          name: teacher.name,
-          fullName: teacher.name,
-          position: teacher.position,
-          department: teacher.department,
-          accessLevel: teacher.accessLevel || 'User',
-          role: realRole,
-          email: teacher.email,
-        };
-      }
-
-      // 2. Master Superuser Session check (fallback ONLY if userId is explicitly EXE-001)
-      if (userId === 'EXE-001') {
-        const superuserStaff = teachers.find(
-          (t) => t.id === 'EXE-001' || t.employeeCode === 'EXE-001' || t.position.includes('ผู้อำนวยการ')
-        );
-        return {
-          id: superuserStaff?.id || 'EXE-001',
-          employeeCode: superuserStaff?.employeeCode || 'EXE-001',
-          name: superuserStaff?.name || 'นายธีรศักดิ์ มโนธรรม',
-          fullName: superuserStaff?.name || 'นายธีรศักดิ์ มโนธรรม',
-          position: superuserStaff?.position || 'ผู้อำนวยการสถานศึกษา',
-          department: superuserStaff?.department || 'บริหารสถานศึกษา',
-          accessLevel: superuserStaff?.accessLevel || 'Superuser',
-          role: 'superuser',
-          email: superuserStaff?.email || 'superuser',
-        };
-      }
+    if (teacher) {
+      const realRole = mapAccessLevelToRole(teacher.accessLevel);
+      return {
+        id: teacher.id,
+        employeeCode: teacher.employeeCode,
+        name: teacher.name,
+        fullName: teacher.name,
+        position: teacher.position,
+        department: teacher.department,
+        accessLevel: teacher.accessLevel || 'User',
+        role: realRole,
+        email: teacher.email,
+      };
     }
 
-    // Fallback if userId not provided but session token exists: default to regular teacher
-    return {
-      id: 'GUEST-001',
-      name: 'ครูและบุคลากร',
-      fullName: 'ครูและบุคลากร',
-      position: 'ข้าราชการครู',
-      accessLevel: 'User',
-      role: 'teacher',
-    };
+    // Bootstrap superuser account (only if token was cryptographically signed with uid === 'BOOTSTRAP_SUPERUSER' and role === 'superuser')
+    if (userId === 'BOOTSTRAP_SUPERUSER' && verification.payload.role === 'superuser') {
+      return {
+        id: 'BOOTSTRAP_SUPERUSER',
+        employeeCode: 'BOOTSTRAP_SUPERUSER',
+        name: 'ผู้ดูแลระบบสูงสุด',
+        fullName: 'ผู้ดูแลระบบสูงสุด',
+        position: 'ผู้ดูแลระบบ',
+        department: 'บริหารสถานศึกษา',
+        accessLevel: 'Superuser',
+        role: 'superuser',
+      };
+    }
+
+    return null;
   } catch (err) {
     console.warn('[getSessionUser] Error verifying session:', err);
     return null;

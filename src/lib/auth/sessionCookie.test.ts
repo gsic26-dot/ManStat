@@ -94,12 +94,13 @@ describe('Authentication Persistence & Session Cookie Engine', () => {
     });
   });
 
-  describe('Case 5: Backward Compatibility & Expired Token Rejection', () => {
-    it('gracefully validates legacy tokens formatted as mst_<rand>_<timestamp>', () => {
+  describe('Case 5: Legacy Unsigned Token Rejection & Expired Token Rejection', () => {
+    it('strictly rejects legacy unsigned tokens formatted as mst_<rand>_<timestamp> (Phase 13.1 P0-01)', () => {
       const recentTimestamp = Date.now() - 1000 * 60; // 1 min ago
       const legacyToken = `mst_randomstring_${recentTimestamp}`;
       const verification = verifySessionToken(legacyToken);
-      assert.equal(verification.valid, true);
+      assert.equal(verification.valid, false);
+      assert.equal(verification.payload, null);
     });
 
     it('rejects tokens that have expired', () => {

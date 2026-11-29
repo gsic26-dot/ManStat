@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { dbGetTeachers, recordAuditLog } from '@/lib/db/serverDb';
 import { mapAccessLevelToRole } from '@/lib/auth/roles';
 import { createSessionToken, getAuthCookieOptions } from '@/lib/auth/sessionCookie';
+import { verifyBootstrapPassword, verifyPassword } from '@/lib/auth/passwordHash';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -83,30 +84,50 @@ export async function POST(request: Request) {
 
     const teachers = await dbGetTeachers();
 
-    // 1. Master Superuser / Director master bypass credentials
-    const isMasterSuperuser =
-      (identifier === 'superuser' ||
-        identifier === 'admin' ||
-        identifier === 'root' ||
-        identifier === '44123130114' ||
-        identifier === 'gsic26@gmail.com') &&
-      (pwd === '44123130114' ||
-        pwd === '123456' ||
-        pwd === 'admin' ||
-        pwd === 'superuser');
-
+    // 1. Environment-configured Bootstrap Superuser login (ZERO hardcoded passwords)
+    const isBootstrapIdentifier = identifier === 'admin' || identifier === 'superuser';
     let matchedStaff = null;
     let userRole = 'teacher';
 
-    if (isMasterSuperuser) {
-      // Find school director or use default EXE-001
-      matchedStaff = teachers.find(
-        (t) => t.id === 'EXE-001' || t.employeeCode === 'EXE-001' || t.position.includes('ผู้อำนวยการ')
-      ) || {
-        id: 'EXE-001',
-        employeeCode: 'EXE-001',
-        name: 'นายธีรศักดิ์ มโนธรรม',
-        position: 'ผู้อำนวยการสถานศึกษา',
+    if (isBootstrapIdentifier) {
+      const bootstrapCheck = verifyBootstrapPassword(pwd);
+      if (!bootstrapCheck.configured) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'ยังไม่ได้ตั้งค่ารหัสผ่านผู้ดูแลระบบ (ADMIN_BOOTSTRAP_PASSWORD) บนเซิร์ฟเวอร์',
+          },
+          { status: 503 }
+        );
+      }
+
+      if (!bootstrapCheck.valid) {
+        recordFailedLoginAttempt(rateLimitKey);
+        recordAuditLog(
+          'LOGIN_FAILED',
+          identifier,
+          'superuser',
+          'ระบบยืนยันตัวตน',
+          `พยายามเข้าสู่ระบบบัญชีผู้ดูแลระบบไม่สำเร็จ (${identifier})`
+        );
+        return NextResponse.json(
+          { success: false, error: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' },
+          { status: 401 }
+        );
+      }
+
+      const directorOrSuper = teachers.find(
+        (t) =>
+          mapAccessLevelToRole(t.accessLevel) === 'superuser' ||
+          t.id === 'EXE-001' ||
+          t.employeeCode === 'EXE-001' ||
+          t.position.includes('ผู้อำนวยการ')
+      );
+      matchedStaff = directorOrSuper || {
+        id: 'BOOTSTRAP_SUPERUSER',
+        employeeCode: 'BOOTSTRAP_SUPERUSER',
+        name: 'ผู้ดูแลระบบสูงสุด',
+        position: 'ผู้ดูแลระบบ',
         department: 'บริหารสถานศึกษา',
         accessLevel: 'Superuser',
       };
@@ -137,18 +158,8 @@ export async function POST(request: Request) {
         );
       }
 
-      // Password verification:
-      // Accepts master passwords (123456, 44123130114) or employeeCode or last 4 digits of citizen ID
-      const validPasswords = [
-        '123456',
-        '44123130114',
-        matchedStaff.employeeCode?.toLowerCase(),
-        matchedStaff.idCard ? matchedStaff.idCard.slice(-4) : null,
-        matchedStaff.idCard ? matchedStaff.idCard.slice(-6) : null,
-      ].filter(Boolean);
-
-      // In production with Supabase password auth, or demo pass check
-      const isPasswordValid = pwd.length > 0 && (validPasswords.includes(pwd) || pwd === 'password');
+      // SECURITY (Phase 13.1 P0-02): Strictly verify salted scrypt passwordHash (ZERO hardcoded/plaintext fallbacks)
+      const isPasswordValid = verifyPassword(pwd, matchedStaff.passwordHash);
 
       if (!isPasswordValid) {
         recordFailedLoginAttempt(rateLimitKey);
@@ -157,10 +168,15 @@ export async function POST(request: Request) {
           matchedStaff.name || identifier,
           'teacher',
           'ระบบยืนยันตัวตน',
-          `พยายามเข้าสู่ระบบไม่สำเร็จ (รหัสผ่านไม่ถูกต้อง) สำหรับผู้ใช้ ${identifier}`
+          `พยายามเข้าสู่ระบบไม่สำเร็จ (รหัสผ่านไม่ถูกต้องหรือยังไม่ได้ตั้งรหัสผ่าน) สำหรับผู้ใช้ ${identifier}`
         );
         return NextResponse.json(
-          { success: false, error: 'รหัสผ่านไม่ถูกต้อง' },
+          {
+            success: false,
+            error: matchedStaff.passwordHash
+              ? 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'
+              : 'บัญชีนี้ยังไม่ได้กำหนดรหัสผ่าน กรุณาติดต่อผู้ดูแลระบบเพื่อตั้งรหัสผ่าน',
+          },
           { status: 401 }
         );
       }

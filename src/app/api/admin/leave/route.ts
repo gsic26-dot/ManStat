@@ -8,6 +8,7 @@ import {
 } from '@/lib/db/serverDb';
 import { getSessionUser, verifyAdminSession } from '@/lib/auth/serverAuth';
 import { isAdminRole, sanitizeLeaveForViewer } from '@/lib/auth/roles';
+import { pickNonAdminEditableLeaveFields } from '@/lib/auth/securityHelpers';
 import type { LeaveRequestRecord } from '@/lib/data/schoolData';
 import {
   calculateLeaveDuration,
@@ -21,13 +22,18 @@ export const revalidate = 0;
 
 export async function GET(request: Request) {
   try {
+    const sessionUser = await getSessionUser();
+    if (!sessionUser) {
+      return NextResponse.json(
+        { success: false, error: 'กรุณาเข้าสู่ระบบก่อนเข้าถึงข้อมูลคำขอลา' },
+        { status: 401 }
+      );
+    }
+
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status') || undefined;
 
-    const [list, sessionUser] = await Promise.all([
-      dbGetLeaveRequests(status),
-      getSessionUser(),
-    ]);
+    const list = await dbGetLeaveRequests(status);
 
     // Server-Side PDPA Section 26 Sanitization: Mask sick leave medical reasons for third parties
     const sanitizedList = list.map((req) => sanitizeLeaveForViewer(req, sessionUser));
@@ -150,11 +156,14 @@ export async function POST(request: Request) {
         recomputedTotalDays = duration.calculatedLeaveDays;
       }
 
+      // SECURITY (Phase 13.1 P2-02): Enforce explicit allowlist for non-admin edits (prevent mass assignment)
+      const safePatch = isUserAdmin ? body : pickNonAdminEditableLeaveFields(body);
       savedRequest = {
         ...existing,
-        ...body,
+        ...safePatch,
         totalDays: recomputedTotalDays,
-        // Prevent non-admin from escalating status
+        // Prevent non-admin from escalating status or overwriting ownership/approval metadata
+        teacherId: isUserAdmin ? (body.teacherId ?? existing.teacherId) : existing.teacherId,
         status: isUserAdmin ? (body.status || existing.status) : existing.status,
       };
 

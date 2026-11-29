@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { dbGetScouts, dbUpsertScout, dbDeleteScout, recordAuditLog } from '@/lib/db/serverDb';
-import { verifyAdminSession } from '@/lib/auth/serverAuth';
+import { getSessionUser, verifyAdminSession } from '@/lib/auth/serverAuth';
 import type { ScoutRecord } from '@/lib/data/schoolData';
 
 export const dynamic = 'force-dynamic';
@@ -8,6 +8,14 @@ export const revalidate = 0;
 
 export async function GET() {
   try {
+    const sessionUser = await getSessionUser();
+    if (!sessionUser) {
+      return NextResponse.json(
+        { success: false, error: 'กรุณาเข้าสู่ระบบก่อนเข้าถึงข้อมูลทะเบียนวุฒิลูกเสือ' },
+        { status: 401 }
+      );
+    }
+
     const scouts = await dbGetScouts();
     return NextResponse.json(
       { success: true, data: scouts },

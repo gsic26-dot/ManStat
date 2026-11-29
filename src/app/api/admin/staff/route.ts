@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { dbGetTeachers, dbUpsertTeacher, dbDeleteTeacher, recordAuditLog } from '@/lib/db/serverDb';
 import { getSessionUser, verifyAdminSession } from '@/lib/auth/serverAuth';
 import { mapAccessLevelToRole, sanitizeStaffForViewer } from '@/lib/auth/roles';
+import { hashPassword } from '@/lib/auth/passwordHash';
+import { stripPasswordHash } from '@/lib/auth/securityHelpers';
 import type { TeacherRecord } from '@/lib/data/schoolData';
 
 export const dynamic = 'force-dynamic';
@@ -9,12 +11,17 @@ export const revalidate = 0;
 
 export async function GET() {
   try {
-    const [teachers, sessionUser] = await Promise.all([
-      dbGetTeachers(),
-      getSessionUser(),
-    ]);
+    const sessionUser = await getSessionUser();
+    if (!sessionUser) {
+      return NextResponse.json(
+        { success: false, error: 'กรุณาเข้าสู่ระบบก่อนเข้าถึงข้อมูลบุคลากร' },
+        { status: 401 }
+      );
+    }
 
-    // Server-Side PDPA Sanitization: Strip raw 13-digit idCard & mask phone for unauthorized viewers
+    const teachers = await dbGetTeachers();
+
+    // Server-Side PDPA Sanitization: Strip passwordHash, raw 13-digit idCard & mask phone for unauthorized viewers
     const sanitizedTeachers = teachers.map((t) => sanitizeStaffForViewer(t, sessionUser));
 
     return NextResponse.json(
@@ -77,8 +84,44 @@ export async function POST(request: Request) {
       oldStaff = currentTeachers[existingIndex];
     }
 
+    // SECURITY (Phase 13.1 P2-03): Prevent vertical privilege escalation to/from Superuser
+    const requestedAccessLevel = updatedStaff.accessLevel || oldStaff?.accessLevel || 'User';
+    const requestedRole = mapAccessLevelToRole(requestedAccessLevel);
+    const existingRole = oldStaff ? mapAccessLevelToRole(oldStaff.accessLevel) : null;
+    const isCallerSuperuser = adminSession.user?.role === 'superuser';
+
+    if (!isCallerSuperuser && (requestedRole === 'superuser' || existingRole === 'superuser')) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'สงวนสิทธิ์เฉพาะผู้ดูแลระบบสูงสุด (Superuser) ในการกำหนดหรือเปลี่ยนแปลงสิทธิ์ Superuser',
+        },
+        { status: 403 }
+      );
+    }
+
+    // SECURITY (Phase 13.1 P0-02): Safe admin password reset via optional `newPassword` (min 8 chars, salted scrypt)
+    const rawNewPassword = typeof body.newPassword === 'string' ? body.newPassword.trim() : '';
+    let resolvedPasswordHash = oldStaff?.passwordHash ?? undefined;
+    if (rawNewPassword.length > 0) {
+      if (rawNewPassword.length < 8) {
+        return NextResponse.json(
+          { success: false, error: 'รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 8 ตัวอักษร' },
+          { status: 400 }
+        );
+      }
+      resolvedPasswordHash = hashPassword(rawNewPassword);
+    }
+
+    // Strip client-supplied password fields before spreading
+    const { newPassword: _dropNewPwd, passwordHash: _dropPwdHash, password_hash: _dropSnakeHash, ...safeUpdatedStaff } =
+      body as any;
+    void _dropNewPwd;
+    void _dropPwdHash;
+    void _dropSnakeHash;
+
     // Map and synchronize role with accessLevel
-    const mappedRole = mapAccessLevelToRole(updatedStaff.accessLevel);
+    const mappedRole = requestedRole;
     const cleanOpt = (val?: string | null) =>
       val !== undefined ? (val && val.trim() !== '' ? val.trim() : null) : undefined;
 
@@ -95,10 +138,11 @@ export async function POST(request: Request) {
 
     const staffToSave: TeacherRecord = {
       ...(oldStaff || {}),
-      ...updatedStaff,
+      ...safeUpdatedStaff,
       id: updatedStaff.id || updatedStaff.employeeCode || `TCH-${Date.now()}`,
-      accessLevel: updatedStaff.accessLevel || 'User',
+      accessLevel: requestedAccessLevel,
       role: mappedRole,
+      ...(resolvedPasswordHash !== undefined ? { passwordHash: resolvedPasswordHash } : {}),
       major:
         updatedStaff.major !== undefined
           ? updatedStaff.major?.trim() || null
@@ -124,7 +168,7 @@ export async function POST(request: Request) {
     };
 
     // Save directly to Relational Supabase / Server DB (throws if error)
-    const saved = await dbUpsertTeacher(staffToSave);
+    const saved = stripPasswordHash(await dbUpsertTeacher(staffToSave));
 
     // Record Immutable PDPA Audit Log with actual authenticated admin identity
     const changes: string[] = [];

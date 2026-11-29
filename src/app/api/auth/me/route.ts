@@ -11,7 +11,6 @@ export async function GET(request: Request) {
   try {
     const cookieStore = await cookies();
     const sessionToken = cookieStore.get('manstat_session_token')?.value;
-    const cookieUserId = cookieStore.get('manstat_user_id')?.value;
     const authRoleCookie = cookieStore.get('manstat_auth_role')?.value;
 
     if (!sessionToken) {
@@ -27,7 +26,7 @@ export async function GET(request: Request) {
     }
 
     const verification = verifySessionToken(sessionToken);
-    if (!verification.valid) {
+    if (!verification.valid || !verification.payload?.uid) {
       return NextResponse.json(
         { success: false, error: verification.error || 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่' },
         {
@@ -39,48 +38,40 @@ export async function GET(request: Request) {
       );
     }
 
-    // SECURITY: Always prioritize cryptographically verified payload.uid over plaintext cookie
-    const userId = verification.payload?.uid || cookieUserId;
+    // SECURITY (Phase 13.1 P0-01): Derive userId EXCLUSIVELY from HMAC-verified token payload
+    const userId = verification.payload.uid.trim();
     const teachers = await dbGetTeachers();
 
-    // 1. Lookup user from database by userId as top priority
-    let currentStaff = userId
-      ? teachers.find((t) => t.id === userId || t.employeeCode === userId)
-      : null;
-
-    // 2. Master Bypass fallback ONLY if userId === 'EXE-001' and not found in table
-    if (!currentStaff && userId === 'EXE-001') {
-      const directorStaff = teachers.find((t) => t.position.includes('ผู้อำนวยการ'));
-      currentStaff = directorStaff || {
-        id: 'EXE-001',
-        employeeCode: 'EXE-001',
-        name: 'นายธีรศักดิ์ มโนธรรม',
-        position: 'ผู้อำนวยการสถานศึกษา',
-        department: 'บริหารสถานศึกษา',
-        accessLevel: 'Superuser',
-        academicStanding: 'เชี่ยวชาญพิเศษ',
-        subjectGroup: 'บริหารสถานศึกษา',
-        status: 'ปฏิบัติหน้าที่',
-        role: 'superuser',
-      } as any;
-    }
+    const currentStaff = teachers.find((t) => t.id === userId || t.employeeCode === userId);
 
     if (!currentStaff) {
-      // Fallback safe default user
-      return NextResponse.json(
-        {
-          success: true,
-          user: {
-            id: 'GUEST-001',
-            name: 'ครูและบุคลากร',
-            fullName: 'ครูและบุคลากร',
-            position: 'ข้าราชการครู',
-            department: 'กลุ่มสาระการเรียนรู้',
-            accessLevel: 'User',
-            role: 'teacher',
+      if (userId === 'BOOTSTRAP_SUPERUSER' && verification.payload.role === 'superuser') {
+        return NextResponse.json(
+          {
+            success: true,
+            user: {
+              id: 'BOOTSTRAP_SUPERUSER',
+              employeeCode: 'BOOTSTRAP_SUPERUSER',
+              name: 'ผู้ดูแลระบบสูงสุด',
+              fullName: 'ผู้ดูแลระบบสูงสุด',
+              position: 'ผู้ดูแลระบบ',
+              department: 'บริหารสถานศึกษา',
+              accessLevel: 'Superuser',
+              role: 'superuser',
+            },
           },
-        },
+          {
+            headers: {
+              'Cache-Control': 'no-store, no-cache, must-revalidate',
+            },
+          }
+        );
+      }
+
+      return NextResponse.json(
+        { success: false, error: 'ไม่พบข้อมูลบัญชีผู้ใช้งานในระบบ กรุณาเข้าสู่ระบบใหม่' },
         {
+          status: 401,
           headers: {
             'Cache-Control': 'no-store, no-cache, must-revalidate',
           },

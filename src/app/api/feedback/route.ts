@@ -8,6 +8,14 @@ export const revalidate = 0;
 
 export async function GET() {
   try {
+    const sessionUser = await getSessionUser();
+    if (!sessionUser) {
+      return NextResponse.json(
+        { success: false, error: 'กรุณาเข้าสู่ระบบก่อนเข้าถึงข้อมูลข้อเสนอแนะ' },
+        { status: 401 }
+      );
+    }
+
     const feedbacks = await dbGetFeedbacks();
     return NextResponse.json(
       { success: true, data: feedbacks },
@@ -28,8 +36,16 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const sessionUser = await getSessionUser();
+    if (!sessionUser) {
+      return NextResponse.json(
+        { success: false, error: 'กรุณาเข้าสู่ระบบก่อนส่งข้อเสนอแนะ' },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json();
-    const { category, title, description, senderName } = body;
+    const { category, title, description } = body;
 
     if (!title || !description) {
       return NextResponse.json(
@@ -38,26 +54,25 @@ export async function POST(request: Request) {
       );
     }
 
+    // SECURITY (Phase 13.1 P2-04): Derive submitter identity strictly from verified sessionUser
+    const verifiedSenderName = sessionUser.name || 'บุคลากรสถานศึกษา';
+
     const newFeedback: FeedbackItem = {
       id: `FB-${Date.now()}`,
       category: category || 'feature',
       title,
       description,
-      senderName: senderName || 'บุคลากรทั่วไป',
+      senderName: verifiedSenderName,
       status: 'pending',
       submittedAt: new Date().toISOString(),
     };
 
     const saved = await dbCreateFeedback(newFeedback);
 
-    const sessionUser = await getSessionUser();
-    const actorName = sessionUser ? `${sessionUser.name}` : senderName || 'ผู้ใช้ระบบ';
-    const actorRole = sessionUser?.role || 'teacher';
-
     recordAuditLog(
       'SUBMIT_FEEDBACK',
-      actorName,
-      actorRole,
+      verifiedSenderName,
+      sessionUser.role,
       title,
       `ส่งข้อคิดเห็น/แจ้งปัญหา: ${title} (${category})`
     );

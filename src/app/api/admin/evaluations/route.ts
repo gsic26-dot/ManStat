@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { resolveEvaluationFieldsForRole } from '@/lib/auth/securityHelpers';
 import {
   dbGetTeachers,
   dbGetWorkloads,
@@ -293,9 +294,18 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const sessionUser = await getSessionUser();
-    const isManager = sessionUser
-      ? canManageSalaryPromotions(sessionUser.role, sessionUser.position, sessionUser.department)
-      : false;
+    if (!sessionUser) {
+      return NextResponse.json(
+        { success: false, error: 'กรุณาเข้าสู่ระบบก่อนดำเนินการประเมินผลการปฏิบัติราชการ' },
+        { status: 401 }
+      );
+    }
+
+    const isManager = canManageSalaryPromotions(
+      sessionUser.role,
+      sessionUser.position,
+      sessionUser.department
+    );
 
     const body = await request.json();
     const {
@@ -466,23 +476,54 @@ export async function POST(request: Request) {
           { status: 409 }
         );
       }
+    } else {
+      return NextResponse.json(
+        { success: false, error: `รูปแบบคำสั่ง action ไม่ถูกต้อง (${String(action)})` },
+        { status: 400 }
+      );
     }
+
+    // SECURITY (Phase 13.1 P1-03): Prevent mass assignment of supervisor fields by non-managers
+    const {
+      effectiveSelfScores,
+      effectiveSupervisorScores,
+      effectiveSupervisorComment,
+      effectivePart1Snapshot,
+    } = resolveEvaluationFieldsForRole({
+      isManager,
+      action,
+      existing,
+      bodySelfScores: selfScores,
+      bodySupervisorScores: supervisorScores,
+      bodySupervisorComment: supervisorComment,
+      bodyPart1Snapshot: part1Snapshot,
+    });
 
     // คำนวณผลคะแนนอัตโนมัติ
-    let selfTotal: number | null = null;
-    let supervisorTotal: number | null = null;
-    let ratingLevel: string | null = null;
+    let selfTotal: number | null = existing?.self_total ?? null;
+    let supervisorTotal: number | null = existing?.supervisor_total ?? null;
+    let ratingLevel: string | null = existing?.rating_level ?? null;
 
-    if (selfScores && Object.keys(selfScores).length > 0) {
-      const calcSelf = calculateEvaluationTotals(templateKey as EvaluationTemplateKey, selfScores);
+    if (effectiveSelfScores && Object.keys(effectiveSelfScores).length > 0) {
+      const calcSelf = calculateEvaluationTotals(
+        templateKey as EvaluationTemplateKey,
+        effectiveSelfScores
+      );
       selfTotal = calcSelf.grandTotal;
-      ratingLevel = calcSelf.ratingLevel;
+      if (!supervisorTotal) {
+        ratingLevel = calcSelf.ratingLevel;
+      }
     }
 
-    if (supervisorScores && Object.keys(supervisorScores).length > 0) {
+    if (
+      isManager &&
+      ['save_supervisor', 'finalize_evaluation'].includes(action) &&
+      effectiveSupervisorScores &&
+      Object.keys(effectiveSupervisorScores).length > 0
+    ) {
       const calcSuper = calculateEvaluationTotals(
         templateKey as EvaluationTemplateKey,
-        supervisorScores
+        effectiveSupervisorScores
       );
       supervisorTotal = calcSuper.grandTotal;
       // หากผู้บังคับบัญชาประเมินแล้ว ให้ยึดระดับผลการประเมินของผู้บังคับบัญชาเป็นหลัก
@@ -530,13 +571,13 @@ export async function POST(request: Request) {
       fiscal_year: fiscalYear,
       round_number: roundNumber,
       template_key: templateKey,
-      part1_snapshot: part1Snapshot,
-      self_scores: selfScores,
-      supervisor_scores: supervisorScores,
+      part1_snapshot: effectivePart1Snapshot,
+      self_scores: effectiveSelfScores,
+      supervisor_scores: effectiveSupervisorScores,
       self_total: selfTotal,
       supervisor_total: supervisorTotal,
       rating_level: ratingLevel,
-      supervisor_comment: supervisorComment,
+      supervisor_comment: effectiveSupervisorComment,
       status: newStatus,
       self_signed_at: selfSignedAt,
       supervisor_signed_at: supervisorSignedAt,
