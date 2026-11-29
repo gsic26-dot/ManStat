@@ -550,10 +550,10 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              {/* หมวด 3: งานทะเบียนประวัติ (Personnel Registries) */}
+              {/* หมวด 3: งานบุคคลและทะเบียน (Personnel Registries) */}
               <div>
-                <div className="px-3 pt-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate" title="หมวด 3: งานทะเบียนประวัติ">
-                  หมวด 3: งานทะเบียนประวัติ
+                <div className="px-3 pt-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate" title="หมวด 3: งานบุคคลและทะเบียน">
+                  หมวด 3: งานบุคคลและทะเบียน
                 </div>
                 <div className="space-y-0.5">
                   <button
@@ -669,10 +669,10 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              {/* หมวด 4: ข้อมูลสถานศึกษา (School Governance) */}
+              {/* หมวด 4: บริหารงานและวิชาการ (School Governance) */}
               <div>
-                <div className="px-3 pt-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate" title="หมวด 4: ข้อมูลสถานศึกษา">
-                  หมวด 4: ข้อมูลสถานศึกษา
+                <div className="px-3 pt-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate" title="หมวด 4: บริหารงานและวิชาการ">
+                  หมวด 4: บริหารงานและวิชาการ
                 </div>
                 <div className="space-y-0.5">
                   <button
@@ -892,8 +892,8 @@ export default function DashboardPage() {
 
                 {/* หมวด 3 */}
                 <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80">
-                  <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5 px-2 truncate" title="หมวด 3: งานทะเบียนประวัติ">
-                    หมวด 3: งานทะเบียนประวัติ
+                  <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5 px-2 truncate" title="หมวด 3: งานบุคคลและทะเบียน">
+                    หมวด 3: งานบุคคลและทะเบียน
                   </span>
                   <div className="space-y-1">
                     <button
@@ -1000,8 +1000,8 @@ export default function DashboardPage() {
 
                 {/* หมวด 4 */}
                 <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80">
-                  <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5 px-2 truncate" title="หมวด 4: ข้อมูลสถานศึกษา">
-                    หมวด 4: ข้อมูลสถานศึกษา
+                  <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5 px-2 truncate" title="หมวด 4: บริหารงานและวิชาการ">
+                    หมวด 4: บริหารงานและวิชาการ
                   </span>
                   <div className="space-y-1">
                     <button

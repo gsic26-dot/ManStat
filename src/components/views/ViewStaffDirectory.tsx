@@ -29,7 +29,7 @@ import {
   LayoutGrid,
   Search,
   Loader2,
-  Download,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { type TeacherRecord, type WorkloadItem } from '@/lib/data/schoolData';
 import { getStaffDivisions, STANDARD_DIVISIONS } from '@/lib/staffDivisions';
@@ -312,11 +312,11 @@ export const ViewStaffDirectory: React.FC = () => {
               type="button"
               disabled={isLoading || filteredTeachers.length === 0}
               onClick={handleExportCsv}
-              aria-label="ส่งออกทะเบียนประวัติบุคลากรเป็นไฟล์ Excel CSV"
-              className="inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border border-slate-200/90 dark:bg-[#121822] dark:hover:bg-slate-800/70 dark:text-slate-200 dark:hover:text-white dark:border-slate-800/80 text-xs font-medium transition-colors whitespace-nowrap disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+              title="ส่งออก Excel (CSV)"
+              aria-label="ส่งออก Excel (CSV)"
+              className="inline-flex items-center justify-center h-9 w-9 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/90 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 dark:text-emerald-300 dark:border-emerald-800/70 transition-colors shrink-0 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
             >
-              <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>ส่งออก Excel (CSV)</span>
+              <FileSpreadsheet className="w-4 h-4 shrink-0" />
             </button>
 
             <div className="inline-flex p-1 bg-slate-100 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-800/80 rounded-lg">

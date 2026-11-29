@@ -29,7 +29,7 @@ import {
   Pencil,
   Trash2,
   X,
-  Download,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { type TeacherRecord } from '@/lib/data/schoolData';
 import { ThaiDatePicker, formatThaiDateDisplay } from '@/components/ui/ThaiDatePicker';
@@ -369,14 +369,17 @@ export const ViewRegLicense: React.FC = () => {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#141b24] p-5 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm transition-colors duration-200">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
           <Award className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
-          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
-            ทะเบียนใบอนุญาตประกอบวิชาชีพครูและผู้บริหาร
+          <h2
+            className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white whitespace-nowrap"
+            title="ทะเบียนใบอนุญาตประกอบวิชาชีพครูและผู้บริหาร"
+          >
+            ทะเบียนใบอนุญาตฯ
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <div className="relative w-full sm:w-56">
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 shrink-0" />
             <input
@@ -392,7 +395,7 @@ export const ViewRegLicense: React.FC = () => {
             <button
               type="button"
               onClick={() => openAddModal()}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer shadow-sm"
+              className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer shadow-sm"
             >
               <PlusCircle className="w-3.5 h-3.5 shrink-0" />
               <span>เพิ่มใบอนุญาต</span>
@@ -403,18 +406,18 @@ export const ViewRegLicense: React.FC = () => {
             type="button"
             disabled={isLoading || totalFilteredCount === 0}
             onClick={handleExportLicenseCsv}
-            aria-label="ส่งออกรายงานใบอนุญาตประกอบวิชาชีพเป็นไฟล์ CSV"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border border-slate-200/90 dark:bg-[#121822] dark:hover:bg-slate-800/70 dark:text-slate-200 dark:hover:text-white dark:border-slate-800/80 text-xs font-medium transition-colors duration-200 whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+            title="ส่งออกรายงานใบอนุญาตฯ"
+            aria-label="ส่งออกรายงานใบอนุญาตฯ"
+            className="inline-flex items-center justify-center h-9 w-9 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/90 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 dark:text-emerald-300 dark:border-emerald-800/70 transition-colors duration-200 shrink-0 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
           >
-            <Download className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-            <span>ส่งออกรายงานใบอนุญาตฯ</span>
+            <FileSpreadsheet className="w-4 h-4 shrink-0" />
           </button>
 
           <a
             href="https://ksp-eservice.ksp.or.th/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border border-slate-200/90 dark:bg-[#121822] dark:hover:bg-slate-800/70 dark:text-slate-300 dark:hover:text-white dark:border-slate-800/80 text-xs font-medium transition-colors duration-200 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border border-slate-200/90 dark:bg-[#121822] dark:hover:bg-slate-800/70 dark:text-slate-300 dark:hover:text-white dark:border-slate-800/80 text-xs font-medium transition-colors duration-200 whitespace-nowrap shrink-0"
           >
             <ExternalLink className="w-3.5 h-3.5 shrink-0 text-sky-500 dark:text-sky-400" />
             <span>KSP e-Service</span>
