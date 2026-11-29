@@ -44,7 +44,10 @@ import {
   Printer,
   ClipboardList,
   Award,
+  RotateCcw,
 } from 'lucide-react';
+import { ExpandableSearch } from '@/components/ui/ExpandableSearch';
+import { FilterToggleButton } from '@/components/ui/FilterToggleButton';
 import {
   type TeacherRecord,
   type WorkloadItem,
@@ -159,6 +162,8 @@ export const ViewWorkload: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [academicYearFilter, setAcademicYearFilter] = useState<string>('ALL');
   const [divisionFilter, setDivisionFilter] = useState<string>('ALL');
+  const [isTab1FiltersOpen, setIsTab1FiltersOpen] = useState<boolean>(false);
+  const [isTab2FiltersOpen, setIsTab2FiltersOpen] = useState<boolean>(false);
   const [expandedTeacherId, setExpandedTeacherId] = useState<string | null>(null);
 
   // Add/Edit Modal & CRUD State
@@ -1193,25 +1198,14 @@ export const ViewWorkload: React.FC = () => {
         })}
       </div>
 
-      {/* Filter Bar */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-        <div className="relative md:col-span-6">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 shrink-0" />
-          <input
-            type="search"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="ค้นหาชื่อบุคลากร, ตำแหน่งหน้าที่, ระบบรายงาน สพฐ., ฝ่ายงาน..."
-            className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700/80 rounded-xl pl-10 pr-3.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500 transition-all"
-          />
-        </div>
-
-        <div className="md:col-span-3">
+      {/* Compact Toolbar: Primary Context (Academic Year) + ExpandableSearch + Collapsible Division Filter */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <select
             aria-label="กรองตามปีการศึกษา"
             value={academicYearFilter}
             onChange={(e) => setAcademicYearFilter(e.target.value)}
-            className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+            className="h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 text-xs font-mono text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
           >
             <option value="ALL">ปีการศึกษา: ทั้งหมด</option>
             {academicYearOptions.map((yr) => (
@@ -1220,23 +1214,54 @@ export const ViewWorkload: React.FC = () => {
               </option>
             ))}
           </select>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <ExpandableSearch
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="ค้นหาชื่อบุคลากร, ตำแหน่งหน้าที่, ระบบรายงาน สพฐ., ฝ่ายงาน..."
+              ariaLabel="ค้นหาภาระงานและหน้าที่รับผิดชอบ"
+              size="sm"
+              expandedWidthClass="w-64 sm:w-80"
+            />
+            <FilterToggleButton
+              isOpen={isTab1FiltersOpen}
+              onToggle={() => setIsTab1FiltersOpen((prev) => !prev)}
+              activeCount={divisionFilter !== 'ALL' ? 1 : 0}
+              size="sm"
+              title="ตัวกรองสังกัดฝ่ายงาน"
+            />
+          </div>
         </div>
 
-        <div className="md:col-span-3">
-          <select
-            aria-label="กรองตามสังกัดฝ่ายงาน"
-            value={divisionFilter}
-            onChange={(e) => setDivisionFilter(e.target.value)}
-            className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
-          >
-            <option value="ALL">สังกัดฝ่ายงาน: ทั้งหมด</option>
-            {STANDARD_DIVISIONS.map((div) => (
-              <option key={div} value={div}>
-                {div}
-              </option>
-            ))}
-          </select>
-        </div>
+        {isTab1FiltersOpen && (
+          <div className="bg-white dark:bg-[#121822] p-3.5 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 shadow-sm flex flex-wrap items-center gap-2.5">
+            <select
+              aria-label="กรองตามสังกัดฝ่ายงาน"
+              value={divisionFilter}
+              onChange={(e) => setDivisionFilter(e.target.value)}
+              className="h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+            >
+              <option value="ALL">สังกัดฝ่ายงาน: ทั้งหมด</option>
+              {STANDARD_DIVISIONS.map((div) => (
+                <option key={div} value={div}>
+                  {div}
+                </option>
+              ))}
+            </select>
+
+            {divisionFilter !== 'ALL' && (
+              <button
+                type="button"
+                onClick={() => setDivisionFilter('ALL')}
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 border border-rose-200/80 dark:border-rose-800/60 transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+                <span>ล้างตัวกรอง</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Empty Selected Academic Year CTA Banner */}
@@ -1580,6 +1605,26 @@ export const ViewWorkload: React.FC = () => {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <ExpandableSearch
+                value={obecSearchTerm}
+                onChange={setObecSearchTerm}
+                placeholder="ค้นหารหัสระบบ, ชื่อระบบ สพฐ., ชื่อผู้รับผิดชอบ..."
+                ariaLabel="ค้นหาทำเนียบระบบ สพฐ."
+                size="sm"
+                expandedWidthClass="w-56 sm:w-72"
+              />
+
+              <FilterToggleButton
+                isOpen={isTab2FiltersOpen}
+                onToggle={() => setIsTab2FiltersOpen((prev) => !prev)}
+                activeCount={
+                  (obecDivisionFilter !== 'ALL' ? 1 : 0) +
+                  (obecStatusFilter !== 'ALL' ? 1 : 0)
+                }
+                size="sm"
+                title="ตัวกรองฝ่ายงานและสถานะการมอบหมาย"
+              />
+
               <select
                 aria-label="เลือกปีการศึกษาทำเนียบระบบ สพฐ."
                 value={academicYearFilter}
@@ -1616,25 +1661,14 @@ export const ViewWorkload: React.FC = () => {
             </div>
           </div>
 
-          {/* Search & Filters */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-            <div className="relative md:col-span-6">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 shrink-0" />
-              <input
-                type="search"
-                value={obecSearchTerm}
-                onChange={(e) => setObecSearchTerm(e.target.value)}
-                placeholder="ค้นหารหัสระบบ, ชื่อระบบ สพฐ., ชื่อผู้รับผิดชอบ..."
-                className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700/80 rounded-xl pl-10 pr-3.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-sky-500"
-              />
-            </div>
-
-            <div className="md:col-span-3">
+          {/* Collapsible Secondary Filters */}
+          {isTab2FiltersOpen && (
+            <div className="bg-white dark:bg-[#121822] p-3.5 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 shadow-sm flex flex-wrap items-center gap-2.5">
               <select
                 aria-label="กรองระบบ สพฐ. ตามฝ่ายงาน"
                 value={obecDivisionFilter}
                 onChange={(e) => setObecDivisionFilter(e.target.value)}
-                className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+                className="h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
               >
                 <option value="ALL">ฝ่ายที่เกี่ยวข้อง: ทั้งหมด</option>
                 {STANDARD_DIVISIONS.map((div) => (
@@ -1643,23 +1677,35 @@ export const ViewWorkload: React.FC = () => {
                   </option>
                 ))}
               </select>
-            </div>
 
-            <div className="md:col-span-3">
               <select
                 aria-label="กรองระบบ สพฐ. ตามสถานะการมอบหมาย"
                 value={obecStatusFilter}
                 onChange={(e) =>
                   setObecStatusFilter(e.target.value as 'ALL' | 'ASSIGNED' | 'UNASSIGNED')
                 }
-                className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+                className="h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
               >
                 <option value="ALL">สถานะ: ทั้งหมด</option>
                 <option value="ASSIGNED">มอบหมายแล้ว</option>
                 <option value="UNASSIGNED">ยังไม่มีผู้รับผิดชอบ</option>
               </select>
+
+              {(obecDivisionFilter !== 'ALL' || obecStatusFilter !== 'ALL') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setObecDivisionFilter('ALL');
+                    setObecStatusFilter('ALL');
+                  }}
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 border border-rose-200/80 dark:border-rose-800/60 transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+                  <span>ล้างตัวกรอง</span>
+                </button>
+              )}
             </div>
-          </div>
+          )}
 
           {/* 38-System Responsive Table */}
           <div className="bg-white dark:bg-[#121822] p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 shadow-sm">

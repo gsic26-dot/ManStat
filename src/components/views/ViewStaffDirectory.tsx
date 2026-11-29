@@ -27,10 +27,12 @@ import {
   X,
   LayoutList,
   LayoutGrid,
-  Search,
   Loader2,
   FileSpreadsheet,
+  RotateCcw,
 } from 'lucide-react';
+import { ExpandableSearch } from '@/components/ui/ExpandableSearch';
+import { FilterToggleButton } from '@/components/ui/FilterToggleButton';
 import { type TeacherRecord, type WorkloadItem } from '@/lib/data/schoolData';
 import { getStaffDivisions, STANDARD_DIVISIONS } from '@/lib/staffDivisions';
 import {
@@ -87,6 +89,7 @@ export const ViewStaffDirectory: React.FC = () => {
   const [selectedDivision, setSelectedDivision] = useState<string>('ALL');
   const [selectedMajor, setSelectedMajor] = useState<string>('ALL');
   const [retirementMode, setRetirementMode] = useState<'ALL' | 'WITHIN_5_YEARS' | 'SORT_NEAREST'>('ALL');
+  const [isFiltersOpen, setIsFiltersOpen] = useState<boolean>(false);
   const [selectedTeacher, setSelectedTeacher] = useState<TeacherRecord | null>(null);
   const [expandedTeacherId, setExpandedTeacherId] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<any>(null);
@@ -295,18 +298,28 @@ export const ViewStaffDirectory: React.FC = () => {
             </h2>
           </div>
 
-          {/* Search, Export & View Switcher */}
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <div className="relative w-full sm:w-60">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 shrink-0" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="ค้นหาชื่อ, รหัส, กลุ่มสาระ..."
-                className="w-full h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg pl-8 pr-3 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500 transition-colors"
-              />
-            </div>
+          {/* Search, Filter Toggle, Export & View Switcher */}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <ExpandableSearch
+              value={searchQuery}
+              onChange={setSearchQuery}
+              placeholder="ค้นหาชื่อ, รหัส, กลุ่มสาระ..."
+              size="sm"
+            />
+
+            <FilterToggleButton
+              isOpen={isFiltersOpen}
+              activeCount={
+                (selectedEmploymentType !== 'ALL' ? 1 : 0) +
+                (selectedDept !== 'ALL' ? 1 : 0) +
+                (selectedDivision !== 'ALL' ? 1 : 0) +
+                (selectedMajor !== 'ALL' ? 1 : 0) +
+                (retirementMode !== 'ALL' ? 1 : 0)
+              }
+              onToggle={() => setIsFiltersOpen((prev) => !prev)}
+              size="sm"
+              title="ตัวกรองบุคลากร"
+            />
 
             <button
               type="button"
@@ -350,8 +363,11 @@ export const ViewStaffDirectory: React.FC = () => {
           </div>
         </div>
 
+        {/* Collapsible Secondary Filter Panel (Phase 14.6: default collapsed to maximize table viewport) */}
+        {isFiltersOpen && (
+          <div className="space-y-3 pt-3 border-t border-slate-200/90 dark:border-slate-800">
         {/* Employment Type Filter Pills (ข้าราชการ vs ลูกจ้าง/สายสนับสนุน - Equal-Width Tabs) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-200/90 dark:border-slate-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
             <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold shrink-0">
               ประเภทบุคลากร:
@@ -530,11 +546,13 @@ export const ViewStaffDirectory: React.FC = () => {
               onClick={handleResetFilters}
               className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-600 hover:text-slate-900 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:hover:text-white text-xs font-medium transition-colors cursor-pointer"
             >
-              <X className="w-3.5 h-3.5 shrink-0" />
+              <RotateCcw className="w-3.5 h-3.5 shrink-0" />
               <span>ล้างตัวกรอง</span>
             </button>
           )}
         </div>
+          </div>
+        )}
       </div>
 
       {/* Main View Mode: Table (Default & Recommended) */}

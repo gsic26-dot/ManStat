@@ -16,8 +16,6 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   FileText,
-  Search,
-  Filter,
   CheckCircle2,
   Clock,
   XCircle,
@@ -29,7 +27,10 @@ import {
   X,
   ChevronRight,
   QrCode,
+  RotateCcw,
 } from 'lucide-react';
+import { ExpandableSearch } from '@/components/ui/ExpandableSearch';
+import { FilterToggleButton } from '@/components/ui/FilterToggleButton';
 import { LeaveRequestRecord, TeacherRecord } from '@/lib/data/schoolData';
 import { formatStaffName } from '@/lib/regulations/staff-formatting';
 import { getLeaveCountingRule } from '@/lib/regulations/leave-calculator';
@@ -57,6 +58,7 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
   const [deleteModalReq, setDeleteModalReq] = useState<LeaveRequestRecord | null>(null);
   const [isActionLoading, setIsActionLoading] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
   const canManage = isAdminRole(currentRole);
 
@@ -267,11 +269,90 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
   return (
     <div className="space-y-6">
       {/* Header & Action Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-[#141b24] p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800">
-        <div className="flex items-center gap-2.5">
-          <FileText className="w-5 h-5 text-sky-500 shrink-0" />
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">รายการคำร้องและประวัติการลา</h2>
+      <div className="bg-white dark:bg-[#141b24] p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <FileText className="w-5 h-5 text-sky-500 shrink-0" />
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white whitespace-nowrap">
+              รายการคำร้องและประวัติการลา
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <ExpandableSearch
+              value={searchQuery}
+              onChange={setSearchQuery}
+              placeholder="ค้นหาชื่อครู, เลขที่หนังสือ, เหตุผลการลา..."
+              size="sm"
+            />
+            <FilterToggleButton
+              isOpen={isFiltersOpen}
+              activeCount={
+                (employmentFilter !== 'ALL' ? 1 : 0) +
+                (statusFilter !== 'ALL' ? 1 : 0) +
+                (typeFilter !== 'ALL' ? 1 : 0)
+              }
+              onToggle={() => setIsFiltersOpen((prev) => !prev)}
+              size="sm"
+              title="ตัวกรองคำร้องขอลา"
+            />
+          </div>
         </div>
+
+        {/* Collapsible Secondary Filter Panel (Phase 14.6) */}
+        {isFiltersOpen && (
+          <div className="pt-3 border-t border-slate-200/90 dark:border-slate-800 flex flex-wrap items-center gap-2.5">
+            <select
+              aria-label="กรองตามประเภทบุคลากร"
+              value={employmentFilter}
+              onChange={(e) => setEmploymentFilter(e.target.value as 'ALL' | 'civil_servant' | 'temporary_employee')}
+              className="h-9 bg-slate-50 dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer font-medium"
+            >
+              <option value="ALL" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">บุคลากรทุกประเภท</option>
+              <option value="civil_servant" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">ข้าราชการครู</option>
+              <option value="temporary_employee" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">ลูกจ้าง / สายสนับสนุน</option>
+            </select>
+
+            <select
+              aria-label="กรองตามสถานะคำร้อง"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as 'ALL' | 'pending' | 'approved' | 'rejected')}
+              className="h-9 bg-slate-50 dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+            >
+              <option value="ALL" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">สถานะทั้งหมด</option>
+              <option value="pending" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">รออนุมัติ</option>
+              <option value="approved" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">อนุมัติแล้ว</option>
+              <option value="rejected" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">ไม่อนุมัติ</option>
+            </select>
+
+            <select
+              aria-label="กรองตามประเภทการลา"
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value as 'ALL' | 'sick' | 'personal' | 'vacation')}
+              className="h-9 bg-slate-50 dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+            >
+              <option value="ALL" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">ทุกประเภทการลา</option>
+              <option value="sick" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">ลาป่วย</option>
+              <option value="personal" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">ลากิจส่วนตัว</option>
+              <option value="vacation" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">ลาพักผ่อน</option>
+            </select>
+
+            {(employmentFilter !== 'ALL' || statusFilter !== 'ALL' || typeFilter !== 'ALL') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEmploymentFilter('ALL');
+                  setStatusFilter('ALL');
+                  setTypeFilter('ALL');
+                }}
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-600 hover:text-slate-900 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:hover:text-white text-xs font-medium transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+                <span>ล้างตัวกรอง</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Phase 13.4 (P1-11): Surface API / network errors instead of silent failure */}
@@ -290,59 +371,6 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
           </button>
         </div>
       )}
-
-      {/* Filter and Search Bar (Standard 40px Height) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="relative">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 shrink-0" />
-          <input
-            type="text"
-            placeholder="ค้นหาชื่อครู, เลขที่หนังสือ, เหตุผลการลา..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-10 bg-white dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl pl-10 pr-3.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all"
-          />
-        </div>
-
-        <div className="h-10 flex items-center bg-white dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3 text-xs text-slate-800 dark:text-slate-200 focus-within:border-sky-500 transition-all">
-          <select
-            value={employmentFilter}
-            onChange={(e) => setEmploymentFilter(e.target.value as 'ALL' | 'civil_servant' | 'temporary_employee')}
-            className="w-full bg-transparent text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer font-medium"
-          >
-            <option value="ALL" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">บุคลากรทุกประเภท</option>
-            <option value="civil_servant" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">ข้าราชการครู</option>
-            <option value="temporary_employee" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">ลูกจ้าง / สายสนับสนุน</option>
-          </select>
-        </div>
-
-        <div className="h-10 flex items-center gap-2 bg-white dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3 text-xs text-slate-800 dark:text-slate-200 focus-within:border-sky-500 transition-all">
-          <Filter className="w-4 h-4 text-slate-400 dark:text-sky-400 shrink-0" />
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as 'ALL' | 'pending' | 'approved' | 'rejected')}
-            className="w-full bg-transparent text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
-          >
-            <option value="ALL" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">สถานะทั้งหมด</option>
-            <option value="pending" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">รออนุมัติ</option>
-            <option value="approved" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">อนุมัติแล้ว</option>
-            <option value="rejected" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">ไม่อนุมัติ</option>
-          </select>
-        </div>
-
-        <div className="h-10 flex items-center bg-white dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3 text-xs text-slate-800 dark:text-slate-200 focus-within:border-sky-500 transition-all">
-          <select
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value as 'ALL' | 'sick' | 'personal' | 'vacation')}
-            className="w-full bg-transparent text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
-          >
-            <option value="ALL" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">ทุกประเภทการลา</option>
-            <option value="sick" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">ลาป่วย</option>
-            <option value="personal" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">ลากิจส่วนตัว</option>
-            <option value="vacation" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">ลาพักผ่อน</option>
-          </select>
-        </div>
-      </div>
 
       {/* Requests Table */}
       <div className="bg-white dark:bg-[#111822] rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-sm">

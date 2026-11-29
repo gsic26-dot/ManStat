@@ -16,7 +16,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Award,
-  Search,
   LayoutList,
   LayoutGrid,
   ChevronDown,
@@ -28,12 +27,15 @@ import {
   Loader2,
   CheckCircle2,
   AlertCircle,
+  RotateCcw,
 } from 'lucide-react';
 import { ScoutRecord, TeacherRecord } from '@/lib/data/schoolData';
 import { formatStaffName } from '@/lib/regulations/staff-formatting';
 import { sortTeachersByBranch } from '@/lib/regulations/staff-sorting';
 import { isAdminRole } from '@/lib/auth/roles';
 import { ThaiDatePicker } from '@/components/ui/ThaiDatePicker';
+import { ExpandableSearch } from '@/components/ui/ExpandableSearch';
+import { FilterToggleButton } from '@/components/ui/FilterToggleButton';
 
 function formatScoutDate(dateStr?: string | null): string {
   if (!dateStr) return '-';
@@ -70,6 +72,7 @@ export function ViewRegScout() {
   const [currentRole, setCurrentRole] = useState<string>('teacher');
   const [searchQuery, setSearchQuery] = useState('');
   const [levelFilter, setLevelFilter] = useState('ALL');
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -304,12 +307,25 @@ export function ViewRegScout() {
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <ExpandableSearch
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="ค้นหาชื่อครู, วุฒิการฝึกอบรม, เลขที่วุฒิบัตร..."
+            size="sm"
+          />
+          <FilterToggleButton
+            isOpen={isFiltersOpen}
+            activeCount={levelFilter !== 'ALL' ? 1 : 0}
+            onToggle={() => setIsFiltersOpen((prev) => !prev)}
+            size="sm"
+            title="กรองตามระดับวุฒิทางลูกเสือ"
+          />
           {canManage && (
             <button
               type="button"
               onClick={handleOpenCreateModal}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition-colors duration-200 cursor-pointer"
+              className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap"
             >
               <PlusCircle className="w-4 h-4 shrink-0" />
               <span>เพิ่มวุฒิลูกเสือ</span>
@@ -363,24 +379,14 @@ export function ViewRegScout() {
         </div>
       )}
 
-      {/* Filter and Search */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div className="relative">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 shrink-0" />
-          <input
-            type="text"
-            placeholder="ค้นหาชื่อครู, วุฒิการฝึกอบรม, เลขที่วุฒิบัตร..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-10 bg-slate-50 dark:bg-[#111822] border border-slate-200 dark:border-slate-700/80 rounded-xl pl-10 pr-3.5 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-amber-500 transition-all"
-          />
-        </div>
-
-        <div className="h-10 flex items-center bg-slate-50 dark:bg-[#111822] border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 text-xs sm:text-sm text-slate-700 dark:text-slate-200 focus-within:border-amber-500 transition-all">
+      {/* Collapsible Filter Panel (Phase 14.6) */}
+      {isFiltersOpen && (
+        <div className="bg-white dark:bg-[#141b24] p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-wrap items-center gap-2.5">
           <select
+            aria-label="กรองตามระดับวุฒิทางลูกเสือ"
             value={levelFilter}
             onChange={(e) => setLevelFilter(e.target.value)}
-            className="w-full bg-transparent text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
+            className="h-9 min-w-[220px] bg-slate-50 dark:bg-[#111822] border border-slate-200 dark:border-slate-700/80 rounded-lg px-3 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-amber-500 cursor-pointer"
           >
             <option value="ALL" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-white">ระดับวุฒิทั้งหมด</option>
             {levels.map((lvl) => (
@@ -389,8 +395,18 @@ export function ViewRegScout() {
               </option>
             ))}
           </select>
+          {levelFilter !== 'ALL' && (
+            <button
+              type="button"
+              onClick={() => setLevelFilter('ALL')}
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-600 hover:text-slate-900 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:hover:text-white text-xs font-medium transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+              <span>ล้างตัวกรอง</span>
+            </button>
+          )}
         </div>
-      </div>
+      )}
 
       {/* Main View: Table View */}
       {viewMode === 'table' ? (

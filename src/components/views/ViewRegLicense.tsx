@@ -23,7 +23,6 @@ import {
   AlertCircle,
   ExternalLink,
   ChevronDown,
-  Search,
   Loader2,
   PlusCircle,
   Pencil,
@@ -33,6 +32,7 @@ import {
 } from 'lucide-react';
 import { type TeacherRecord } from '@/lib/data/schoolData';
 import { ThaiDatePicker, formatThaiDateDisplay } from '@/components/ui/ThaiDatePicker';
+import { ExpandableSearch } from '@/components/ui/ExpandableSearch';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import {
   groupAndSortLicenseRegistry,
@@ -380,16 +380,12 @@ export const ViewRegLicense: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <div className="relative w-full sm:w-56">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 shrink-0" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ค้นหาชื่อ, เลขที่ใบอนุญาต..."
-              className="w-full h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg pl-8 pr-3 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500 transition-colors"
-            />
-          </div>
+          <ExpandableSearch
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="ค้นหาชื่อ, เลขที่ใบอนุญาต..."
+            size="sm"
+          />
 
           {canManage && (
             <button

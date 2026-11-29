@@ -24,11 +24,13 @@
 import { useState, useEffect, useMemo } from 'react';
 import {
   FileSpreadsheet,
-  Search,
   Printer,
   CheckCircle2,
   AlertTriangle,
+  RotateCcw,
 } from 'lucide-react';
+import { ExpandableSearch } from '@/components/ui/ExpandableSearch';
+import { FilterToggleButton } from '@/components/ui/FilterToggleButton';
 import { type TeacherRecord, type LeaveRequestRecord } from '@/lib/data/schoolData';
 import { ExcelExportButton } from '@/components/export/ExcelExportButton';
 import { getStaffBranch, groupAndSortTeachers } from '@/lib/regulations/staff-sorting';
@@ -42,6 +44,7 @@ export function ViewOfficialReports() {
   const [searchQuery, setSearchQuery] = useState('');
   const [roundFilter, setRoundFilter] = useState<'FULL' | 'ROUND_1' | 'ROUND_2'>('FULL');
   const [deptFilter, setDeptFilter] = useState('ALL');
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -262,8 +265,40 @@ export function ViewOfficialReports() {
             </div>
           </div>
 
-          {/* Action Buttons: Excel Export & Print (Icon-Only Uniform Squares) */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Action Buttons: Round Selector (Primary Context), Search, Filter Toggle, Excel & Print */}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <select
+              aria-label="เลือกรอบการประเมิน"
+              value={roundFilter}
+              onChange={(e) => setRoundFilter(e.target.value as 'FULL' | 'ROUND_1' | 'ROUND_2')}
+              className="h-9 bg-slate-50 dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+            >
+              <option value="FULL" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">
+                ทั้งปีงบประมาณ {fiscalYearBE}
+              </option>
+              <option value="ROUND_1" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">
+                รอบที่ 1 (ต.ค. {prevFiscalYearBE} – มี.ค. {fiscalYearBE})
+              </option>
+              <option value="ROUND_2" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">
+                รอบที่ 2 (เม.ย. – ก.ย. {fiscalYearBE})
+              </option>
+            </select>
+
+            <ExpandableSearch
+              value={searchQuery}
+              onChange={setSearchQuery}
+              placeholder="ค้นหาชื่อบุคลากร หรือตำแหน่ง..."
+              size="sm"
+            />
+
+            <FilterToggleButton
+              isOpen={isFiltersOpen}
+              activeCount={deptFilter !== 'ALL' ? 1 : 0}
+              onToggle={() => setIsFiltersOpen((prev) => !prev)}
+              size="sm"
+              title="กรองตามกลุ่มสาระ / ฝ่ายงาน"
+            />
+
             <ExcelExportButton fiscalYear={fiscalYearBE} />
             <button
               type="button"
@@ -277,42 +312,14 @@ export function ViewOfficialReports() {
           </div>
         </div>
 
-        {/* Filter Bar (Standard 40px Height) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 shrink-0" />
-            <input
-              type="text"
-              placeholder="ค้นหาชื่อบุคลากร หรือตำแหน่ง..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-10 bg-white dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl pl-10 pr-3.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all"
-            />
-          </div>
-
-          <div className="h-10 flex items-center bg-white dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3 text-xs text-slate-800 dark:text-slate-200 focus-within:border-sky-500 transition-all">
+        {/* Collapsible Secondary Filter Panel (Phase 14.6) */}
+        {isFiltersOpen && (
+          <div className="bg-white dark:bg-[#141b24] p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-wrap items-center gap-2.5">
             <select
-              value={roundFilter}
-              onChange={(e) => setRoundFilter(e.target.value as 'FULL' | 'ROUND_1' | 'ROUND_2')}
-              className="w-full bg-transparent text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
-            >
-              <option value="FULL" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">
-                รอบการประเมิน: ทั้งปีงบประมาณ {fiscalYearBE}
-              </option>
-              <option value="ROUND_1" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">
-                รอบที่ 1: 1 ต.ค. {prevFiscalYearBE} – 31 มี.ค. {fiscalYearBE}
-              </option>
-              <option value="ROUND_2" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">
-                รอบที่ 2: 1 เม.ย. {fiscalYearBE} – 30 ก.ย. {fiscalYearBE}
-              </option>
-            </select>
-          </div>
-
-          <div className="h-10 flex items-center bg-white dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3 text-xs text-slate-800 dark:text-slate-200 focus-within:border-sky-500 transition-all">
-            <select
+              aria-label="กรองตามกลุ่มสาระ / ฝ่ายงาน"
               value={deptFilter}
               onChange={(e) => setDeptFilter(e.target.value)}
-              className="w-full bg-transparent text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
+              className="h-9 min-w-[220px] bg-slate-50 dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
             >
               <option value="ALL" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">
                 กลุ่มสาระ / ฝ่ายงานทั้งหมด
@@ -323,8 +330,19 @@ export function ViewOfficialReports() {
                 </option>
               ))}
             </select>
+
+            {deptFilter !== 'ALL' && (
+              <button
+                type="button"
+                onClick={() => setDeptFilter('ALL')}
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-600 hover:text-slate-900 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:hover:text-white text-xs font-medium transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+                <span>ล้างตัวกรอง</span>
+              </button>
+            )}
           </div>
-        </div>
+        )}
 
         {/* Web Summary Table */}
         <div className="bg-white dark:bg-[#111822] rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-xs">

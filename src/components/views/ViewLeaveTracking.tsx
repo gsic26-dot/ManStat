@@ -16,7 +16,6 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Clock,
-  Search,
   CheckCircle2,
   XCircle,
   UserCheck,
@@ -26,6 +25,7 @@ import {
   Trash2,
   AlertCircle,
 } from 'lucide-react';
+import { ExpandableSearch } from '@/components/ui/ExpandableSearch';
 import { LeaveRequestRecord } from '@/lib/data/schoolData';
 import { formatStaffName } from '@/lib/regulations/staff-formatting';
 import { isAdminRole } from '@/lib/auth/roles';
@@ -190,14 +190,16 @@ export function ViewLeaveTracking({ onLeaveMutated }: ViewLeaveTrackingProps) {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Requests List / Selector */}
         <div className="lg:col-span-1 space-y-3">
-          <div className="relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 shrink-0" />
-            <input
-              type="text"
-              placeholder="ค้นหาเลขที่หนังสือ หรือชื่อครู..."
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+              รายการคำร้อง ({requests.length})
+            </span>
+            <ExpandableSearch
               value={searchDoc}
-              onChange={(e) => setSearchDoc(e.target.value)}
-              className="w-full h-10 bg-white dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl pl-10 pr-3.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all"
+              onChange={setSearchDoc}
+              placeholder="ค้นหาเลขที่หนังสือ หรือชื่อครู..."
+              size="sm"
+              expandedWidthClass="w-52 sm:w-60"
             />
           </div>
 

@@ -25,6 +25,7 @@ import {
   type StaffQuickJumpView,
 } from '@/components/admin/StaffEditModal';
 import { ResetPasswordModal } from '@/components/admin/ResetPasswordModal';
+import { ExpandableSearch } from '@/components/ui/ExpandableSearch';
 import type { WorkloadItem } from '@/lib/data/schoolData';
 import {
   ShieldAlert,
@@ -38,7 +39,6 @@ import {
   Building,
   Calendar,
   PlusCircle,
-  Search,
   Edit,
   Trash2,
   Save,
@@ -1375,22 +1375,19 @@ export default function AdminPage() {
         {activeTab === 'staff' && (
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#141b24] p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800">
-              <div className="relative flex-1 max-w-md">
-                <Search className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
-                <input
-                  type="text"
-                  placeholder="ค้นหาชื่อครู, รหัสบุคลากร, หรือกลุ่มสาระ..."
-                  value={staffSearch}
-                  onChange={(e) => setStaffSearch(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500"
-                />
-              </div>
-
               <div className="flex flex-wrap items-center gap-2">
+                <ExpandableSearch
+                  value={staffSearch}
+                  onChange={setStaffSearch}
+                  placeholder="ค้นหาชื่อครู, รหัสบุคลากร, หรือกลุ่มสาระ..."
+                  ariaLabel="ค้นหาข้อมูลบุคลากร"
+                  size="sm"
+                  expandedWidthClass="w-60 sm:w-72"
+                />
                 <button
                   type="button"
                   onClick={() => setStaffMissingPasswordOnly((prev) => !prev)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
                     staffMissingPasswordOnly
                       ? 'bg-amber-500 text-white border-amber-500'
                       : missingPasswordCount > 0
@@ -1402,6 +1399,9 @@ export default function AdminPage() {
                   <KeyRound className="w-3.5 h-3.5 shrink-0" />
                   <span>ยังไม่ตั้งรหัสผ่าน ({missingPasswordCount} ท่าน)</span>
                 </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs text-slate-400 font-mono">
                   {staffSearch.trim() || staffMissingPasswordOnly
                     ? `แสดง ${filteredTeachers.length} จาก ${teachers.length} ท่าน`
@@ -1726,16 +1726,14 @@ export default function AdminPage() {
         {activeTab === 'board' && (
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#141b24] p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800">
-              <div className="relative flex-1 max-w-md">
-                <Search className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
-                <input
-                  type="text"
-                  placeholder="ค้นหาชื่อกรรมการ, ตำแหน่ง, หรือองค์กร..."
-                  value={boardSearch}
-                  onChange={(e) => setBoardSearch(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500"
-                />
-              </div>
+              <ExpandableSearch
+                value={boardSearch}
+                onChange={setBoardSearch}
+                placeholder="ค้นหาชื่อกรรมการ, ตำแหน่ง, หรือองค์กร..."
+                ariaLabel="ค้นหาคณะกรรมการสถานศึกษา"
+                size="sm"
+                expandedWidthClass="w-60 sm:w-72"
+              />
 
               <div className="flex items-center gap-2">
                 <span className="text-xs text-slate-400 font-mono">
@@ -2216,25 +2214,14 @@ export default function AdminPage() {
                 </div>
 
                 {/* Search Box */}
-                <div className="relative flex-1 sm:max-w-xs">
-                  <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 shrink-0" />
-                  <input
-                    type="text"
-                    value={holidaySearch}
-                    onChange={(e) => setHolidaySearch(e.target.value)}
-                    placeholder="ค้นหาชื่อหรือวันที่..."
-                    className="w-full h-8 pl-8 pr-3 text-xs bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
-                  />
-                  {holidaySearch && (
-                    <button
-                      type="button"
-                      onClick={() => setHolidaySearch('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
+                <ExpandableSearch
+                  value={holidaySearch}
+                  onChange={setHolidaySearch}
+                  placeholder="ค้นหาชื่อหรือวันที่..."
+                  ariaLabel="ค้นหาวันหยุดราชการ"
+                  size="sm"
+                  expandedWidthClass="w-52 sm:w-64"
+                />
               </div>
 
               {/* Holiday List */}
@@ -2334,19 +2321,17 @@ export default function AdminPage() {
 
             {/* Search & Category Filter Bar */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-              <div className="relative w-full sm:w-80">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  placeholder="ค้นหากิจกรรม, ผู้ดำเนินการ, ข้อมูล..."
-                  value={auditSearch}
-                  onChange={(e) => {
-                    setAuditSearch(e.target.value);
-                    setAuditCurrentPage(1);
-                  }}
-                  className="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
-                />
-              </div>
+              <ExpandableSearch
+                value={auditSearch}
+                onChange={(val) => {
+                  setAuditSearch(val);
+                  setAuditCurrentPage(1);
+                }}
+                placeholder="ค้นหากิจกรรม, ผู้ดำเนินการ, ข้อมูล..."
+                ariaLabel="ค้นหาบันทึกความปลอดภัย PDPA"
+                size="sm"
+                expandedWidthClass="w-60 sm:w-72"
+              />
 
               <div className="flex items-center gap-2 w-full sm:w-auto">
                 <div className="flex bg-slate-100 dark:bg-[#101822] p-1 rounded-xl border border-slate-200/90 dark:border-slate-800 text-xs w-full sm:w-auto overflow-x-auto">
