@@ -19,6 +19,7 @@ import type {
   TimetableSubjectType,
 } from '@/lib/data/timetableTypes';
 import { getStaffBranch } from '@/lib/regulations/staff-sorting';
+import { getBangkokDateParts } from '@/lib/utils/bangkokDate';
 
 export const KINDERGARTEN_ROOMS = ['อ.1', 'อ.2', 'อ.3'] as const;
 
@@ -460,8 +461,8 @@ export function getCurrentThaiAcademicTerm(now: Date = new Date()): {
   academicYear: string;
   semester: TimetableSemester;
 } {
-  const beYear = now.getFullYear() + 543;
-  const month = now.getMonth() + 1; // 1..12
+  // Phase 13.2 (P1-08): Always compute in Asia/Bangkok (UTC+7) so 00:00–06:59 BKK never shifts to previous day
+  const { beYear, month } = getBangkokDateParts(now);
 
   if (month >= 5 && month <= 10) {
     return { academicYear: String(beYear), semester: '1' };

@@ -5,11 +5,8 @@ import {
   recordAuditLog,
 } from '@/lib/db/serverDb';
 import { verifyTimetableManagerSession } from '@/lib/auth/serverAuth';
-import {
-  DEFAULT_LUNCH_CONFIG,
-  clampPeriodDurationMinutes,
-} from '@/lib/regulations/timetable-utils';
-import type { TimetableSemester, TimetableSettings } from '@/lib/data/timetableTypes';
+import { buildTimetableSettingsPayload } from '@/lib/utils/integrityHelpers';
+import type { TimetableSemester } from '@/lib/data/timetableTypes';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -39,54 +36,24 @@ export async function POST(request: Request) {
     const existingSettings = existingBundle.settings;
     const isLockToggleOnly = typeof body?.toggleLockOnly === 'boolean' && body.toggleLockOnly;
 
-    // If locked and not explicitly toggling lock off, reject time-settings mutation
-    if (existingSettings.isLocked && !isLockToggleOnly && body?.isLocked !== false) {
+    // SECURITY (Phase 13.2 P0-06):
+    // - If locked and NOT toggleLockOnly, reject with 423 Locked.
+    // - If toggleLockOnly === true, buildTimetableSettingsPayload strictly preserves all existing time settings.
+    if (existingSettings.isLocked && !isLockToggleOnly) {
       return NextResponse.json(
         { success: false, error: 'ตารางสอนภาคเรียนนี้ถูกล็อกโดยฝ่ายวิชาการ กรุณาปลดล็อกก่อนแก้ไข' },
         { status: 423 }
       );
     }
 
-    const rawPeriods = Array.isArray(body?.periodsConfig) && body.periodsConfig.length > 0
-      ? body.periodsConfig
-      : existingSettings.periodsConfig;
-
-    const clampedPeriods = rawPeriods.map((p: any) => {
-      const mins = clampPeriodDurationMinutes(p?.durationMinutes ?? 60);
-      return {
-        ...p,
-        durationMinutes: mins,
-        durationHours: Math.round((mins / 60) * 100) / 100,
-      };
-    });
-
-    const rawLunch = body?.lunchConfig && typeof body.lunchConfig === 'object'
-      ? body.lunchConfig
-      : existingSettings.lunchConfig || DEFAULT_LUNCH_CONFIG;
-
-    const clampedLunch = {
-      afterPeriod: Math.max(2, Math.min(4, Number(rawLunch.afterPeriod) || 3)),
-      startTime: String(rawLunch.startTime || DEFAULT_LUNCH_CONFIG.startTime),
-      endTime: String(rawLunch.endTime || DEFAULT_LUNCH_CONFIG.endTime),
-      durationMinutes: clampPeriodDurationMinutes(rawLunch.durationMinutes ?? 60),
-    };
-
-    const nextIsLocked =
-      typeof body?.isLocked === 'boolean' ? body.isLocked : Boolean(existingSettings.isLocked);
-
-    const settings: TimetableSettings = {
-      id: `${academicYear}-${semester}`,
+    const settings = buildTimetableSettingsPayload({
       academicYear,
       semester,
-      periodsConfig: clampedPeriods,
-      fixedSlotsConfig: Array.isArray(body?.fixedSlotsConfig)
-        ? body.fixedSlotsConfig
-        : existingSettings.fixedSlotsConfig || [],
-      footerNote:
-        typeof body?.footerNote === 'string' ? body.footerNote : existingSettings.footerNote || '',
-      isLocked: nextIsLocked,
-      lunchConfig: clampedLunch,
-    };
+      existingSettings,
+      body,
+      isLockToggleOnly,
+    });
+    const nextIsLocked = Boolean(settings.isLocked);
 
     const saved = await dbUpsertTimetableSettings(settings);
 

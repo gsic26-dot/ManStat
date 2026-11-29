@@ -65,6 +65,7 @@ import { UserProfileDropdown } from '@/components/navigation/UserProfileDropdown
 import { SchoolAcademicManager } from '@/components/admin/SchoolAcademicManager';
 import { FiscalPeriodManager } from '@/components/admin/FiscalPeriodManager';
 import { isAdminRole } from '@/lib/auth/roles';
+import { formatDateBangkok } from '@/lib/utils/bangkokDate';
 import {
   groupAndSortTeachers,
   formatAcademicStandingSubtext,
@@ -546,7 +547,7 @@ export default function AdminPage() {
       classLevel: '-',
       dutyDay: '-',
       accessLevel: 'User',
-      startDate: new Date().toISOString().split('T')[0],
+      startDate: formatDateBangkok(),
       currentPositionDate: '',
       email: '',
       phone: '',
@@ -873,7 +874,7 @@ export default function AdminPage() {
       category: newLicCategory,
       type: newLicType,
       number: newLicNumber.trim(),
-      issueDate: newLicIssue || new Date().toISOString().split('T')[0],
+      issueDate: newLicIssue || formatDateBangkok(),
       expiryDate: newLicExpiry || '2031-12-31',
     };
     setSelectedStaff({
@@ -916,7 +917,7 @@ export default function AdminPage() {
     }
     const item = {
       level: newStdLevel.trim(),
-      effectiveDate: newStdDate || new Date().toISOString().split('T')[0],
+      effectiveDate: newStdDate || formatDateBangkok(),
       orderNumber: newStdOrder.trim() || '-',
     };
 

@@ -9,6 +9,8 @@ import {
 import { getSessionUser, verifyAdminSession } from '@/lib/auth/serverAuth';
 import { isAdminRole, sanitizeLeaveForViewer } from '@/lib/auth/roles';
 import { pickNonAdminEditableLeaveFields } from '@/lib/auth/securityHelpers';
+import { formatDateBangkok, getBangkokDateParts } from '@/lib/utils/bangkokDate';
+import { generateSafeLeaveId, validateLeaveStatusTransition } from '@/lib/utils/integrityHelpers';
 import type { LeaveRequestRecord } from '@/lib/data/schoolData';
 import {
   calculateLeaveDuration,
@@ -69,10 +71,23 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { id } = body;
 
-    const [currentRequests, holidaysList] = await Promise.all([
-      dbGetLeaveRequests(),
-      dbGetHolidays().catch(() => []),
-    ]);
+    let currentRequests: LeaveRequestRecord[];
+    let holidaysList: Array<{ date: string }>;
+    try {
+      [currentRequests, holidaysList] = await Promise.all([
+        dbGetLeaveRequests(),
+        dbGetHolidays(),
+      ]);
+    } catch (holidayErr: any) {
+      console.error('[API /api/admin/leave POST] Failed to load leave/holiday data:', holidayErr);
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'ไม่สามารถโหลดข้อมูลวันหยุดราชการจากฐานข้อมูลได้ กรุณาลองใหม่อีกครั้ง',
+        },
+        { status: 503 }
+      );
+    }
     const holidayDates = holidaysList.map((h) => h.date).filter(Boolean);
     let savedRequest: LeaveRequestRecord;
     let actionType = 'CREATE_LEAVE_REQUEST';
@@ -108,6 +123,17 @@ export async function POST(request: Request) {
           { success: false, error: 'สงวนสิทธิ์เฉพาะผู้บริหารและผู้ดูแลระบบในการอนุมัติหรือไม่อนุมัติใบลา' },
           { status: 403 }
         );
+      }
+
+      // SECURITY (Phase 13.2 P0-08): Optimistic status transition guard (409 Conflict on double-approve/stale state)
+      if (body.status && body.status !== existing.status) {
+        const transition = validateLeaveStatusTransition(existing.status, body.status);
+        if (!transition.allowed) {
+          return NextResponse.json(
+            { success: false, error: transition.reason || 'คำร้องขอลาฉบับนี้ถูกดำเนินการไปแล้ว' },
+            { status: 409 }
+          );
+        }
       }
 
       // RBAC Guard: Regular teachers can only edit their own pending leave requests
@@ -197,7 +223,8 @@ export async function POST(request: Request) {
         );
       }
 
-      const effectiveStartDate = body.startDate || new Date().toISOString().split('T')[0];
+      const todayBangkok = formatDateBangkok();
+      const effectiveStartDate = body.startDate || todayBangkok;
       const effectiveEndDate = body.endDate || effectiveStartDate;
       const resolvedLeaveTypeName =
         body.leaveTypeName || (body.leaveType === 'personal' ? 'ลากิจส่วนตัว' : 'ลาป่วย');
@@ -229,8 +256,9 @@ export async function POST(request: Request) {
         submissionCalendarDays: duration.submissionCalendarDays,
       });
 
-      const newId =
-        id || `LEV-${new Date().getFullYear() + 543}-${String(currentRequests.length + 1).padStart(3, '0')}`;
+      // Phase 13.2 (P0-08): Collision-safe UUID-based primary ID (never derived from currentRequests.length + 1)
+      const beYear = getBangkokDateParts().beYear;
+      const newId = id || generateSafeLeaveId(beYear);
       savedRequest = {
         id: newId,
         docNo: body.docNo || `ศธ 04052.12/${String(currentRequests.length + 50).padStart(3, '0')}`,

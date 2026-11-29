@@ -66,6 +66,13 @@ export function getLicenseValidityYears(type: LicenseType): number {
   }
 }
 
+import {
+  datePartsToUtcMs,
+  getBangkokDateParts,
+  resolveDateParts,
+  toIsoDateFromParts,
+} from '@/lib/utils/bangkokDate';
+
 /**
  * ตรวจสอบความสมบูรณ์และระยะเวลาหมดอายุของใบอนุญาตประกอบวิชาชีพ (แจ้งเตือนล่วงหน้า 90 วัน)
  */
@@ -73,15 +80,22 @@ export function evaluateLicenseHealth(
   expiryDateInput: string | Date,
   referenceDateInput?: string | Date
 ): LicenseHealthResult {
-  const expiry = typeof expiryDateInput === 'string' ? new Date(expiryDateInput) : expiryDateInput;
-  const ref = referenceDateInput
-    ? (typeof referenceDateInput === 'string' ? new Date(referenceDateInput) : referenceDateInput)
-    : new Date();
+  const expiryParts = resolveDateParts(expiryDateInput);
+  const refParts = referenceDateInput ? resolveDateParts(referenceDateInput) : getBangkokDateParts();
 
-  expiry.setHours(0, 0, 0, 0);
-  ref.setHours(0, 0, 0, 0);
+  if (!expiryParts || !refParts) {
+    return {
+      expiryDateISO: typeof expiryDateInput === 'string' ? expiryDateInput : '',
+      daysRemaining: 0,
+      health: 'EXPIRED',
+      statusColor: 'red',
+      statusText: 'วันที่ไม่ถูกต้อง',
+      isExpiringSoon: false,
+      isExpired: true,
+    };
+  }
 
-  const diffTime = expiry.getTime() - ref.getTime();
+  const diffTime = datePartsToUtcMs(expiryParts) - datePartsToUtcMs(refParts);
   const daysRemaining = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
   const isExpired = daysRemaining <= 0;
@@ -106,7 +120,7 @@ export function evaluateLicenseHealth(
   }
 
   return {
-    expiryDateISO: expiry.toISOString().split('T')[0],
+    expiryDateISO: toIsoDateFromParts(expiryParts.year, expiryParts.month, expiryParts.day),
     daysRemaining,
     health,
     statusColor,

@@ -1080,9 +1080,9 @@ export async function ensureSupabaseSeeded(): Promise<void> {
 }
 
 function verifyVercelConfiguration(): void {
-  if (process.env.VERCEL && !isSupabaseConfigured()) {
+  if ((process.env.VERCEL || process.env.NODE_ENV === 'production') && !isSupabaseConfigured()) {
     throw new Error(
-      'ระบบกำลังทำงานบน Vercel แต่ยังไม่ได้กำหนด SUPABASE_SERVICE_ROLE_KEY และ NEXT_PUBLIC_SUPABASE_URL ใน Environment Variables'
+      'ระบบกำลังทำงานในโหมด Production แต่ยังไม่ได้กำหนด SUPABASE_SERVICE_ROLE_KEY และ NEXT_PUBLIC_SUPABASE_URL ใน Environment Variables'
     );
   }
 }
@@ -1555,8 +1555,10 @@ export async function dbAddHoliday(holiday: HolidayRecord): Promise<HolidayRecor
 export async function dbDeleteHoliday(id: string): Promise<boolean> {
   if (isSupabaseConfigured()) {
     const supabase = getSupabaseAdmin();
-    // Delete by holiday_date or id
-    const { error } = await supabase.from('holidays').delete().eq('holiday_date', id);
+    // Match by holiday_date when YYYY-MM-DD, otherwise delete by id column (Phase 13.2 P1-07)
+    const isIsoDate = /^\d{4}-\d{2}-\d{2}$/.test(id.trim());
+    const column = isIsoDate ? 'holiday_date' : 'id';
+    const { error } = await supabase.from('holidays').delete().eq(column, id.trim());
     if (error) {
       console.error('[dbDeleteHoliday] Supabase delete error:', error);
       throw new Error(`ไม่สามารถลบวันหยุดจาก Supabase ได้: ${error.message}`);
@@ -2138,12 +2140,14 @@ export async function dbGetWorkloads(): Promise<WorkloadItem[]> {
     await ensureSupabaseSeeded();
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase.from('staff_workloads').select('*');
-    if (!error && Array.isArray(data) && data.length > 0) {
+    if (error) {
+      console.error('[dbGetWorkloads] Supabase query error:', error);
+      throw new Error(`ไม่สามารถดึงข้อมูลภาระงานจาก Supabase ได้: ${error.message}`);
+    }
+    if (Array.isArray(data) && data.length > 0) {
       return data.map(workloadFromDb);
     }
-    if (data && data.length === 0) {
-      return INITIAL_WORKLOAD_ITEMS;
-    }
+    return INITIAL_WORKLOAD_ITEMS;
   }
 
   verifyVercelConfiguration();
@@ -3180,24 +3184,23 @@ export async function dbGetPerformanceEvaluation(
   roundNumber: number
 ): Promise<PerformanceEvaluationRecord | null> {
   if (isSupabaseConfigured()) {
-    try {
-      const supabase = getSupabaseAdmin();
-      const { data, error } = await supabase
-        .from('performance_evaluations')
-        .select('*')
-        .eq('staff_id', staffId)
-        .eq('fiscal_year', fiscalYear)
-        .eq('round_number', roundNumber)
-        .maybeSingle();
+    const supabase = getSupabaseAdmin();
+    const { data, error } = await supabase
+      .from('performance_evaluations')
+      .select('*')
+      .eq('staff_id', staffId)
+      .eq('fiscal_year', fiscalYear)
+      .eq('round_number', roundNumber)
+      .maybeSingle();
 
-      if (!error && data) {
-        return data as PerformanceEvaluationRecord;
-      }
-    } catch (err) {
-      console.warn('[dbGetPerformanceEvaluation] Fallback to in-memory:', err);
+    if (error) {
+      console.error('[dbGetPerformanceEvaluation] Supabase error:', error);
+      throw new Error(`ไม่สามารถดึงข้อมูลแบบประเมินจาก Supabase ได้: ${error.message}`);
     }
+    return (data as PerformanceEvaluationRecord) || null;
   }
 
+  verifyVercelConfiguration();
   const found = inMemoryPerformanceEvaluations.find(
     (e) =>
       e.staff_id === staffId &&
@@ -3215,22 +3218,21 @@ export async function dbGetPerformanceEvaluationsForRound(
   roundNumber: number
 ): Promise<PerformanceEvaluationRecord[]> {
   if (isSupabaseConfigured()) {
-    try {
-      const supabase = getSupabaseAdmin();
-      const { data, error } = await supabase
-        .from('performance_evaluations')
-        .select('*')
-        .eq('fiscal_year', fiscalYear)
-        .eq('round_number', roundNumber);
+    const supabase = getSupabaseAdmin();
+    const { data, error } = await supabase
+      .from('performance_evaluations')
+      .select('*')
+      .eq('fiscal_year', fiscalYear)
+      .eq('round_number', roundNumber);
 
-      if (!error && Array.isArray(data)) {
-        return data as PerformanceEvaluationRecord[];
-      }
-    } catch (err) {
-      console.warn('[dbGetPerformanceEvaluationsForRound] Fallback to in-memory:', err);
+    if (error) {
+      console.error('[dbGetPerformanceEvaluationsForRound] Supabase error:', error);
+      throw new Error(`ไม่สามารถดึงรายการแบบประเมินจาก Supabase ได้: ${error.message}`);
     }
+    return Array.isArray(data) ? (data as PerformanceEvaluationRecord[]) : [];
   }
 
+  verifyVercelConfiguration();
   return inMemoryPerformanceEvaluations.filter(
     (e) => e.fiscal_year === fiscalYear && e.round_number === roundNumber
   );
@@ -3250,29 +3252,30 @@ export async function dbSavePerformanceEvaluation(
   const now = new Date().toISOString();
 
   if (isSupabaseConfigured()) {
-    try {
-      const supabase = getSupabaseAdmin();
-      const payload = {
-        ...evaluation,
-        updated_at: now,
-      };
+    const supabase = getSupabaseAdmin();
+    const payload = {
+      ...evaluation,
+      updated_at: now,
+    };
 
-      const { data, error } = await supabase
-        .from('performance_evaluations')
-        .upsert(payload, {
-          onConflict: 'staff_id,fiscal_year,round_number',
-        })
-        .select('*')
-        .single();
+    const { data, error } = await supabase
+      .from('performance_evaluations')
+      .upsert(payload, {
+        onConflict: 'staff_id,fiscal_year,round_number',
+      })
+      .select('*')
+      .single();
 
-      if (!error && data) {
-        return data as PerformanceEvaluationRecord;
-      }
-      console.warn('[dbSavePerformanceEvaluation] Supabase upsert error, falling back:', error);
-    } catch (err) {
-      console.warn('[dbSavePerformanceEvaluation] Supabase exception, falling back:', err);
+    if (error || !data) {
+      console.error('[dbSavePerformanceEvaluation] Supabase upsert error:', error);
+      throw new Error(
+        `ไม่สามารถบันทึกแบบประเมินลง Supabase ได้: ${error?.message || 'ไม่พบข้อมูลที่บันทึก'}`
+      );
     }
+    return data as PerformanceEvaluationRecord;
   }
+
+  verifyVercelConfiguration();
 
   // In-memory fallback
   const existingIdx = inMemoryPerformanceEvaluations.findIndex(
@@ -3678,6 +3681,100 @@ export async function dbUpsertTimetableSlot(slot: TimetableSlot): Promise<Timeta
   return next;
 }
 
+export async function dbGetTimetableSlotById(id: string): Promise<TimetableSlot | null> {
+  if (isSupabaseConfigured()) {
+    await ensureSupabaseSeeded();
+    const supabase = getSupabaseAdmin();
+    const { data, error } = await supabase.from('timetable_slots').select('*').eq('id', id).maybeSingle();
+    if (error) {
+      throw new Error(`ไม่สามารถตรวจสอบข้อมูลคาบเรียนได้: ${error.message}`);
+    }
+    return data ? timetableSlotFromDb(data) : null;
+  }
+  verifyVercelConfiguration();
+  const db = loadDatabase();
+  return (db.timetableSlots || []).find((s) => s.id === id) || null;
+}
+
+export async function dbGetTimetableAllocationById(id: string): Promise<TimetableAllocation | null> {
+  if (isSupabaseConfigured()) {
+    await ensureSupabaseSeeded();
+    const supabase = getSupabaseAdmin();
+    const { data, error } = await supabase.from('timetable_allocations').select('*').eq('id', id).maybeSingle();
+    if (error) {
+      throw new Error(`ไม่สามารถตรวจสอบข้อมูลแผนการสอนได้: ${error.message}`);
+    }
+    return data ? timetableAllocationFromDb(data) : null;
+  }
+  verifyVercelConfiguration();
+  const db = loadDatabase();
+  return (db.timetableAllocations || []).find((a) => a.id === id) || null;
+}
+
+export async function dbUpsertTimetableAllocationsBatch(
+  allocations: readonly TimetableAllocation[]
+): Promise<TimetableAllocation[]> {
+  if (allocations.length === 0) return [];
+  const now = new Date().toISOString();
+
+  if (isSupabaseConfigured()) {
+    await ensureSupabaseSeeded();
+    const supabase = getSupabaseAdmin();
+    const rows = allocations.map((alloc) => ({
+      id: alloc.id,
+      academic_year: alloc.academicYear,
+      semester: alloc.semester,
+      room_name: alloc.roomName,
+      subject_code: alloc.subjectCode || '',
+      subject_name: alloc.subjectName,
+      subject_group: alloc.subjectGroup,
+      subject_type: alloc.subjectType,
+      teacher_id: alloc.teacherId,
+      co_teacher_id: alloc.coTeacherId || '',
+      periods_per_week: Number(alloc.periodsPerWeek) || 1,
+      prefer_morning: Boolean(alloc.preferMorning),
+      consecutive_periods: Number(alloc.consecutivePeriods) === 2 ? 2 : 1,
+      created_at: alloc.createdAt || now,
+    }));
+    const { data, error } = await supabase
+      .from('timetable_allocations')
+      .upsert(rows, { onConflict: 'id' })
+      .select();
+    if (error) {
+      throw new Error(`ไม่สามารถบันทึกแผนการสอนแบบกลุ่มลง Supabase ได้: ${error.message}`);
+    }
+    return Array.isArray(data) ? data.map(timetableAllocationFromDb) : [...allocations];
+  }
+
+  verifyVercelConfiguration();
+  const db = loadDatabase();
+  const list = [...(db.timetableAllocations || [])];
+  for (const alloc of allocations) {
+    const idx = list.findIndex((a) => a.id === alloc.id);
+    const stamped = { ...alloc, createdAt: alloc.createdAt || now };
+    if (idx >= 0) list[idx] = stamped;
+    else list.push(stamped);
+  }
+  db.timetableAllocations = list;
+  saveDatabase(db);
+  return [...allocations];
+}
+
+export async function dbGetKindergartenScheduleById(id: string): Promise<KindergartenSchedule | null> {
+  if (isSupabaseConfigured()) {
+    await ensureSupabaseSeeded();
+    const supabase = getSupabaseAdmin();
+    const { data, error } = await supabase.from('kindergarten_schedules').select('*').eq('id', id).maybeSingle();
+    if (error) {
+      throw new Error(`ไม่สามารถตรวจสอบข้อมูลตารางปฐมวัยได้: ${error.message}`);
+    }
+    return data ? kindergartenFromDb(data) : null;
+  }
+  verifyVercelConfiguration();
+  const db = loadDatabase();
+  return (db.kindergartenSchedules || []).find((k) => k.id === id) || null;
+}
+
 export async function dbDeleteTimetableSlot(id: string): Promise<boolean> {
   if (isSupabaseConfigured()) {
     await ensureSupabaseSeeded();
@@ -3742,21 +3839,6 @@ export async function dbReplaceTimetableSlotsForRooms(
     await ensureSupabaseSeeded();
     const supabase = getSupabaseAdmin();
 
-    // 1. Delete existing slots in the target rooms for this term to avoid unique collisions
-    const { error: delErr } = await supabase
-      .from('timetable_slots')
-      .delete()
-      .eq('academic_year', academicYear)
-      .eq('semester', semester)
-      .in('room_name', roomList);
-
-    if (delErr) {
-      throw new Error(`ไม่สามารถล้างคาบเรียนเดิมก่อนจัดตารางอัตโนมัติได้: ${delErr.message}`);
-    }
-
-    if (newScopedSlots.length === 0) return [];
-
-    // 2. Batch insert/upsert the freshly computed slots
     const rows = newScopedSlots.map((slot) => ({
       id: slot.id,
       academic_year: academicYear,
@@ -3775,13 +3857,18 @@ export async function dbReplaceTimetableSlotsForRooms(
       updated_at: now,
     }));
 
-    const { data, error: insErr } = await supabase
-      .from('timetable_slots')
-      .upsert(rows, { onConflict: 'academic_year,semester,room_name,day_of_week,period_no' })
-      .select();
+    // Atomic PostgreSQL RPC transaction (Phase 13.2 P0-07 / Migration 024)
+    const { data, error: rpcErr } = await supabase.rpc('rpc_replace_timetable_slots_for_rooms', {
+      p_academic_year: academicYear,
+      p_semester: semester,
+      p_rooms: roomList,
+      p_slots: rows,
+    });
 
-    if (insErr) {
-      throw new Error(`ไม่สามารถบันทึกผลจัดตารางอัตโนมัติลง Supabase ได้: ${insErr.message}`);
+    if (rpcErr) {
+      throw new Error(
+        `ไม่สามารถบันทึกผลจัดตารางอัตโนมัติแบบ Atomic RPC ได้ (กรุณาตรวจสอบ Migration 024): ${rpcErr.message}`
+      );
     }
     return Array.isArray(data) ? data.map(timetableSlotFromDb) : [...newScopedSlots];
   }
@@ -3847,16 +3934,7 @@ export async function dbSwapTimetableSlots(
     await ensureSupabaseSeeded();
     const supabase = getSupabaseAdmin();
 
-    // Delete both old rows first so UNIQUE(academic_year,semester,room_name,day_of_week,period_no) never collides
     const idsToDelete = targetSlot ? [sourceSlot.id, targetSlot.id] : [sourceSlot.id];
-    const { error: delErr } = await supabase
-      .from('timetable_slots')
-      .delete()
-      .in('id', idsToDelete);
-    if (delErr) {
-      throw new Error(`ไม่สามารถลบตำแหน่งเดิมระหว่างสลับคาบได้: ${delErr.message}`);
-    }
-
     const toInsert = movedTarget ? [movedSource, movedTarget] : [movedSource];
     const rows = toInsert.map((slot) => ({
       id: slot.id,
@@ -3876,11 +3954,17 @@ export async function dbSwapTimetableSlots(
       updated_at: now,
     }));
 
-    const { error: insErr } = await supabase
-      .from('timetable_slots')
-      .upsert(rows, { onConflict: 'academic_year,semester,room_name,day_of_week,period_no' });
-    if (insErr) {
-      throw new Error(`ไม่สามารถบันทึกคาบเรียนที่สลับแล้วได้: ${insErr.message}`);
+    // Atomic PostgreSQL RPC transaction (Phase 13.2 P0-07 / Migration 024)
+    const { error: rpcErr } = await supabase.rpc('rpc_swap_timetable_slots', {
+      p_academic_year: academicYear,
+      p_semester: semester,
+      p_delete_ids: idsToDelete,
+      p_slots: rows,
+    });
+    if (rpcErr) {
+      throw new Error(
+        `ไม่สามารถสลับคาบเรียนแบบ Atomic RPC ได้ (กรุณาตรวจสอบ Migration 024): ${rpcErr.message}`
+      );
     }
 
     const refreshed = await dbGetTimetableBundle(academicYear, semester);

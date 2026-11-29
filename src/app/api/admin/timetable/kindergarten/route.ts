@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import {
   dbUpsertKindergartenSchedule,
+  dbGetKindergartenScheduleById,
   dbDeleteKindergartenSchedule,
   dbIsTimetableLocked,
   recordAuditLog,
@@ -96,6 +97,18 @@ export async function DELETE(request: Request) {
     const id = (searchParams.get('id') || '').trim();
     if (!id) {
       return NextResponse.json({ success: false, error: 'Missing kindergarten schedule id' }, { status: 400 });
+    }
+
+    // SECURITY (Phase 13.2 P0-06): Enforce master timetable lock on DELETE
+    const existingKg = await dbGetKindergartenScheduleById(id);
+    if (existingKg) {
+      const locked = await dbIsTimetableLocked(existingKg.academicYear, existingKg.semester);
+      if (locked) {
+        return NextResponse.json(
+          { success: false, error: 'ตารางสอนภาคเรียนนี้ถูกล็อกโดยฝ่ายวิชาการ ไม่สามารถลบตารางปฐมวัยได้' },
+          { status: 423 }
+        );
+      }
     }
 
     await dbDeleteKindergartenSchedule(id);

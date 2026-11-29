@@ -34,19 +34,24 @@ export interface TenureInfo {
   formattedText: string;
 }
 
+import {
+  datePartsToUtcMs,
+  getBangkokDateParts,
+  resolveDateParts,
+  toIsoDateFromParts,
+} from '@/lib/utils/bangkokDate';
+
 /**
  * คำนวณปีงบประมาณ พ.ศ. (Fiscal Year BE)
  * ปีงบประมาณไทยเริ่มต้นวันที่ 1 ตุลาคม ของปีก่อนหน้า และสิ้นสุดวันที่ 30 กันยายน ของปีงบประมาณ
  * ตั้งแต่วันที่ 1 ตุลาคม เป็นต้นไป ให้บวกปี พ.ศ. เพิ่ม 1
  */
 export function getFiscalYearBE(dateInput: Date | string): number {
-  const d = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
-  if (isNaN(d.getTime())) {
+  const parts = resolveDateParts(dateInput);
+  if (!parts) {
     throw new Error(`Invalid date input: ${String(dateInput)}`);
   }
-  const yearCE = d.getFullYear();
-  const month = d.getMonth() + 1; // 1-12
-  const fiscalYearCE = month >= 10 ? yearCE + 1 : yearCE;
+  const fiscalYearCE = parts.month >= 10 ? parts.year + 1 : parts.year;
   return fiscalYearCE + 543;
 }
 
@@ -56,11 +61,11 @@ export function getFiscalYearBE(dateInput: Date | string): number {
  * รอบที่ 2: 1 เมษายน – 30 กันยายน คืนค่า 2
  */
 export function getEvalRound(dateInput: Date | string): 1 | 2 {
-  const d = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
-  if (isNaN(d.getTime())) {
+  const parts = resolveDateParts(dateInput);
+  if (!parts) {
     throw new Error(`Invalid date input: ${String(dateInput)}`);
   }
-  const month = d.getMonth() + 1; // 1-12
+  const { month } = parts;
   if (month === 10 || month === 11 || month === 12 || month === 1 || month === 2 || month === 3) {
     return 1;
   }
@@ -74,21 +79,19 @@ export function calculateRetirementInfo(
   birthDateInput: Date | string,
   referenceDateInput?: Date | string
 ): RetirementInfo {
-  const b = typeof birthDateInput === 'string' ? new Date(birthDateInput) : birthDateInput;
-  if (isNaN(b.getTime())) {
+  const bParts = resolveDateParts(birthDateInput);
+  if (!bParts) {
     throw new Error(`Invalid birth date input: ${String(birthDateInput)}`);
   }
 
-  const ref = referenceDateInput
-    ? (typeof referenceDateInput === 'string' ? new Date(referenceDateInput) : referenceDateInput)
-    : new Date();
+  const refParts = referenceDateInput ? resolveDateParts(referenceDateInput) : getBangkokDateParts();
+  if (!refParts) {
+    throw new Error(`Invalid reference date input: ${String(referenceDateInput)}`);
+  }
 
-  ref.setHours(0, 0, 0, 0);
-
-  const birthYearCE = b.getFullYear();
+  const birthYearCE = bParts.year;
   const birthYearBE = birthYearCE + 543;
-  const month = b.getMonth() + 1; // 1-12
-  const day = b.getDate();         // 1-31
+  const { month, day } = bParts;
 
   // กฎเหล็กวันที่ 1 ตุลาคม:
   // เกิดวันที่ 1 ต.ค. เกษียณในปีงบฯ ที่ครบ 60 ปีพอดี (isBornAfterOct1 = false)
@@ -98,23 +101,22 @@ export function calculateRetirementInfo(
   const retireFiscalYearBE = retireFiscalYearCE + 543;
   const retireDateCE = `${retireFiscalYearCE}-09-30`;
 
-  const retireDateObj = new Date(retireFiscalYearCE, 8, 30); // Month 8 = September (0-indexed)
-  retireDateObj.setHours(0, 0, 0, 0);
-
-  const isRetired = ref.getTime() >= retireDateObj.getTime();
+  const retireMs = datePartsToUtcMs({ year: retireFiscalYearCE, month: 9, day: 30 });
+  const refMs = datePartsToUtcMs(refParts);
+  const isRetired = refMs >= retireMs;
 
   let remainingYears = 0;
   let remainingMonths = 0;
   let remainingDays = 0;
 
   if (!isRetired) {
-    let y = retireDateObj.getFullYear() - ref.getFullYear();
-    let m = retireDateObj.getMonth() - ref.getMonth();
-    let d = retireDateObj.getDate() - ref.getDate();
+    let y = retireFiscalYearCE - refParts.year;
+    let m = 9 - refParts.month;
+    let d = 30 - refParts.day;
 
     if (d < 0) {
       m -= 1;
-      const prevMonthLastDay = new Date(retireDateObj.getFullYear(), retireDateObj.getMonth(), 0).getDate();
+      const prevMonthLastDay = new Date(Date.UTC(retireFiscalYearCE, 8, 0)).getUTCDate();
       d += prevMonthLastDay;
     }
     if (m < 0) {
@@ -128,7 +130,7 @@ export function calculateRetirementInfo(
   }
 
   return {
-    birthDateISO: b.toISOString().split('T')[0],
+    birthDateISO: toIsoDateFromParts(bParts.year, bParts.month, bParts.day),
     birthYearBE,
     birthYearCE,
     retireFiscalYearBE,
@@ -149,21 +151,23 @@ export function calculateTenure(
   startServiceDateInput: Date | string,
   referenceDateInput?: Date | string
 ): TenureInfo {
-  const start = typeof startServiceDateInput === 'string' ? new Date(startServiceDateInput) : startServiceDateInput;
-  if (isNaN(start.getTime())) {
+  const startParts = resolveDateParts(startServiceDateInput);
+  if (!startParts) {
     throw new Error(`Invalid start service date input: ${String(startServiceDateInput)}`);
   }
 
-  const ref = referenceDateInput
-    ? (typeof referenceDateInput === 'string' ? new Date(referenceDateInput) : referenceDateInput)
-    : new Date();
+  const refParts = referenceDateInput ? resolveDateParts(referenceDateInput) : getBangkokDateParts();
+  if (!refParts) {
+    throw new Error(`Invalid reference date input: ${String(referenceDateInput)}`);
+  }
 
-  start.setHours(0, 0, 0, 0);
-  ref.setHours(0, 0, 0, 0);
+  const startMs = datePartsToUtcMs(startParts);
+  const refMs = datePartsToUtcMs(refParts);
+  const startDateISO = toIsoDateFromParts(startParts.year, startParts.month, startParts.day);
 
-  if (ref < start) {
+  if (refMs < startMs) {
     return {
-      startDateISO: start.toISOString().split('T')[0],
+      startDateISO,
       years: 0,
       months: 0,
       days: 0,
@@ -172,13 +176,13 @@ export function calculateTenure(
     };
   }
 
-  let y = ref.getFullYear() - start.getFullYear();
-  let m = ref.getMonth() - start.getMonth();
-  let d = ref.getDate() - start.getDate();
+  let y = refParts.year - startParts.year;
+  let m = refParts.month - startParts.month;
+  let d = refParts.day - startParts.day;
 
   if (d < 0) {
     m -= 1;
-    const prevMonthDays = new Date(ref.getFullYear(), ref.getMonth(), 0).getDate();
+    const prevMonthDays = new Date(Date.UTC(refParts.year, refParts.month - 1, 0)).getUTCDate();
     d += prevMonthDays;
   }
   if (m < 0) {
@@ -186,11 +190,10 @@ export function calculateTenure(
     m += 12;
   }
 
-  const diffMs = ref.getTime() - start.getTime();
-  const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  const totalDays = Math.floor((refMs - startMs) / (1000 * 60 * 60 * 24));
 
   return {
-    startDateISO: start.toISOString().split('T')[0],
+    startDateISO,
     years: Math.max(0, y),
     months: Math.max(0, m),
     days: Math.max(0, d),

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import {
   dbUpsertTimetableAllocation,
+  dbGetTimetableAllocationById,
   dbDeleteTimetableAllocation,
   dbIsTimetableLocked,
   recordAuditLog,
@@ -95,6 +96,18 @@ export async function DELETE(request: Request) {
     const id = (searchParams.get('id') || '').trim();
     if (!id) {
       return NextResponse.json({ success: false, error: 'Missing allocation id' }, { status: 400 });
+    }
+
+    // SECURITY (Phase 13.2 P0-06): Enforce master timetable lock on DELETE
+    const existingAlloc = await dbGetTimetableAllocationById(id);
+    if (existingAlloc) {
+      const locked = await dbIsTimetableLocked(existingAlloc.academicYear, existingAlloc.semester);
+      if (locked) {
+        return NextResponse.json(
+          { success: false, error: 'ตารางสอนภาคเรียนนี้ถูกล็อกโดยฝ่ายวิชาการ ไม่สามารถลบแผนการสอนได้' },
+          { status: 423 }
+        );
+      }
     }
 
     await dbDeleteTimetableAllocation(id);

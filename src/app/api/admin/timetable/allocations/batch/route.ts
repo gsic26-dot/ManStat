@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import {
   dbGetTimetableBundle,
   dbIsTimetableLocked,
-  dbUpsertTimetableAllocation,
+  dbUpsertTimetableAllocationsBatch,
   recordAuditLog,
 } from '@/lib/db/serverDb';
 import { verifyTimetableManagerSession } from '@/lib/auth/serverAuth';
@@ -62,7 +62,8 @@ export async function POST(request: Request) {
       existingRoomAllocs.map((a) => (a.subjectName || '').trim().toLowerCase()).filter(Boolean)
     );
 
-    const created: TimetableAllocation[] = [];
+    // Phase 13.2 (P2-06): Validate ALL items completely BEFORE writing any row to DB
+    const toCreate: TimetableAllocation[] = [];
     let skippedCount = 0;
 
     for (let idx = 0; idx < rawItems.length; idx += 1) {
@@ -94,7 +95,7 @@ export async function POST(request: Request) {
         ? rawType
         : 'พื้นฐาน';
 
-      const alloc: TimetableAllocation = {
+      toCreate.push({
         id: `ALLOC-${Date.now().toString(36)}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
         academicYear,
         semester,
@@ -108,13 +109,13 @@ export async function POST(request: Request) {
         periodsPerWeek: Math.max(1, Math.min(35, Math.round(periodsPerWeek))),
         preferMorning: Boolean(item.preferMorning),
         consecutivePeriods: Number(item.consecutivePeriods) === 2 ? 2 : 1,
-      };
+      });
 
-      const saved = await dbUpsertTimetableAllocation(alloc);
-      created.push(saved);
       if (normCode) existingCodes.add(normCode);
       existingNames.add(normName);
     }
+
+    const created = await dbUpsertTimetableAllocationsBatch(toCreate);
 
     const actorName = `${adminSession.user?.name || 'ผู้ดูแลระบบ'} (${adminSession.user?.position || 'Admin'})`;
     const actorRole = adminSession.user?.role || 'hr_admin';

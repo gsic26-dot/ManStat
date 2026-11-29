@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import {
   dbUpsertTimetableSlot,
+  dbGetTimetableSlotById,
   dbDeleteTimetableSlot,
   dbToggleTimetableSlotLock,
   dbIsTimetableLocked,
@@ -112,6 +113,18 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ success: false, error: 'Missing slot id' }, { status: 400 });
     }
 
+    // SECURITY (Phase 13.2 P0-06): Enforce master timetable lock on DELETE
+    const existingSlot = await dbGetTimetableSlotById(id);
+    if (existingSlot) {
+      const locked = await dbIsTimetableLocked(existingSlot.academicYear, existingSlot.semester);
+      if (locked) {
+        return NextResponse.json(
+          { success: false, error: 'ตารางสอนภาคเรียนนี้ถูกล็อกโดยฝ่ายวิชาการ ไม่สามารถลบคาบเรียนได้' },
+          { status: 423 }
+        );
+      }
+    }
+
     await dbDeleteTimetableSlot(id);
 
     const actorName = `${adminSession.user?.name || 'ผู้ดูแลระบบ'} (${adminSession.user?.position || 'Admin'})`;
@@ -145,6 +158,19 @@ export async function PATCH(request: Request) {
 
     if (!id) {
       return NextResponse.json({ success: false, error: 'Missing slot id' }, { status: 400 });
+    }
+
+    // SECURITY (Phase 13.2 P0-06): Enforce master timetable lock on PATCH
+    const existingSlot = await dbGetTimetableSlotById(id);
+    if (!existingSlot) {
+      return NextResponse.json({ success: false, error: 'ไม่พบคาบเรียนที่ต้องการปรับสถานะล็อก' }, { status: 404 });
+    }
+    const locked = await dbIsTimetableLocked(existingSlot.academicYear, existingSlot.semester);
+    if (locked) {
+      return NextResponse.json(
+        { success: false, error: 'ตารางสอนภาคเรียนนี้ถูกล็อกโดยฝ่ายวิชาการ ไม่สามารถแก้ไขสถานะล็อกคาบเรียนได้' },
+        { status: 423 }
+      );
     }
 
     const updated = await dbToggleTimetableSlotLock(id, isLocked);

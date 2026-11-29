@@ -17,6 +17,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { createPortal } from 'react-dom';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, X, RotateCcw } from 'lucide-react';
 import { THAI_MONTHS } from '@/lib/regulations/thai-numerals';
+import { formatDateBangkok } from '@/lib/utils/bangkokDate';
 
 export const THAI_MONTHS_SHORT = [
   'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
@@ -232,7 +233,7 @@ export const ThaiDatePicker: React.FC<ThaiDatePickerProps> = ({
       isSelected: boolean;
     }[] = [];
 
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = formatDateBangkok();
 
     // Previous month padding
     for (let i = firstDayOfMonth - 1; i >= 0; i--) {
