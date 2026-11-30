@@ -148,7 +148,8 @@ export function isEligibleForLicenseRegistry(teacher: TeacherRecord): boolean {
  */
 export function buildPersonLicenseRecord(
   teacher: TeacherRecord,
-  referenceDate?: string | Date
+  referenceDate?: string | Date,
+  warningDays: number = 90
 ): PersonLicenseRecord {
   const branch = getStaffBranch(teacher);
   const rawLicenses = Array.isArray(teacher.licenses) ? teacher.licenses : [];
@@ -172,7 +173,7 @@ export function buildPersonLicenseRecord(
 
   // Evaluate each license
   const evaluatedList: EvaluatedLicense[] = rawLicenses.map((lic) => {
-    const healthResult = evaluateLicenseHealth(lic.expiryDate, referenceDate);
+    const healthResult = evaluateLicenseHealth(lic.expiryDate, referenceDate, warningDays);
     return {
       category: lic.category,
       type: lic.type,
@@ -221,7 +222,8 @@ export function buildPersonLicenseRecord(
  */
 export function groupAndSortLicenseRegistry(
   teachers: TeacherRecord[],
-  referenceDate?: string | Date
+  referenceDate?: string | Date,
+  warningDays: number = 90
 ): {
   groups: PersonLicenseGroup[];
   allEligiblePersons: PersonLicenseRecord[];
@@ -246,7 +248,7 @@ export function groupAndSortLicenseRegistry(
   for (const bg of branchGroups) {
     const members: PersonLicenseRecord[] = [];
     for (const t of bg.members) {
-      const personRecord = buildPersonLicenseRecord(t, referenceDate);
+      const personRecord = buildPersonLicenseRecord(t, referenceDate, warningDays);
       members.push(personRecord);
       allEligiblePersons.push(personRecord);
 

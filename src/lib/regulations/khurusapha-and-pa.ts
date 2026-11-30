@@ -74,12 +74,17 @@ import {
 } from '@/lib/utils/bangkokDate';
 
 /**
- * ตรวจสอบความสมบูรณ์และระยะเวลาหมดอายุของใบอนุญาตประกอบวิชาชีพ (แจ้งเตือนล่วงหน้า 90 วัน)
+ * ตรวจสอบความสมบูรณ์และระยะเวลาหมดอายุของใบอนุญาตประกอบวิชาชีพ (ค่าเริ่มต้นแจ้งเตือนล่วงหน้า 90 วัน)
  */
 export function evaluateLicenseHealth(
   expiryDateInput: string | Date,
-  referenceDateInput?: string | Date
+  referenceDateInput?: string | Date,
+  warningDays: number = 90
 ): LicenseHealthResult {
+  const safeWarningDays =
+    typeof warningDays === 'number' && Number.isFinite(warningDays)
+      ? Math.max(1, Math.round(warningDays))
+      : 90;
   const expiryParts = resolveDateParts(expiryDateInput);
   const refParts = referenceDateInput ? resolveDateParts(referenceDateInput) : getBangkokDateParts();
 
@@ -99,7 +104,7 @@ export function evaluateLicenseHealth(
   const daysRemaining = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
   const isExpired = daysRemaining <= 0;
-  const isExpiringSoon = !isExpired && daysRemaining <= 90;
+  const isExpiringSoon = !isExpired && daysRemaining <= safeWarningDays;
 
   let health: LicenseHealthStatus = 'VALID';
   let statusColor: 'green' | 'yellow' | 'red' = 'green';

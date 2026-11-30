@@ -17,7 +17,6 @@ import {
   Clock,
   Table,
   LayoutGrid,
-  ShieldCheck,
 } from 'lucide-react';
 import type { UserPreferences } from '@/types/database.types';
 import type { ThemeMode } from '@/context/ThemeContext';
@@ -163,24 +162,6 @@ export const PreferencesFormBody: React.FC<PreferencesFormBodyProps> = ({
             onToggle={() => updatePreferences({ compact_mode: !preferences.compact_mode })}
           />
         </div>
-
-        {/* 4. PDPA Masking Default */}
-        <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-800/80">
-          <div>
-            <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-              <span>ซ่อนเลขบัตรประชาชนเป็นค่าเริ่มต้น (PDPA Masking)</span>
-            </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-              ปกปิดเลขบัตรประชาชน 13 หลักด้วยเครื่องหมายดอกจันตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล
-            </p>
-          </div>
-          <ToggleSwitch
-            checked={preferences.mask_citizen_id}
-            activeColorClass="bg-emerald-600"
-            onToggle={() => updatePreferences({ mask_citizen_id: !preferences.mask_citizen_id })}
-          />
-        </div>
       </div>
     );
   }
@@ -281,37 +262,6 @@ export const PreferencesFormBody: React.FC<PreferencesFormBodyProps> = ({
             checked={preferences.compact_mode}
             activeColorClass="bg-sky-600"
             onToggle={() => updatePreferences({ compact_mode: !preferences.compact_mode })}
-          />
-        </div>
-      </div>
-
-      {/* Section 3: Privacy & Security (PDPA) */}
-      <div className="bg-white dark:bg-[#111823] p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 space-y-4 transition-colors duration-200">
-        <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800/80 pb-3">
-          <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-            ความปลอดภัยและการคุ้มครองข้อมูล (PDPA Protection)
-          </h3>
-        </div>
-
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          การปกป้องข้อมูลส่วนบุคคลตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562
-        </p>
-
-        <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-800/80">
-          <div>
-            <div className="font-semibold text-xs text-slate-900 dark:text-white flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-              <span>ซ่อนเลขบัตรประชาชนเป็นค่าเริ่มต้น (Masking Default)</span>
-            </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-              แสดงผลเลขบัตรเป็น •••••••••4210 จนกว่าผู้ดูแลระบบจะกดดูเฉพาะรายการพร้อมบันทึก Audit Log
-            </p>
-          </div>
-          <ToggleSwitch
-            checked={preferences.mask_citizen_id}
-            activeColorClass="bg-emerald-600"
-            onToggle={() => updatePreferences({ mask_citizen_id: !preferences.mask_citizen_id })}
           />
         </div>
       </div>

@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/auth/serverAuth';
 import { hashPassword, verifyPassword } from '@/lib/auth/passwordHash';
 import { validateChangePasswordInput } from '@/lib/auth/passwordPolicy';
-import { dbGetTeachers, dbUpsertTeacher, recordAuditLog } from '@/lib/db/serverDb';
+import { dbGetSettings, dbGetTeachers, dbUpsertTeacher, recordAuditLog } from '@/lib/db/serverDb';
+import { normalizeSystemConfig } from '@/lib/settings/systemConfig';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -45,10 +46,14 @@ export async function POST(request: Request) {
     const confirmPassword =
       typeof body?.confirmPassword === 'string' ? body.confirmPassword : undefined;
 
+    const sysSettings = await dbGetSettings().catch(() => null);
+    const configuredMinLen = normalizeSystemConfig(sysSettings?.config).minPasswordLength;
+
     const validation = validateChangePasswordInput({
       currentPassword,
       newPassword,
       confirmPassword,
+      minLength: configuredMinLen,
     });
     if (!validation.valid) {
       return NextResponse.json(

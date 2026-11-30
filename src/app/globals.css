@@ -221,4 +221,13 @@ input::-ms-clear {
   }
 }
 
+/* Phase 15.4: Global Compact Table Rows Mode (screen only, never affects print) */
+@media screen {
+  html[data-compact='true'] table tbody td,
+  html[data-compact='true'] table thead th {
+    padding-top: 0.45rem !important;
+    padding-bottom: 0.45rem !important;
+  }
+}
+
 

@@ -74,10 +74,11 @@ const getShortDeptName = (dept: string): string => {
 };
 
 export const ViewStaffDirectory: React.FC = () => {
-  const { preferences, updatePreferences } = useUserSettings();
+  const { preferences, systemConfig, updatePreferences } = useUserSettings();
   const viewMode = preferences.preferred_view;
   const setViewMode = (mode: 'table' | 'grid') => updatePreferences({ preferred_view: mode });
   const isCompact = preferences.compact_mode;
+  const retireYears = systemConfig.retirementForecastYears || 5;
   const cellPy = isCompact ? 'py-2' : 'py-3.5';
 
   const [teachersList, setTeachersList] = useState<TeacherRecord[]>([]);
@@ -224,6 +225,7 @@ export const ViewStaffDirectory: React.FC = () => {
     const orderedStaff = groupedTeachers.flatMap((g) => g.members);
     const csv = buildStaffDirectoryCsv(orderedStaff, workloadsList, {
       isAdmin: isAdminRole(currentRole),
+      exportFullContactForAdmin: systemConfig.exportFullContactForAdmin,
     });
     const todayIso = new Date().toISOString().slice(0, 10);
     triggerCsvDownload(csv, `ManStat_Staff_Directory_${todayIso}.csv`);
@@ -245,7 +247,7 @@ export const ViewStaffDirectory: React.FC = () => {
     if (retirementMode === 'WITHIN_5_YEARS') {
       result = result.filter((t) => {
         const yr = getRetireYearBE(t.birthDate);
-        return yr !== null && yr >= currentFiscalYearBE && yr <= currentFiscalYearBE + 5;
+        return yr !== null && yr >= currentFiscalYearBE && yr <= currentFiscalYearBE + retireYears;
       });
     }
     if (searchQuery.trim()) {
@@ -537,7 +539,7 @@ export const ViewStaffDirectory: React.FC = () => {
             className="h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
           >
             <option value="ALL">เกษียณอายุราชการ: ทั้งหมด</option>
-            <option value="WITHIN_5_YEARS">เกษียณภายใน 5 ปี (พ.ศ. {currentFiscalYearBE}-{currentFiscalYearBE + 5})</option>
+            <option value="WITHIN_5_YEARS">เกษียณภายใน {retireYears} ปี (พ.ศ. {currentFiscalYearBE}-{currentFiscalYearBE + retireYears})</option>
             <option value="SORT_NEAREST">เรียงตามปีเกษียณใกล้สุด</option>
           </select>
 

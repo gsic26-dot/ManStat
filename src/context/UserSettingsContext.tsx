@@ -25,8 +25,25 @@ import { usePathname } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useTheme } from '@/context/ThemeContext';
 import type { UserPreferences } from '@/types/database.types';
+import {
+  DEFAULT_SYSTEM_CONFIG,
+  normalizeSystemConfig,
+  type SystemConfig,
+} from '@/lib/settings/systemConfig';
 
 export type SyncStatus = 'synced' | 'syncing' | 'local_only';
+
+export interface GlobalDisplayDefaults {
+  themeMode: 'light' | 'dark' | 'auto';
+  preferredView: 'table' | 'grid';
+  compactMode: boolean;
+}
+
+export const DEFAULT_GLOBAL_DISPLAY: GlobalDisplayDefaults = {
+  themeMode: 'auto',
+  preferredView: 'table',
+  compactMode: false,
+};
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
   theme_mode: 'auto',
@@ -37,11 +54,19 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
 
 interface UserSettingsContextType {
   preferences: UserPreferences;
+  systemConfig: SystemConfig;
+  globalDefaults: GlobalDisplayDefaults;
   updatePreferences: (
     partial: Partial<UserPreferences>,
     options?: { persistGlobal?: boolean }
   ) => Promise<void>;
   saveGlobalSettings: () => Promise<boolean>;
+  saveSystemSettings: (payload: {
+    themeMode: 'light' | 'dark' | 'auto';
+    preferredView: 'table' | 'grid';
+    compactMode: boolean;
+    config: SystemConfig;
+  }) => Promise<{ ok: boolean; error?: string }>;
   resetPreferences: () => Promise<void>;
   syncStatus: SyncStatus;
   userId: string | null;
@@ -69,6 +94,19 @@ export const UserSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [userId, setUserId] = useState<string | null>(null);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('local_only');
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
+  const [systemConfig, setSystemConfig] = useState<SystemConfig>(DEFAULT_SYSTEM_CONFIG);
+  const [globalDefaults, setGlobalDefaults] = useState<GlobalDisplayDefaults>(DEFAULT_GLOBAL_DISPLAY);
+
+  // Reflect compact_mode globally via <html data-compact="true"> so every data table responds
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      if (preferences.compact_mode) {
+        document.documentElement.setAttribute('data-compact', 'true');
+      } else {
+        document.documentElement.removeAttribute('data-compact');
+      }
+    }
+  }, [preferences.compact_mode]);
 
   // 1. Initial hydration: Read localStorage first for 0ms latency
   useEffect(() => {
@@ -125,6 +163,13 @@ export const UserSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ 
           const json = await res.json().catch(() => null);
           if (json?.success && json.data && isMounted) {
             const s = json.data;
+            const nextConfig = normalizeSystemConfig(s.config);
+            setSystemConfig(nextConfig);
+            setGlobalDefaults({
+              themeMode: s.themeMode || 'auto',
+              preferredView: s.preferredView || 'table',
+              compactMode: Boolean(s.compactMode),
+            });
             setPreferences((prev) => {
               const next: UserPreferences = {
                 ...prev,
@@ -298,6 +343,49 @@ export const UserSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
   }, [preferences]);
 
+  // Explicit school-wide system settings save (Admin Center SystemSettingsTab)
+  const saveSystemSettings = useCallback(
+    async (payload: {
+      themeMode: 'light' | 'dark' | 'auto';
+      preferredView: 'table' | 'grid';
+      compactMode: boolean;
+      config: SystemConfig;
+    }): Promise<{ ok: boolean; error?: string }> => {
+      setSyncStatus('syncing');
+      try {
+        const res = await fetch('/api/admin/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            themeMode: payload.themeMode,
+            preferredView: payload.preferredView,
+            compactMode: payload.compactMode,
+            maskCitizenId: true,
+            config: payload.config,
+          }),
+        });
+        const json = await res.json().catch(() => null);
+        if (res.ok && json?.success && json.data) {
+          const saved = json.data;
+          setSystemConfig(normalizeSystemConfig(saved.config));
+          setGlobalDefaults({
+            themeMode: saved.themeMode || 'auto',
+            preferredView: saved.preferredView || 'table',
+            compactMode: Boolean(saved.compactMode),
+          });
+          setSyncStatus('synced');
+          return { ok: true };
+        }
+        setSyncStatus('local_only');
+        return { ok: false, error: json?.error || `บันทึกไม่สำเร็จ (HTTP ${res.status})` };
+      } catch {
+        setSyncStatus('local_only');
+        return { ok: false, error: 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้' };
+      }
+    },
+    []
+  );
+
   // 4. Reset personal preferences to defaults
   const resetPreferences = useCallback(async () => {
     await updatePreferences(DEFAULT_PREFERENCES, { persistGlobal: false });
@@ -307,8 +395,11 @@ export const UserSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ 
     <UserSettingsContext.Provider
       value={{
         preferences,
+        systemConfig,
+        globalDefaults,
         updatePreferences,
         saveGlobalSettings,
+        saveSystemSettings,
         resetPreferences,
         syncStatus,
         userId,

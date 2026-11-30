@@ -99,9 +99,10 @@ function getStaffInitials(fullName: string): string {
 }
 
 export const ViewRegLicense: React.FC = () => {
-  const { preferences, updatePreferences } = useUserSettings();
+  const { preferences, systemConfig, updatePreferences } = useUserSettings();
   const viewMode = preferences.preferred_view;
   const setViewMode = (mode: 'table' | 'grid') => updatePreferences({ preferred_view: mode });
+  const licenseWarningDays = systemConfig.licenseWarningDays || 90;
 
   const [teachersList, setTeachersList] = useState<TeacherRecord[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -201,8 +202,8 @@ export const ViewRegLicense: React.FC = () => {
 
   // Build grouped registry and statistics
   const { groups, stats } = useMemo(() => {
-    return groupAndSortLicenseRegistry(teachersList);
-  }, [teachersList]);
+    return groupAndSortLicenseRegistry(teachersList, undefined, licenseWarningDays);
+  }, [teachersList, licenseWarningDays]);
 
   // Filter groups according to active status card and search query
   const filteredGroups = useMemo(() => {
@@ -547,7 +548,7 @@ export const ViewRegLicense: React.FC = () => {
           }`}
         >
           <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-slate-500 dark:text-slate-400">ใกล้หมดอายุ 90 วัน</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">ใกล้หมดอายุ {licenseWarningDays} วัน</span>
             <AlertTriangle className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0" />
           </div>
           <div className="flex items-baseline gap-1.5">

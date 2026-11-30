@@ -149,8 +149,11 @@ export const STAFF_DIRECTORY_CSV_HEADERS = [
 export function buildStaffDirectoryCsv(
   teachers: TeacherRecord[],
   workloads: WorkloadItem[],
-  options: { isAdmin: boolean }
+  options: { isAdmin: boolean; exportFullContactForAdmin?: boolean }
 ): string {
+  const allowFullPhone =
+    options.isAdmin &&
+    (options.exportFullContactForAdmin !== undefined ? options.exportFullContactForAdmin : true);
   const rows = teachers.map((t) => {
     const divisions = getStaffDivisions(t, workloads);
     const divisionsText = divisions.length > 0 ? divisions.join(', ') : '-';
@@ -172,7 +175,7 @@ export function buildStaffDirectoryCsv(
       : '-';
     const exportPhone =
       t.phone && t.phone !== '-'
-        ? options.isAdmin
+        ? allowFullPhone
           ? t.phone
           : maskPhoneNumber(t.phone)
         : '-';

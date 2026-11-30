@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/auth/serverAuth';
 import { canViewSensitiveData } from '@/lib/auth/roles';
-import { dbGetTeachers, recordAuditLog } from '@/lib/db/serverDb';
+import { dbGetSettings, dbGetTeachers, recordAuditLog } from '@/lib/db/serverDb';
+import { normalizeSystemConfig } from '@/lib/settings/systemConfig';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -87,11 +88,14 @@ export async function POST(request: Request) {
       details
     );
 
+    const sysSettings = await dbGetSettings().catch(() => null);
+    const revealSeconds = normalizeSystemConfig(sysSettings?.config).pdpaRevealSeconds;
+
     return NextResponse.json({
       success: true,
       value: unmaskedValue,
       isSelf: check.isSelf,
-      expiresInSeconds: 45,
+      expiresInSeconds: revealSeconds,
     });
   } catch (err: any) {
     console.error('[API /api/pdpa/reveal Error]', err);

@@ -16,10 +16,11 @@
  * ============================================================================
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { ThemeSwitcher } from '@/components/theme/ThemeSwitcher';
 import { UserProfileDropdown } from '@/components/navigation/UserProfileDropdown';
+import { useUserSettings } from '@/context/UserSettingsContext';
 import { isAdminRole, canManageSalaryPromotions, isCivilServantForSalary } from '@/lib/auth/roles';
 import { getStaffBranch } from '@/lib/regulations/staff-sorting';
 import type { UserRole } from '@/types/database.types';
@@ -118,7 +119,9 @@ export type ActiveView =
   | 'feedback';
 
 export default function DashboardPage() {
+  const { systemConfig, syncStatus } = useUserSettings();
   const [activeView, setActiveView] = useState<ActiveView>('dashboard');
+  const hasInitializedLandingRef = useRef<boolean>(false);
 
   // Support deep-linking from /admin via /?view=workload (or other valid views)
   useEffect(() => {
@@ -131,9 +134,26 @@ export default function DashboardPage() {
       'dir_standing', 'dir_scout', 'dir_license', 'salary_history', 'feedback',
     ];
     if (viewParam && (validViews as string[]).includes(viewParam)) {
+      hasInitializedLandingRef.current = true;
       setActiveView(viewParam as ActiveView);
     }
   }, []);
+
+  // Apply school-wide defaultLandingView once remote settings sync (only if no ?view= deep-link)
+  useEffect(() => {
+    if (hasInitializedLandingRef.current || syncStatus !== 'synced') return;
+    hasInitializedLandingRef.current = true;
+    const landingMap: Record<string, ActiveView> = {
+      dashboard: 'dashboard',
+      leave: 'leave',
+      staff_dir: 'staff_directory',
+      timetable: 'timetable',
+    };
+    const mapped = landingMap[systemConfig.defaultLandingView];
+    if (mapped && mapped !== 'dashboard') {
+      setActiveView(mapped);
+    }
+  }, [syncStatus, systemConfig.defaultLandingView]);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
   const [isLegalModalOpen, setIsLegalModalOpen] = useState<boolean>(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState<boolean>(false);
@@ -1096,6 +1116,29 @@ export default function DashboardPage() {
 
         {/* Main Content Pane */}
         <main className="flex-1 min-w-0 space-y-6 print:p-0 print:m-0 print:space-y-0 print:w-full">
+          {/* Phase 15.4: Read-Only Maintenance Mode Banner */}
+          {systemConfig.maintenanceReadOnlyMode && (
+            <div
+              role="alert"
+              className="print:hidden flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300/90 dark:border-amber-700/70 text-amber-800 dark:text-amber-200 text-xs font-medium shadow-xs"
+            >
+              <div className="flex items-center gap-2">
+                <Lock className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                <span>
+                  ระบบกำลังอยู่ในโหมดปิดปรับปรุง (อ่านอย่างเดียว) — ผู้ใช้ทั่วไปสามารถดูข้อมูลได้ตามปกติแต่ระงับการแก้ไขชั่วคราว
+                </span>
+              </div>
+              {isAdminRole(currentRole) && (
+                <Link
+                  href="/admin"
+                  className="px-2.5 py-1 rounded-lg bg-amber-200/70 hover:bg-amber-200 dark:bg-amber-900/60 dark:hover:bg-amber-800/70 text-amber-900 dark:text-amber-100 text-[11px] font-semibold whitespace-nowrap shrink-0 transition-colors"
+                >
+                  จัดการที่ /admin
+                </Link>
+              )}
+            </div>
+          )}
+
           {/* View 1: Main Executive Dashboard */}
           {activeView === 'dashboard' && (
             <div className="space-y-6">

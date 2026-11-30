@@ -17,6 +17,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Phone, Eye, EyeOff, Loader2, Lock } from 'lucide-react';
 import { canViewSensitiveData, maskPhoneNumber } from '@/lib/auth/roles';
+import { useUserSettings } from '@/context/UserSettingsContext';
 
 export interface PhoneShieldProps {
   phone?: string | null;
@@ -35,6 +36,8 @@ export const PhoneShield: React.FC<PhoneShieldProps> = ({
   currentRole,
   className = '',
 }) => {
+  const { systemConfig } = useUserSettings();
+  const configuredSeconds = systemConfig.pdpaRevealSeconds || TOTAL_COUNTDOWN_SECONDS;
   const [isRevealed, setIsRevealed] = useState<boolean>(false);
   const [revealedPhone, setRevealedPhone] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -109,7 +112,7 @@ export const PhoneShield: React.FC<PhoneShieldProps> = ({
 
       setRevealedPhone(json.value || phone);
       setIsRevealed(true);
-      const countdown = json.expiresInSeconds || TOTAL_COUNTDOWN_SECONDS;
+      const countdown = json.expiresInSeconds || configuredSeconds;
 
       const startTime = Date.now();
       const endTime = startTime + countdown * 1000;

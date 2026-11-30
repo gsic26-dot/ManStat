@@ -65,7 +65,12 @@ export function validateChangePasswordInput(params: {
   currentPassword?: string | null;
   newPassword?: string | null;
   confirmPassword?: string | null;
+  minLength?: number;
 }): ChangePasswordValidationResult {
+  const requiredMin =
+    typeof params.minLength === 'number' && Number.isFinite(params.minLength)
+      ? Math.max(MIN_PASSWORD_LENGTH, Math.min(16, Math.round(params.minLength)))
+      : MIN_PASSWORD_LENGTH;
   const current = typeof params.currentPassword === 'string' ? params.currentPassword.trim() : '';
   const next = typeof params.newPassword === 'string' ? params.newPassword.trim() : '';
 
@@ -73,10 +78,10 @@ export function validateChangePasswordInput(params: {
     return { valid: false, error: 'กรุณากรอกรหัสผ่านปัจจุบัน' };
   }
 
-  if (!next || next.length < MIN_PASSWORD_LENGTH) {
+  if (!next || next.length < requiredMin) {
     return {
       valid: false,
-      error: `รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย ${MIN_PASSWORD_LENGTH} ตัวอักษร`,
+      error: `รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย ${requiredMin} ตัวอักษร`,
     };
   }
 

@@ -43,7 +43,8 @@ interface UserSettingsModalProps {
 type SettingsModalTab = 'display' | 'security';
 
 export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({ isOpen, onClose }) => {
-  const { preferences, updatePreferences, resetPreferences, syncStatus } = useUserSettings();
+  const { preferences, systemConfig, updatePreferences, resetPreferences, syncStatus } = useUserSettings();
+  const requiredMinPwdLen = systemConfig.minPasswordLength || MIN_PASSWORD_LENGTH;
 
   const [activeTab, setActiveTab] = useState<SettingsModalTab>('display');
   const [isBootstrapAdmin, setIsBootstrapAdmin] = useState<boolean>(false);
@@ -105,6 +106,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({ isOpen, on
       currentPassword,
       newPassword,
       confirmPassword,
+      minLength: requiredMinPwdLen,
     });
     if (!validation.valid) {
       setPasswordError(validation.error || 'ข้อมูลรหัสผ่านไม่ถูกต้อง');

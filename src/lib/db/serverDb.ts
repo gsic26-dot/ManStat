@@ -112,6 +112,12 @@ export interface AuditLogRecord {
   details: string;
 }
 
+import {
+  DEFAULT_SYSTEM_CONFIG,
+  normalizeSystemConfig,
+  type SystemConfig,
+} from '@/lib/settings/systemConfig';
+
 export interface SystemSettingsRecord {
   themeMode: 'light' | 'dark' | 'auto';
   preferredView: 'table' | 'grid';
@@ -120,6 +126,7 @@ export interface SystemSettingsRecord {
   fiscalYear: number;
   currentTerm: string;
   academicYear: string;
+  config?: SystemConfig;
 }
 
 export interface DatabaseState {
@@ -1007,6 +1014,7 @@ export function systemSettingsToDb(s: Partial<SystemSettingsRecord>) {
     fiscal_year: Number(s.fiscalYear) || 2570,
     current_term: s.currentTerm || '2',
     academic_year: s.academicYear || '2569',
+    config_json: normalizeSystemConfig(s.config),
   };
 }
 
@@ -1019,6 +1027,7 @@ export function systemSettingsFromDb(row: any): SystemSettingsRecord {
     fiscalYear: Number(row.fiscal_year) || 2570,
     currentTerm: row.current_term || '2',
     academicYear: row.academic_year || '2569',
+    config: normalizeSystemConfig(row.config_json),
   };
 }
 
@@ -1769,25 +1778,51 @@ export async function dbGetSettings(): Promise<SystemSettingsRecord> {
 
   verifyVercelConfiguration();
   const db = loadDatabase();
-  return db.settings;
+  return {
+    ...db.settings,
+    config: normalizeSystemConfig(db.settings?.config ?? DEFAULT_SYSTEM_CONFIG),
+  };
 }
 
 export async function dbSaveSettings(settings: Partial<SystemSettingsRecord>): Promise<SystemSettingsRecord> {
   if (isSupabaseConfigured()) {
     await ensureSupabaseSeeded();
     const current = await dbGetSettings();
+    const mergedConfig = settings.config
+      ? normalizeSystemConfig({ ...current.config, ...settings.config })
+      : normalizeSystemConfig(current.config);
     const merged: SystemSettingsRecord = {
       ...current,
       ...settings,
+      config: mergedConfig,
     };
     const supabase = getSupabaseAdmin();
+    const dbPayload = systemSettingsToDb(merged);
     const { data, error } = await supabase
       .from('system_settings')
-      .upsert(systemSettingsToDb(merged), { onConflict: 'id' })
+      .upsert(dbPayload, { onConflict: 'id' })
       .select()
       .single();
 
     if (error) {
+      // Graceful fallback if Migration 026 (config_json) has not been executed yet
+      if (String(error.message || '').includes('config_json')) {
+        console.warn('[dbSaveSettings] config_json column missing; falling back without config_json until Migration 026 runs.');
+        const { config_json: _ignored, ...legacyPayload } = dbPayload;
+        const retry = await supabase
+          .from('system_settings')
+          .upsert(legacyPayload, { onConflict: 'id' })
+          .select()
+          .single();
+        if (retry.error) {
+          console.error('[dbSaveSettings] Supabase fallback upsert error:', retry.error);
+          throw new Error(`ไม่สามารถบันทึกการตั้งค่าระบบลง Supabase ได้: ${retry.error.message}`);
+        }
+        return {
+          ...systemSettingsFromDb(retry.data),
+          config: mergedConfig,
+        };
+      }
       console.error('[dbSaveSettings] Supabase upsert error:', error);
       throw new Error(`ไม่สามารถบันทึกการตั้งค่าระบบลง Supabase ได้: ${error.message}`);
     }
@@ -1796,9 +1831,13 @@ export async function dbSaveSettings(settings: Partial<SystemSettingsRecord>): P
 
   verifyVercelConfiguration();
   const db = loadDatabase();
+  const mergedConfig = settings.config
+    ? normalizeSystemConfig({ ...db.settings?.config, ...settings.config })
+    : normalizeSystemConfig(db.settings?.config);
   db.settings = {
     ...db.settings,
     ...settings,
+    config: mergedConfig,
   };
   saveDatabase(db);
   return db.settings;

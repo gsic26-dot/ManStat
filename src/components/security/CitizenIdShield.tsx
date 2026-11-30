@@ -17,6 +17,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Eye, EyeOff, ShieldCheck, ShieldAlert, Loader2, Lock } from 'lucide-react';
 import { canViewSensitiveData } from '@/lib/auth/roles';
+import { useUserSettings } from '@/context/UserSettingsContext';
 
 export interface CitizenIdShieldProps {
   targetStaffId: string;
@@ -54,11 +55,13 @@ export const CitizenIdShield: React.FC<CitizenIdShieldProps> = ({
   currentRole,
   className = '',
 }) => {
+  const { systemConfig } = useUserSettings();
+  const configuredSeconds = systemConfig.pdpaRevealSeconds || TOTAL_COUNTDOWN_SECONDS;
   const [isRevealed, setIsRevealed] = useState<boolean>(false);
   const [revealedId, setRevealedId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [remainingSeconds, setRemainingSeconds] = useState<number>(TOTAL_COUNTDOWN_SECONDS);
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(configuredSeconds);
 
   const countdownIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -77,8 +80,8 @@ export const CitizenIdShield: React.FC<CitizenIdShieldProps> = ({
     }
     setIsRevealed(false);
     setRevealedId(null);
-    setRemainingSeconds(TOTAL_COUNTDOWN_SECONDS);
-  }, []);
+    setRemainingSeconds(configuredSeconds);
+  }, [configuredSeconds]);
 
   // Cleanup on unmount or target change to prevent sensitive memory retention
   useEffect(() => {
@@ -121,7 +124,7 @@ export const CitizenIdShield: React.FC<CitizenIdShieldProps> = ({
 
       setRevealedId(formatCitizenId(json.value));
       setIsRevealed(true);
-      const countdown = json.expiresInSeconds || TOTAL_COUNTDOWN_SECONDS;
+      const countdown = json.expiresInSeconds || configuredSeconds;
       setRemainingSeconds(countdown);
 
       // Start visual countdown interval (updates every 200ms)

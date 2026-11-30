@@ -52,6 +52,7 @@ import {
 import type { LeaveType } from '@/types/database.types';
 import { ThaiDatePicker } from '@/components/ui/ThaiDatePicker';
 import { CheckCircle2 } from 'lucide-react';
+import { useUserSettings } from '@/context/UserSettingsContext';
 
 interface TeachingWorkloadRow {
   cls: string;
@@ -80,7 +81,8 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
   const [isCriteriaModalOpen, setIsCriteriaModalOpen] = useState(false);
   const [submitSuccessMsg, setSubmitSuccessMsg] = useState<string | null>(null);
 
-  const canRecordRetro = isAdminRole(currentRole);
+  const { systemConfig } = useUserSettings();
+  const canRecordRetro = isAdminRole(currentRole) || systemConfig.allowSelfRetroLeave;
 
   useEffect(() => {
     if (typeof window !== 'undefined') {

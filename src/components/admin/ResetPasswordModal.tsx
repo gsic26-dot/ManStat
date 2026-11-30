@@ -30,6 +30,7 @@ import {
   MIN_PASSWORD_LENGTH,
 } from '@/lib/auth/passwordPolicy';
 import { formatStaffName } from '@/lib/regulations/staff-formatting';
+import { useUserSettings } from '@/context/UserSettingsContext';
 
 export interface ResetPasswordTargetStaff {
   id: string;
@@ -85,8 +86,11 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
     staff.employeeCode?.trim() ? { label: 'รหัสประจำตัวบุคลากร', value: staff.employeeCode.trim() } : null,
   ].filter((x): x is { label: string; value: string } => Boolean(x));
 
+  const { systemConfig } = useUserSettings();
+  const requiredMinPwdLen = systemConfig.minPasswordLength || MIN_PASSWORD_LENGTH;
+
   const handleGenerate = () => {
-    const generated = generateSecureTempPassword(10);
+    const generated = generateSecureTempPassword(Math.max(10, requiredMinPwdLen));
     setNewPassword(generated);
     setConfirmPassword(generated);
     setShowNew(true);
@@ -114,8 +118,8 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
     const pwd = newPassword.trim();
     const confirm = confirmPassword.trim();
 
-    if (pwd.length < MIN_PASSWORD_LENGTH) {
-      setErrorMsg(`รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย ${MIN_PASSWORD_LENGTH} ตัวอักษร`);
+    if (pwd.length < requiredMinPwdLen) {
+      setErrorMsg(`รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย ${requiredMinPwdLen} ตัวอักษร`);
       return;
     }
     if (pwd !== confirm) {

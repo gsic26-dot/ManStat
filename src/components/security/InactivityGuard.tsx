@@ -18,10 +18,11 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { ShieldAlert, Clock, LogOut, RefreshCw } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { useUserSettings } from '@/context/UserSettingsContext';
 
 export interface InactivityGuardProps {
-  warningMinutes?: number; // Default: 44 minutes
-  timeoutMinutes?: number; // Default: 45 minutes
+  warningMinutes?: number; // Fallback: 44 minutes
+  timeoutMinutes?: number; // Fallback: 45 minutes
 }
 
 export const InactivityGuard: React.FC<InactivityGuardProps> = ({
@@ -29,6 +30,9 @@ export const InactivityGuard: React.FC<InactivityGuardProps> = ({
   timeoutMinutes = 45,
 }) => {
   const router = useRouter();
+  const { systemConfig } = useUserSettings();
+  const effectiveTimeoutMinutes = systemConfig.sessionTimeoutMinutes || timeoutMinutes;
+  const effectiveWarningMinutes = Math.max(1, effectiveTimeoutMinutes - 1 || warningMinutes);
   const [showWarningModal, setShowWarningModal] = useState<boolean>(false);
   const [countdownSeconds, setCountdownSeconds] = useState<number>(60);
 
@@ -36,8 +40,8 @@ export const InactivityGuard: React.FC<InactivityGuardProps> = ({
   const throttleRef = useRef<number>(0);
   const isWarningActiveRef = useRef<boolean>(false);
 
-  const warningMs = warningMinutes * 60 * 1000;
-  const timeoutMs = timeoutMinutes * 60 * 1000;
+  const warningMs = effectiveWarningMinutes * 60 * 1000;
+  const timeoutMs = effectiveTimeoutMinutes * 60 * 1000;
   const countdownDuration = Math.max(1, Math.round((timeoutMs - warningMs) / 1000));
 
   // Throttled activity updater (at most once every 5000ms)
