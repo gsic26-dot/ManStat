@@ -27,7 +27,7 @@ import {
 import type { WorkloadItem } from '@/lib/data/schoolData';
 import type { TimetableSemester } from '@/lib/data/timetableTypes';
 import type { PaStaffSummaryRow } from '@/lib/regulations/pa-summary-utils';
-import { OBEC_SYSTEM_CATALOG } from '@/lib/regulations/obec-admin-roles';
+import { OBEC_SYSTEM_CATALOG, OBEC_SYSTEM_CODE_ALIASES } from '@/lib/regulations/obec-admin-roles';
 import {
   STANDARD_DIVISIONS,
   WORKLOAD_ADMIN_CATEGORY,
@@ -55,6 +55,10 @@ export const PaStaffDetailModal: React.FC<PaStaffDetailModalProps> = ({
     const map = new Map<string, (typeof OBEC_SYSTEM_CATALOG)[number]>();
     for (const item of OBEC_SYSTEM_CATALOG) {
       map.set(item.code, item);
+    }
+    for (const [legacyCode, canonicalCode] of Object.entries(OBEC_SYSTEM_CODE_ALIASES)) {
+      const target = map.get(canonicalCode);
+      if (target) map.set(legacyCode, target);
     }
     return map;
   }, []);

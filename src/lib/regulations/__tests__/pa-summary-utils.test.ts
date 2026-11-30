@@ -68,8 +68,8 @@ const MOCK_WORKLOADS: WorkloadItem[] = [
   },
 ];
 
-describe('PA Assessment Summary & OBEC 38-System Directory (pa-summary-utils.ts)', () => {
-  it('Test 1: outputs all 38 OBEC systems with assigned primary/co-staff and unassigned gaps', () => {
+describe('PA Assessment Summary & OBEC Reporting Directory (pa-summary-utils.ts)', () => {
+  it('Test 1: outputs all 43 OBEC systems with assigned primary/co-staff and unassigned gaps', () => {
     const dir = buildObecSystemDirectory({
       workloads: MOCK_WORKLOADS,
       teachers: MOCK_TEACHERS,
@@ -77,9 +77,9 @@ describe('PA Assessment Summary & OBEC 38-System Directory (pa-summary-utils.ts)
     });
 
     assert.equal(dir.totalSystems, OBEC_SYSTEM_CATALOG.length);
-    assert.equal(dir.totalSystems, 38);
+    assert.equal(dir.totalSystems, 43);
     assert.equal(dir.assignedCount, 3); // DMC, EMIS, e-GP
-    assert.equal(dir.unassignedCount, 35);
+    assert.equal(dir.unassignedCount, 40);
 
     const dmc = dir.items.find((i) => i.code === 'DMC');
     assert.ok(dmc);
@@ -90,6 +90,37 @@ describe('PA Assessment Summary & OBEC 38-System Directory (pa-summary-utils.ts)
     const dpa = dir.items.find((i) => i.code === 'DPA');
     assert.ok(dpa);
     assert.equal(dpa.isAssigned, false);
+  });
+
+  it('Test 1b (Phase 15.2): resolves legacy KSP Self-Service records to KSP e-Service / KSP School', () => {
+    const legacyWorkloads: WorkloadItem[] = [
+      ...MOCK_WORKLOADS,
+      {
+        id: 'WL-KSP-LEGACY',
+        teacherId: 'TCH-01',
+        category: 'งานบริหารและงานประจำฝ่าย/กลุ่มงาน',
+        title: 'งานสิทธิประโยชน์ ใบอนุญาตประกอบวิชาชีพ และเงินเดือน',
+        subGroupOrLevel: 'ฝ่ายบริหารงานบุคคล',
+        hoursPerWeek: 2,
+        roleInTask: 'ผู้รับผิดชอบหลัก / เจ้าหน้าที่',
+        orderOrRef: 'คำสั่งที่ 12/2569',
+        status: 'กำลังดำเนินการ',
+        academicYear: '2569',
+        obecSystems: ['KSP Self-Service'],
+        coResponsibleIds: [],
+      },
+    ];
+
+    const dir = buildObecSystemDirectory({
+      workloads: legacyWorkloads,
+      teachers: MOCK_TEACHERS,
+      academicYear: '2569',
+    });
+
+    const ksp = dir.items.find((i) => i.code === 'KSP e-Service / KSP School');
+    assert.ok(ksp, 'KSP e-Service / KSP School entry must exist');
+    assert.equal(ksp.isAssigned, true);
+    assert.equal(ksp.primaryStaff[0]?.id, 'TCH-01');
   });
 
   it('Test 2: combines ป.1–ม.3 hours, อ.1–อ.3 kindergarten hours, substitutions & admin roles cleanly', () => {

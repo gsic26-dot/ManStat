@@ -31,11 +31,11 @@ describe('OBEC Administrative Roles & Reporting Systems Catalog (obec-admin-role
     }
   });
 
-  it('contains no redundant parenthetical suffixes in preset roleTitle values', () => {
+  it('contains no redundant English/code parenthetical suffixes in preset roleTitle values', () => {
     for (const preset of [...OBEC_ADMIN_ROLE_PRESETS, ...ADHOC_PROJECT_PRESETS]) {
       assert.ok(
-        !/[()]/.test(preset.roleTitle),
-        `Redundant parentheses found in roleTitle: ${preset.roleTitle}`
+        !/\([A-Za-z0-9\s/.-]+\)/.test(preset.roleTitle),
+        `Redundant English/code parentheses found in roleTitle: ${preset.roleTitle}`
       );
     }
   });
@@ -93,5 +93,21 @@ describe('OBEC Administrative Roles & Reporting Systems Catalog (obec-admin-role
     for (const code of earlyChildhood.obecSystems) {
       assert.ok(validCodes.has(code), `System code ${code} must exist in OBEC_SYSTEM_CATALOG`);
     }
+  });
+
+  it('Phase 15.2: has 43 unique OBEC systems and 39 regular 4-division presets (12/8/6/13)', () => {
+    assert.equal(OBEC_SYSTEM_CATALOG.length, 43);
+    const uniqueCodes = new Set(OBEC_SYSTEM_CATALOG.map((s) => s.code));
+    assert.equal(uniqueCodes.size, 43, 'All OBEC system codes must be unique');
+    assert.ok(uniqueCodes.has('KSP e-Service / KSP School'));
+    assert.ok(!uniqueCodes.has('KSP Self-Service'));
+
+    assert.equal(OBEC_ADMIN_ROLE_PRESETS.length, 39);
+    const countByDiv = (div: string) =>
+      OBEC_ADMIN_ROLE_PRESETS.filter((p) => p.division === div).length;
+    assert.equal(countByDiv('ฝ่ายบริหารวิชาการ'), 12);
+    assert.equal(countByDiv('ฝ่ายบริหารงบประมาณ'), 8);
+    assert.equal(countByDiv('ฝ่ายบริหารงานบุคคล'), 6);
+    assert.equal(countByDiv('ฝ่ายบริหารทั่วไป'), 13);
   });
 });

@@ -17,7 +17,7 @@ import type {
   TimetableSemester,
   TimetableSlot,
 } from '@/lib/data/timetableTypes';
-import { OBEC_SYSTEM_CATALOG } from '@/lib/regulations/obec-admin-roles';
+import { OBEC_SYSTEM_CATALOG, normalizeObecSystemCode } from '@/lib/regulations/obec-admin-roles';
 import {
   DEFAULT_PERIODS_CONFIG,
   calculateTeacherWeeklyLoads,
@@ -85,7 +85,9 @@ export function buildObecSystemDirectory(params: {
 
   const items: ObecDirectoryItem[] = OBEC_SYSTEM_CATALOG.map((sys) => {
     const matched = yearWorkloads.filter(
-      (w) => Array.isArray(w.obecSystems) && w.obecSystems.includes(sys.code)
+      (w) =>
+        Array.isArray(w.obecSystems) &&
+        w.obecSystems.some((rawCode) => normalizeObecSystemCode(rawCode) === sys.code)
     );
 
     const primaryMap = new Map<string, StaffRef>();

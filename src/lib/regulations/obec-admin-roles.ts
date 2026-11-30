@@ -47,9 +47,23 @@ export const ADMIN_TASK_ROLES = [
   'กรรมการ / ผู้ปฏิบัติงาน',
 ] as const;
 
+export const OBEC_SYSTEM_CODE_ALIASES: Readonly<Record<string, string>> = {
+  'KSP Self-Service': 'KSP e-Service / KSP School',
+};
+
+/**
+ * Normalizes legacy OBEC system codes (e.g., 'KSP Self-Service') to their
+ * current canonical catalog code for 100% backward compatibility.
+ */
+export function normalizeObecSystemCode(code: string): string {
+  const trimmed = (code || '').trim();
+  return OBEC_SYSTEM_CODE_ALIASES[trimmed] || trimmed;
+}
+
 export const OBEC_SYSTEM_CATALOG: readonly ObecSystemTag[] = [
-  // ฝ่ายบริหารวิชาการ
+  // ฝ่ายบริหารวิชาการ (16 ระบบ)
   { code: 'SchoolMIS / OBEC Expert', name: 'ระบบบริหารจัดการผลการเรียนและ ปพ. ออนไลน์', cycle: 'ทุกภาคเรียน', division: 'ฝ่ายบริหารวิชาการ' },
+  { code: 'ปพ.3 ออนไลน์', name: 'ระบบรายงานผู้สำเร็จการศึกษา (ป.6 / ม.3)', cycle: 'ประจำปีการศึกษา', division: 'ฝ่ายบริหารวิชาการ' },
   { code: 'SGS', name: 'ระบบดูแลช่วยเหลือและวัดผลระดับมัธยมศึกษาตอนต้น', cycle: 'ทุกภาคเรียน', division: 'ฝ่ายบริหารวิชาการ' },
   { code: 'Q-Info', name: 'ระบบสารสนเทศเพื่อการบริหารจัดการคุณภาพการศึกษา', cycle: 'ทุกภาคเรียน', division: 'ฝ่ายบริหารวิชาการ' },
   { code: 'e-SAR', name: 'ระบบรายงานการประเมินตนเองของสถานศึกษา', cycle: 'ประจำปีการศึกษา', division: 'ฝ่ายบริหารวิชาการ' },
@@ -61,10 +75,11 @@ export const OBEC_SYSTEM_CATALOG: readonly ObecSystemTag[] = [
   { code: 'RT', name: 'ระบบประเมินความสามารถด้านการอ่าน (ป.1)', cycle: 'ประจำปีการศึกษา', division: 'ฝ่ายบริหารวิชาการ' },
   { code: 'NT', name: 'ระบบประเมินคุณภาพผู้เรียน (ป.3)', cycle: 'ประจำปีการศึกษา', division: 'ฝ่ายบริหารวิชาการ' },
   { code: 'O-NET', name: 'ระบบการทดสอบทางการศึกษาระดับชาติขั้นพื้นฐาน (ป.6 / ม.3)', cycle: 'ประจำปีการศึกษา', division: 'ฝ่ายบริหารวิชาการ' },
+  { code: 'คัดกรองการอ่าน-เขียน', name: 'ระบบรายงานผลคัดกรองความสามารถในการอ่านและการเขียน (ป.1–ม.3)', cycle: 'ทุกภาคเรียน', division: 'ฝ่ายบริหารวิชาการ' },
   { code: 'DLTV', name: 'ระบบจัดการเรียนการสอนทางไกลผ่านดาวเทียม', cycle: 'ต่อเนื่อง', division: 'ฝ่ายบริหารวิชาการ' },
   { code: 'OBEC Content Center', name: 'คลังสื่อเทคโนโลยีดิจิทัลเพื่อการเรียนรู้ สพฐ.', cycle: 'ต่อเนื่อง', division: 'ฝ่ายบริหารวิชาการ' },
 
-  // ฝ่ายบริหารงบประมาณ
+  // ฝ่ายบริหารงบประมาณ (8 ระบบ)
   { code: 'e-Budget', name: 'ระบบบริหารงบประมาณและแผนปฏิบัติการ', cycle: 'ประจำปีงบประมาณ', division: 'ฝ่ายบริหารงบประมาณ' },
   { code: 'e-Report', name: 'ระบบรายงานผลการใช้จ่ายงบประมาณ สพฐ.', cycle: 'รายไตรมาส', division: 'ฝ่ายบริหารงบประมาณ' },
   { code: 'e-Acc', name: 'ระบบบัญชีและการเงินสถานศึกษา', cycle: 'รายเดือน / รายปี', division: 'ฝ่ายบริหารงบประมาณ' },
@@ -72,22 +87,25 @@ export const OBEC_SYSTEM_CATALOG: readonly ObecSystemTag[] = [
   { code: 'OBEC Asset', name: 'ระบบทะเบียนครุภัณฑ์และสินทรัพย์สถานศึกษา สพฐ.', cycle: 'ประจำปีงบประมาณ', division: 'ฝ่ายบริหารงบประมาณ' },
   { code: 'Thai School Lunch', name: 'ระบบแนะนำสำรับอาหารกลางวันสำหรับโรงเรียน (เนคเทค)', cycle: 'รายสัปดาห์ / รายเดือน', division: 'ฝ่ายบริหารงบประมาณ' },
   { code: 'School Lunch System', name: 'ระบบรายงานโครงการอาหารกลางวัน สพฐ.', cycle: 'ทุกภาคเรียน', division: 'ฝ่ายบริหารงบประมาณ' },
+  { code: 'ระบบนมโรงเรียน', name: 'ระบบบริหารจัดการและรายงานอาหารเสริม (นม) โรงเรียน', cycle: 'ทุกภาคเรียน', division: 'ฝ่ายบริหารงบประมาณ' },
 
-  // ฝ่ายบริหารงานบุคคล
+  // ฝ่ายบริหารงานบุคคล (5 ระบบ)
   { code: 'Big Data สพฐ.', name: 'ระบบฐานข้อมูลขนาดใหญ่บุคลากรทางการศึกษา สพฐ.', cycle: 'ทุกภาคเรียน', division: 'ฝ่ายบริหารงานบุคคล' },
   { code: 'HRM / P-OBEC', name: 'ระบบบริหารงานบุคคลและทะเบียนประวัติอิเล็กทรอนิกส์', cycle: 'ต่อเนื่อง', division: 'ฝ่ายบริหารงานบุคคล' },
   { code: 'DPA', name: 'ระบบประเมินวิทยฐานะดิจิทัล (ก.ค.ศ.)', cycle: 'ประจำปีงบประมาณ', division: 'ฝ่ายบริหารงานบุคคล' },
-  { code: 'KSP Self-Service', name: 'ระบบบริการใบอนุญาตประกอบวิชาชีพคุรุสภา', cycle: 'ต่อเนื่อง', division: 'ฝ่ายบริหารงานบุคคล' },
+  { code: 'KSP e-Service / KSP School', name: 'ระบบบริการใบอนุญาตประกอบวิชาชีพคุรุสภา', cycle: 'ต่อเนื่อง', division: 'ฝ่ายบริหารงานบุคคล' },
   { code: 'e-Money / e-Slip', name: 'ระบบเบิกจ่ายเงินเดือนและสลิปเงินเดือนออนไลน์', cycle: 'รายเดือน', division: 'ฝ่ายบริหารงานบุคคล' },
 
-  // ฝ่ายบริหารทั่วไป
+  // ฝ่ายบริหารทั่วไป (14 ระบบ)
   { code: 'e-Office', name: 'ระบบสารบรรณอิเล็กทรอนิกส์ สพฐ.', cycle: 'รายวัน', division: 'ฝ่ายบริหารทั่วไป' },
   { code: 'Smart OBEC / AMSS++', name: 'ระบบรับ-ส่งหนังสือราชการเขตพื้นที่การศึกษา', cycle: 'รายวัน', division: 'ฝ่ายบริหารทั่วไป' },
   { code: 'DMC', name: 'ระบบจัดเก็บข้อมูลนักเรียนรายบุคคล (10 มิ.ย. / 10 พ.ย.)', cycle: '10 มิ.ย. และ 10 พ.ย.', division: 'ฝ่ายบริหารทั่วไป' },
   { code: 'EMIS', name: 'ระบบสารสนเทศเพื่อบริหารการศึกษา (ครุภัณฑ์/อาคาร/ครู)', cycle: 'ประจำปีการศึกษา', division: 'ฝ่ายบริหารทั่วไป' },
   { code: 'OBECict', name: 'ระบบบริหารจัดการเครือข่ายและเทคโนโลยีสารสนเทศ', cycle: 'ประจำปีการศึกษา', division: 'ฝ่ายบริหารทั่วไป' },
+  { code: 'B-OBEC', name: 'ระบบฐานข้อมูลสิ่งก่อสร้าง อาคารเรียน และอาคารประกอบ สพฐ.', cycle: 'ประจำปีงบประมาณ', division: 'ฝ่ายบริหารทั่วไป' },
   { code: 'HERO OBEC Care', name: 'ระบบดูแลช่วยเหลือนักเรียนและคัดกรองสุขภาพจิต (School Health HERO)', cycle: 'ทุกภาคเรียน', division: 'ฝ่ายบริหารทั่วไป' },
   { code: 'CCT กสศ.', name: 'ระบบคัดกรองนักเรียนยากจนพิเศษ กองทุนเพื่อความเสมอภาคทางการศึกษา', cycle: 'ทุกภาคเรียน', division: 'ฝ่ายบริหารทั่วไป' },
+  { code: 'OBEC Zero Dropout', name: 'ระบบติดตามและช่วยเหลือเด็กตกหล่นและเด็กออกกลางคัน', cycle: 'ทุกภาคเรียน', division: 'ฝ่ายบริหารทั่วไป' },
   { code: 'KidDiary School', name: 'ระบบเฝ้าระวังการเจริญเติบโตและภาวะโภชนาการนักเรียน', cycle: 'ทุกภาคเรียน', division: 'ฝ่ายบริหารทั่วไป' },
   { code: 'ITA Online', name: 'ระบบประเมินคุณธรรมและความโปร่งใสของสถานศึกษาออนไลน์', cycle: 'ประจำปีงบประมาณ', division: 'ฝ่ายบริหารทั่วไป' },
   { code: 'NISPA / CATAS', name: 'ระบบรายงานสถานศึกษาสีขาวปลอดยาเสพติดและอบายมุข', cycle: 'ทุกภาคเรียน', division: 'ฝ่ายบริหารทั่วไป' },
@@ -121,7 +139,7 @@ export const OBEC_ADMIN_ROLE_PRESETS: readonly AdminRolePreset[] = [
     roleTitle: 'งานวัดผล ประเมินผล และ ปพ. ออนไลน์',
     defaultRoleInTask: 'หัวหน้างาน / หัวหน้าเจ้าหน้าที่',
     defaultScope: 'จัดทำระเบียบการวัดผลประเมินผล ตรวจสอบผลการเรียน จัดพิมพ์เอกสารหลักฐานการศึกษา (ปพ.1–ปพ.7) และรายงานผลผ่านระบบออนไลน์',
-    obecSystems: ['SchoolMIS / OBEC Expert', 'SGS', 'Q-Info'],
+    obecSystems: ['SchoolMIS / OBEC Expert', 'ปพ.3 ออนไลน์', 'SGS', 'Q-Info'],
   },
   {
     id: 'ACA-04',
@@ -153,7 +171,7 @@ export const OBEC_ADMIN_ROLE_PRESETS: readonly AdminRolePreset[] = [
     roleTitle: 'งานทดสอบระดับชาติ',
     defaultRoleInTask: 'ผู้รับผิดชอบหลัก / เจ้าหน้าที่',
     defaultScope: 'วางแผนยกระดับผลสัมฤทธิ์ ตรวจสอบรายชื่อผู้มีสิทธิ์สอบ ประสานการจัดสอบ RT (ป.1), NT (ป.3), O-NET (ป.6/ม.3) และวิเคราะห์ผลสอบ',
-    obecSystems: ['RT', 'NT', 'O-NET'],
+    obecSystems: ['RT', 'NT', 'O-NET', 'คัดกรองการอ่าน-เขียน'],
   },
   {
     id: 'ACA-08',
@@ -178,6 +196,22 @@ export const OBEC_ADMIN_ROLE_PRESETS: readonly AdminRolePreset[] = [
     defaultRoleInTask: 'ผู้รับผิดชอบหลัก / เจ้าหน้าที่',
     defaultScope: 'จัดทำและปรับปรุงหลักสูตรสถานศึกษาปฐมวัย แผนการจัดประสบการณ์การเรียนรู้ ประเมินพัฒนาการเด็กปฐมวัยทั้ง 4 ด้าน และเตรียมความพร้อมก่อนเข้าสู่ระดับประถมศึกษา',
     obecSystems: ['e-SAR', 'Q-Info'],
+  },
+  {
+    id: 'ACA-11',
+    division: 'ฝ่ายบริหารวิชาการ',
+    roleTitle: 'งานแนะแนวและศึกษาต่อ',
+    defaultRoleInTask: 'ผู้รับผิดชอบหลัก / เจ้าหน้าที่',
+    defaultScope: 'ให้คำปรึกษาแนะแนวการเรียน อาชีพ และการศึกษาต่อระดับมัธยมศึกษาตอนปลาย/อาชีวศึกษา สำหรับนักเรียนชั้น ป.6 และ ม.3',
+    obecSystems: [],
+  },
+  {
+    id: 'ACA-12',
+    division: 'ฝ่ายบริหารวิชาการ',
+    roleTitle: 'งานกิจกรรมพัฒนาผู้เรียน',
+    defaultRoleInTask: 'ผู้รับผิดชอบหลัก / เจ้าหน้าที่',
+    defaultScope: 'บริหารจัดการกิจกรรมแนะแนว กิจกรรมนักเรียน ลูกเสือ-เนตรนารี ชุมนุม และกิจกรรมเพื่อสังคมและสาธารณประโยชน์ตามโครงสร้างหลักสูตรสถานศึกษา',
+    obecSystems: [],
   },
 
   // =========================================================================
@@ -229,7 +263,23 @@ export const OBEC_ADMIN_ROLE_PRESETS: readonly AdminRolePreset[] = [
     roleTitle: 'งานอาหารกลางวันและสวัสดิการนักเรียน',
     defaultRoleInTask: 'ผู้รับผิดชอบหลัก / เจ้าหน้าที่',
     defaultScope: 'วางแผนรายการอาหารตามหลักโภชนาการด้วย Thai School Lunch ควบคุมการจัดซื้อวัตถุดิบ ตรวจรับอาหารกลางวัน และรายงานผลโครงการ',
-    obecSystems: ['Thai School Lunch', 'School Lunch System'],
+    obecSystems: ['Thai School Lunch', 'School Lunch System', 'ระบบนมโรงเรียน'],
+  },
+  {
+    id: 'BUD-07',
+    division: 'ฝ่ายบริหารงบประมาณ',
+    roleTitle: 'งานโครงการสนับสนุนค่าใช้จ่ายในการจัดการศึกษา (เรียนฟรี 15 ปี)',
+    defaultRoleInTask: 'ผู้รับผิดชอบหลัก / เจ้าหน้าที่',
+    defaultScope: 'จัดทำแผนและดำเนินการจัดซื้อหนังสือเรียน อุปกรณ์การเรียน เครื่องแบบนักเรียน และกิจกรรมพัฒนาคุณภาพผู้เรียนตามโครงการเรียนฟรี 15 ปี',
+    obecSystems: ['e-Budget', 'e-GP'],
+  },
+  {
+    id: 'BUD-08',
+    division: 'ฝ่ายบริหารงบประมาณ',
+    roleTitle: 'งานระบบควบคุมภายในและบริหารความเสี่ยง',
+    defaultRoleInTask: 'ผู้รับผิดชอบหลัก / เจ้าหน้าที่',
+    defaultScope: 'จัดทำรายงานการประเมินผลการควบคุมภายใน (แบบ ปค.4 / ปค.5) และติดตามความเสี่ยงด้านการเงิน พัสดุ และการบริหารงานสถานศึกษา',
+    obecSystems: ['e-Report'],
   },
 
   // =========================================================================
@@ -273,7 +323,7 @@ export const OBEC_ADMIN_ROLE_PRESETS: readonly AdminRolePreset[] = [
     roleTitle: 'งานสิทธิประโยชน์ ใบอนุญาตประกอบวิชาชีพ และเงินเดือน',
     defaultRoleInTask: 'ผู้รับผิดชอบหลัก / เจ้าหน้าที่',
     defaultScope: 'ติดตามวันหมดอายุและแจ้งเตือนการต่อใบอนุญาตประกอบวิชาชีพ (KSP) ดูแลสิทธิสวัสดิการข้าราชการ และตรวจสอบข้อมูลเงินเดือน e-Money / e-Slip',
-    obecSystems: ['KSP Self-Service', 'e-Money / e-Slip'],
+    obecSystems: ['KSP e-Service / KSP School', 'e-Money / e-Slip'],
   },
   {
     id: 'PER-06',
@@ -317,7 +367,7 @@ export const OBEC_ADMIN_ROLE_PRESETS: readonly AdminRolePreset[] = [
     roleTitle: 'งานระบบดูแลช่วยเหลือนักเรียนและทุนเสมอภาค',
     defaultRoleInTask: 'ผู้รับผิดชอบหลัก / เจ้าหน้าที่',
     defaultScope: 'กำกับดูแลการเยี่ยมบ้านนักเรียน คัดกรองและดูแลสุขภาพจิตนักเรียน (HERO OBEC Care) และคัดกรองนักเรียนยากจนพิเศษรับทุน กสศ. (CCT)',
-    obecSystems: ['HERO OBEC Care', 'CCT กสศ.'],
+    obecSystems: ['HERO OBEC Care', 'CCT กสศ.', 'OBEC Zero Dropout'],
   },
   {
     id: 'GEN-05',
@@ -333,7 +383,7 @@ export const OBEC_ADMIN_ROLE_PRESETS: readonly AdminRolePreset[] = [
     roleTitle: 'งานอาคารสถานที่ ภูมิทัศน์ และสิ่งแวดล้อม',
     defaultRoleInTask: 'ผู้รับผิดชอบหลัก / เจ้าหน้าที่',
     defaultScope: 'ดูแลบำรุงรักษาอาคารเรียน อาคารประกอบ ระบบสาธารณูปโภค ปรับปรุงภูมิทัศน์ และตรวจสอบสภาพครุภัณฑ์อาคารสถานที่ (OBEC Asset)',
-    obecSystems: ['OBEC Asset'],
+    obecSystems: ['OBEC Asset', 'B-OBEC'],
   },
   {
     id: 'GEN-07',
@@ -366,6 +416,30 @@ export const OBEC_ADMIN_ROLE_PRESETS: readonly AdminRolePreset[] = [
     defaultRoleInTask: 'ผู้รับผิดชอบหลัก / เจ้าหน้าที่',
     defaultScope: 'รวบรวมผลการดำเนินงานตามนโยบายและจุดเน้นของกระทรวงศึกษาธิการ / สพฐ. และรายงานผลผ่านระบบติดตาม e-MES',
     obecSystems: ['e-MES'],
+  },
+  {
+    id: 'GEN-11',
+    division: 'ฝ่ายบริหารทั่วไป',
+    roleTitle: 'งานกิจการนักเรียนและสภานักเรียน',
+    defaultRoleInTask: 'ผู้รับผิดชอบหลัก / เจ้าหน้าที่',
+    defaultScope: 'ส่งเสริมประชาธิปไตยในโรงเรียน บริหารจัดการคณะกรรมการสภานักเรียน ระเบียบวินัย คุณลักษณะอันพึงประสงค์ และการปรับเปลี่ยนพฤติกรรมนักเรียน',
+    obecSystems: [],
+  },
+  {
+    id: 'GEN-12',
+    division: 'ฝ่ายบริหารทั่วไป',
+    roleTitle: 'งานประชาสัมพันธ์ โสตทัศนูปกรณ์ และสื่อออนไลน์สถานศึกษา',
+    defaultRoleInTask: 'ผู้รับผิดชอบหลัก / เจ้าหน้าที่',
+    defaultScope: 'ดูแลระบบเสียงและโสตทัศนูปกรณ์ บันทึกภาพกิจกรรม และเผยแพร่ข่าวสารผ่านเว็บไซต์และสื่อออนไลน์ประชาสัมพันธ์ของโรงเรียน',
+    obecSystems: [],
+  },
+  {
+    id: 'GEN-13',
+    division: 'ฝ่ายบริหารทั่วไป',
+    roleTitle: 'งานสหกรณ์โรงเรียนและธนาคารโรงเรียน',
+    defaultRoleInTask: 'ผู้รับผิดชอบหลัก / เจ้าหน้าที่',
+    defaultScope: 'ส่งเสริมการออมและฝึกทักษะสหกรณ์นักเรียน จัดทำบัญชีรับ-จ่ายสหกรณ์โรงเรียนและธนาคารโรงเรียนอย่างโปร่งใส',
+    obecSystems: [],
   },
 ];
 

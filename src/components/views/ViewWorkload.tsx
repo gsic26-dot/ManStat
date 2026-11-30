@@ -1152,7 +1152,7 @@ export const ViewWorkload: React.FC = () => {
           { id: 'list', label: 'รายการภาระงาน', icon: Briefcase },
           {
             id: 'obec_directory',
-            label: 'ทำเนียบระบบ สพฐ. (38 ระบบ)',
+            label: `ทำเนียบระบบ สพฐ. (${OBEC_SYSTEM_CATALOG.length} ระบบ)`,
             icon: Database,
             badge: `${obecDirectory.assignedCount}/${obecDirectory.totalSystems}`,
           },
@@ -1707,12 +1707,12 @@ export const ViewWorkload: React.FC = () => {
             </div>
           )}
 
-          {/* 38-System Responsive Table */}
+          {/* Dynamic OBEC Systems Responsive Table */}
           <div className="bg-white dark:bg-[#121822] p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 shadow-sm">
             <div
               tabIndex={0}
               role="region"
-              aria-label="ตารางทำเนียบระบบรายงาน สพฐ. 38 ระบบ"
+              aria-label={`ตารางทำเนียบระบบรายงาน สพฐ. ${OBEC_SYSTEM_CATALOG.length} ระบบ`}
               className="overflow-x-auto w-full focus:outline-none focus:ring-2 focus:ring-sky-500/40 rounded-xl"
             >
               <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">

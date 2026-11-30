@@ -86,7 +86,7 @@ export const PaReportPrintView: React.FC<PaReportPrintViewProps> = ({
           <section>
             <header className="text-center mb-4">
               <h1 className="text-base font-bold">
-                ทำเนียบผู้รับผิดชอบระบบรายงานสารสนเทศ สพฐ. (38 ระบบ)
+                ทำเนียบผู้รับผิดชอบระบบรายงานสารสนเทศ สพฐ. ({directory.totalSystems} ระบบ)
               </h1>
               <p className="text-xs font-medium mt-0.5">
                 โรงเรียนชุมชนบ้านตะขบ · {yearLabel} · มอบหมายแล้ว {directory.assignedCount}/
