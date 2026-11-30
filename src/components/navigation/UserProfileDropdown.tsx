@@ -160,7 +160,6 @@ export const UserProfileDropdown: React.FC<UserProfileDropdownProps> = ({
 
   const displayName = activeUser?.fullName || activeUser?.name || 'ผู้ใช้งานระบบ';
   const displayPosition = activeUser?.position || 'บุคลากรสถานศึกษา';
-  const displayCode = activeUser?.employeeCode || activeUser?.id || '';
   const initialLetter = activeUser?.name
     ? activeUser.name.replace(/^(นาย|นางสาว|นาง|ว่าที่ร\.ต\.|ดร\.)\s*/, '').charAt(0)
     : badgeConfig.initial;
@@ -296,7 +295,7 @@ export const UserProfileDropdown: React.FC<UserProfileDropdownProps> = ({
                   </span>
                 </div>
                 <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5" title={displayPosition}>
-                  {displayPosition} {displayCode ? `• ${displayCode}` : ''}
+                  {displayPosition}
                 </div>
                 <div className="flex items-center justify-between mt-1 pt-1 border-t border-slate-200/60 dark:border-slate-800/60">
                   <div className="flex items-center gap-1 text-[10px] text-slate-400 dark:text-slate-500 truncate">

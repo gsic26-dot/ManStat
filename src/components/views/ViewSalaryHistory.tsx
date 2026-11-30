@@ -1509,7 +1509,7 @@ function SalaryPromotionMasterRow({
                     {displayName}
                   </span>
                   <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 bg-slate-200/70 dark:bg-slate-800 px-2 py-0.5 rounded">
-                    รหัสบุคลากร: {teacher.employeeCode || teacher.id}
+                    เลขที่ตำแหน่ง: {teacher.positionNo?.trim() || '-'}
                   </span>
                 </div>
               </div>

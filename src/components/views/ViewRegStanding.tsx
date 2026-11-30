@@ -194,6 +194,7 @@ export const ViewRegStanding: React.FC = () => {
       const shortStanding = formatShortStanding(t.academicStanding).toLowerCase();
       return (
         formatStaffName(t).toLowerCase().includes(q) ||
+        (t.positionNo || '').toLowerCase().includes(q) ||
         (t.employeeCode || '').toLowerCase().includes(q) ||
         officialPos.includes(q) ||
         shortStanding.includes(q) ||
@@ -528,9 +529,11 @@ export const ViewRegStanding: React.FC = () => {
                                   <div className="font-semibold text-slate-900 dark:text-white text-sm whitespace-nowrap" title={formatStaffName(teacher)}>
                                     {formatStaffName(teacher)}
                                   </div>
-                                  <div className="text-xs text-slate-400 font-mono mt-0.5 whitespace-nowrap">
-                                    {teacher.employeeCode}
-                                  </div>
+                                  {teacher.positionNo?.trim() && (
+                                    <div className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5 whitespace-nowrap">
+                                      เลขที่ตำแหน่ง {teacher.positionNo.trim()}
+                                    </div>
+                                  )}
                                 </td>
 
                                 {/* Position */}

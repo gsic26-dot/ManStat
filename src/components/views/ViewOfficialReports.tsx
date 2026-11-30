@@ -398,9 +398,11 @@ export function ViewOfficialReports() {
                           </td>
                           <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                             <div>{t.name}</div>
-                            <div className="text-[10px] font-mono text-slate-400 dark:text-slate-500 font-normal mt-0.5">
-                              {t.employeeCode}
-                            </div>
+                            {t.positionNo?.trim() && (
+                              <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 font-normal mt-0.5">
+                                เลขที่ตำแหน่ง {t.positionNo.trim()}
+                              </div>
+                            )}
                           </td>
                           <td className="px-4 py-3 text-slate-800 dark:text-slate-200 whitespace-nowrap">
                             <div>{t.position}</div>
@@ -454,9 +456,6 @@ export function ViewOfficialReports() {
                           </td>
                           <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
                             <div>{t.name}</div>
-                            <div className="text-[10px] font-mono text-slate-400 dark:text-slate-500 font-normal mt-0.5">
-                              {t.employeeCode}
-                            </div>
                           </td>
                           <td className="px-4 py-3 text-slate-800 dark:text-slate-200 whitespace-nowrap">
                             <div>{t.position}</div>

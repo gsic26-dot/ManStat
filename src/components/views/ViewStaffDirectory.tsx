@@ -253,6 +253,7 @@ export const ViewStaffDirectory: React.FC = () => {
       result = result.filter(
         (t) =>
           formatStaffName(t).toLowerCase().includes(q) ||
+          (t.positionNo || '').toLowerCase().includes(q) ||
           (t.employeeCode || '').toLowerCase().includes(q) ||
           (t.department || '').toLowerCase().includes(q) ||
           (t.position || '').toLowerCase().includes(q) ||
@@ -644,9 +645,11 @@ export const ViewStaffDirectory: React.FC = () => {
                                   <div className="font-bold text-slate-900 dark:text-white text-sm whitespace-nowrap" title={formatStaffName(teacher)}>
                                     {formatStaffName(teacher)}
                                   </div>
-                                  <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5 whitespace-nowrap" title={`รหัส: ${teacher.employeeCode}`}>
-                                    รหัส: {teacher.employeeCode}
-                                  </div>
+                                  {teacher.positionNo?.trim() && (
+                                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5 whitespace-nowrap" title={`เลขที่ตำแหน่ง ${teacher.positionNo.trim()}`}>
+                                      เลขที่ตำแหน่ง {teacher.positionNo.trim()}
+                                    </div>
+                                  )}
                                 </td>
 
                                 {/* Position & Standing */}
@@ -731,7 +734,7 @@ export const ViewStaffDirectory: React.FC = () => {
                                         <div className="text-[11px] text-slate-500 dark:text-slate-400 mb-1 font-medium">ข้อมูลตำแหน่งและสายงาน</div>
                                         <div className="text-slate-800 dark:text-slate-200 font-medium">{teacher.position}</div>
                                         <div className="text-slate-500 dark:text-slate-400 text-[11px] mt-0.5">
-                                          รหัสบุคลากร: <span className="font-mono text-sky-600 dark:text-sky-400">{teacher.employeeCode}</span>
+                                          เลขที่ตำแหน่ง: <span className="font-mono text-sky-600 dark:text-sky-400">{teacher.positionNo?.trim() || '-'}</span>
                                         </div>
                                         <div className="text-slate-500 dark:text-slate-400 text-[11px]">
                                           วันบรรจุ: <span className="font-mono text-slate-700 dark:text-slate-300">{formatThaiDateDisplay(teacher.startDate)}</span>
@@ -952,8 +955,8 @@ export const ViewStaffDirectory: React.FC = () => {
             <div className="space-y-4 text-xs sm:text-sm">
               <div className="bg-slate-50 dark:bg-[#101822] p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 space-y-2">
                 <div className="flex justify-between">
-                  <span className="text-slate-500 dark:text-slate-400">รหัสบุคลากร:</span>
-                  <span className="font-mono font-bold text-slate-900 dark:text-white">{selectedTeacher.employeeCode}</span>
+                  <span className="text-slate-500 dark:text-slate-400">เลขที่ตำแหน่ง:</span>
+                  <span className="font-mono font-bold text-slate-900 dark:text-white">{selectedTeacher.positionNo?.trim() || '-'}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400">ตำแหน่ง:</span>
