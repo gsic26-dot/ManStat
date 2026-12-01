@@ -158,11 +158,11 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="reset-password-modal-title"
-      className="fixed inset-0 z-[75] flex items-center justify-center bg-black/65 dark:bg-black/80 backdrop-blur-xs p-4 overflow-y-auto"
+      className="fixed inset-0 z-[75] flex items-center justify-center bg-black/65 dark:bg-black/80 backdrop-blur-xs p-4"
     >
-      <div className="bg-white dark:bg-[#121822] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-md w-full shadow-2xl text-slate-800 dark:text-slate-200 animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white dark:bg-[#121822] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-md w-full max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl text-slate-800 dark:text-slate-200 animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200/90 dark:border-slate-800">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200/90 dark:border-slate-800 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
               <KeyRound className="w-4 h-4 shrink-0" />
@@ -183,14 +183,14 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center justify-center h-9 w-9 sm:h-8 sm:w-8 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
             title="ปิดหน้าต่าง"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+        <form onSubmit={handleSubmit} className="flex-1 min-h-0 overflow-y-auto p-5 space-y-4">
           {/* Target Staff Info Summary */}
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0d141d] border border-slate-200/90 dark:border-slate-800 space-y-2">
             <div className="flex items-center justify-between gap-2">
@@ -303,7 +303,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
                 }}
                 placeholder="กรอกรหัสผ่านใหม่อย่างน้อย 8 ตัวอักษร"
                 autoComplete="new-password"
-                className="flex-1 h-10 bg-transparent px-3 text-sm font-mono text-slate-900 dark:text-white focus:outline-none"
+                className="flex-1 h-10 bg-transparent px-3 text-base sm:text-sm font-mono text-slate-900 dark:text-white focus:outline-none"
               />
               <button
                 type="button"
@@ -336,7 +336,7 @@ export const ResetPasswordModal: React.FC<ResetPasswordModalProps> = ({
                 }}
                 placeholder="กรอกรหัสผ่านใหม่อีกครั้ง"
                 autoComplete="new-password"
-                className="flex-1 h-10 bg-transparent px-3 text-sm font-mono text-slate-900 dark:text-white focus:outline-none"
+                className="flex-1 h-10 bg-transparent px-3 text-base sm:text-sm font-mono text-slate-900 dark:text-white focus:outline-none"
               />
               <button
                 type="button"

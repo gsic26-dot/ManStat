@@ -148,11 +148,11 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({ isOpen, on
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 dark:bg-black/80 backdrop-blur-sm p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 dark:bg-black/80 backdrop-blur-sm p-4"
     >
-      <div className="bg-white dark:bg-[#121822] border border-slate-200/90 dark:border-slate-800/80 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl animate-in fade-in zoom-in-95 duration-150 text-slate-800 dark:text-slate-200">
+      <div className="bg-white dark:bg-[#121822] border border-slate-200/90 dark:border-slate-800/80 rounded-2xl max-w-lg w-full max-h-[90dvh] flex flex-col overflow-hidden p-4 sm:p-6 space-y-4 shadow-2xl animate-in fade-in zoom-in-95 duration-150 text-slate-800 dark:text-slate-200">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-200/90 dark:border-slate-800/80 pb-4">
+        <div className="flex items-center justify-between border-b border-slate-200/90 dark:border-slate-800/80 pb-3.5 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
               {activeTab === 'display' ? (
@@ -343,7 +343,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({ isOpen, on
                       }}
                       autoComplete="current-password"
                       placeholder="กรอกรหัสผ่านปัจจุบัน"
-                      className="flex-1 h-10 bg-transparent px-3 text-sm text-slate-900 dark:text-white focus:outline-none"
+                      className="flex-1 h-10 bg-transparent px-3 text-base sm:text-sm text-slate-900 dark:text-white focus:outline-none"
                     />
                     <button
                       type="button"
@@ -374,7 +374,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({ isOpen, on
                       }}
                       autoComplete="new-password"
                       placeholder="กรอกรหัสผ่านใหม่อย่างน้อย 8 ตัวอักษร"
-                      className="flex-1 h-10 bg-transparent px-3 text-sm text-slate-900 dark:text-white focus:outline-none"
+                      className="flex-1 h-10 bg-transparent px-3 text-base sm:text-sm text-slate-900 dark:text-white focus:outline-none"
                     />
                     <button
                       type="button"
@@ -405,7 +405,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({ isOpen, on
                       }}
                       autoComplete="new-password"
                       placeholder="กรอกรหัสผ่านใหม่อีกครั้ง"
-                      className="flex-1 h-10 bg-transparent px-3 text-sm text-slate-900 dark:text-white focus:outline-none"
+                      className="flex-1 h-10 bg-transparent px-3 text-base sm:text-sm text-slate-900 dark:text-white focus:outline-none"
                     />
                     <button
                       type="button"

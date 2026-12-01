@@ -37,7 +37,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
       aria-labelledby="confirm-modal-title"
       className="fixed inset-0 z-[70] flex items-center justify-center bg-black/65 dark:bg-black/75 backdrop-blur-xs p-4"
     >
-      <div className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-slate-800 dark:text-slate-200 animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4 text-slate-800 dark:text-slate-200 animate-in fade-in zoom-in-95 duration-150">
         <div className="flex items-start justify-between gap-3">
           <div
             className={`flex items-center gap-2 font-bold text-sm ${
@@ -56,7 +56,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             disabled={isLoading}
             onClick={onCancel}
             aria-label="ปิดหน้าต่าง"
-            className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center justify-center h-9 w-9 sm:h-8 sm:w-8 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -66,7 +66,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           {description}
         </p>
 
-        <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200/90 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-200/90 dark:border-slate-800">
           <button
             type="button"
             disabled={isLoading}

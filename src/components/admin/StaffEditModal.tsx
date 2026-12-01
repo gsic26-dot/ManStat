@@ -801,10 +801,10 @@ export const StaffEditModal: React.FC<StaffEditModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="staff-edit-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4"
     >
       <div
-        className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl space-y-4 text-xs flex flex-col text-slate-800 dark:text-slate-200"
+        className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-4xl w-full max-h-[90dvh] overflow-hidden p-4 sm:p-6 shadow-2xl space-y-4 text-xs flex flex-col text-slate-800 dark:text-slate-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header (Fixed) */}
@@ -874,8 +874,8 @@ export const StaffEditModal: React.FC<StaffEditModalProps> = ({
           })}
         </div>
 
-        {/* Fixed-Height Scrollable Middle Container (ZERO UI Jumping Across Tabs) */}
-        <div className="h-[460px] sm:h-[500px] overflow-y-auto px-1 space-y-4">
+        {/* Scrollable Middle Container (Adaptive on mobile 90dvh, fixed 500px on sm+ desktop) */}
+        <div className="flex-1 min-h-0 overflow-y-auto sm:h-[500px] sm:flex-none px-1 space-y-4">
           {/* ============================================================== */}
           {/* TAB 1: ข้อมูลส่วนตัว (3 Clean Sub-Groups)                       */}
           {/* ============================================================== */}

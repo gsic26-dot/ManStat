@@ -159,7 +159,7 @@ export const PhoneShield: React.FC<PhoneShieldProps> = ({
               ? 'แสดงเบอร์โทรศัพท์ของคุณ'
               : 'แสดงเบอร์โทรศัพท์ (บันทึก Audit Log)'
           }
-          className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          className="min-h-10 min-w-10 sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center -my-2 sm:my-0 p-2 sm:p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
         >
           {isLoading ? (
             <Loader2 className="w-3 h-3 animate-spin text-sky-500" />

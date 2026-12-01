@@ -430,7 +430,7 @@ export const SystemSettingsTab: React.FC = () => {
                           themeMode: e.target.value as 'light' | 'dark' | 'auto',
                         }))
                       }
-                      className="h-9 w-full sm:w-52 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700 rounded-lg px-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 cursor-pointer shrink-0"
+                      className="h-9 w-full sm:w-52 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700 rounded-lg px-3 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 cursor-pointer shrink-0"
                     >
                       <option value="auto">ปรับตามเวลา (อัตโนมัติ)</option>
                       <option value="light">โหมดสว่าง (Light)</option>
@@ -463,7 +463,7 @@ export const SystemSettingsTab: React.FC = () => {
                           preferredView: e.target.value as 'table' | 'grid',
                         }))
                       }
-                      className="h-9 w-full sm:w-52 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700 rounded-lg px-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 cursor-pointer shrink-0"
+                      className="h-9 w-full sm:w-52 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700 rounded-lg px-3 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 cursor-pointer shrink-0"
                     >
                       <option value="table">มุมมองตาราง</option>
                       <option value="grid">มุมมองการ์ด</option>
@@ -520,7 +520,7 @@ export const SystemSettingsTab: React.FC = () => {
                           defaultLandingView: e.target.value as DefaultLandingView,
                         }))
                       }
-                      className="h-9 w-full sm:w-52 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700 rounded-lg px-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 cursor-pointer shrink-0"
+                      className="h-9 w-full sm:w-52 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700 rounded-lg px-3 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 cursor-pointer shrink-0"
                     >
                       <option value="dashboard">สถิติและภาพรวม</option>
                       <option value="leave">ติดตามและประวัติการลา</option>
@@ -574,7 +574,7 @@ export const SystemSettingsTab: React.FC = () => {
                             pdpaRevealSeconds: Number(e.target.value),
                           }))
                         }
-                        className="h-9 w-24 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700 rounded-lg px-3 text-xs font-mono text-right text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
+                        className="h-9 w-24 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700 rounded-lg px-3 text-base sm:text-xs font-mono text-right text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
                       />
                       <span className="text-xs text-slate-500 dark:text-slate-400 w-12">วินาที</span>
                     </div>
@@ -610,7 +610,7 @@ export const SystemSettingsTab: React.FC = () => {
                             sessionTimeoutMinutes: Number(e.target.value),
                           }))
                         }
-                        className="h-9 w-24 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700 rounded-lg px-3 text-xs font-mono text-right text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
+                        className="h-9 w-24 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700 rounded-lg px-3 text-base sm:text-xs font-mono text-right text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
                       />
                       <span className="text-xs text-slate-500 dark:text-slate-400 w-12">นาที</span>
                     </div>
@@ -645,7 +645,7 @@ export const SystemSettingsTab: React.FC = () => {
                             minPasswordLength: Number(e.target.value),
                           }))
                         }
-                        className="h-9 w-24 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700 rounded-lg px-3 text-xs font-mono text-right text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
+                        className="h-9 w-24 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700 rounded-lg px-3 text-base sm:text-xs font-mono text-right text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
                       />
                       <span className="text-xs text-slate-500 dark:text-slate-400 w-12">ตัวอักษร</span>
                     </div>
@@ -726,7 +726,7 @@ export const SystemSettingsTab: React.FC = () => {
                             licenseWarningDays: Number(e.target.value),
                           }))
                         }
-                        className="h-9 w-24 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700 rounded-lg px-3 text-xs font-mono text-right text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
+                        className="h-9 w-24 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700 rounded-lg px-3 text-base sm:text-xs font-mono text-right text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
                       />
                       <span className="text-xs text-slate-500 dark:text-slate-400 w-12">วัน</span>
                     </div>
@@ -762,7 +762,7 @@ export const SystemSettingsTab: React.FC = () => {
                             retirementForecastYears: Number(e.target.value),
                           }))
                         }
-                        className="h-9 w-24 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700 rounded-lg px-3 text-xs font-mono text-right text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
+                        className="h-9 w-24 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700 rounded-lg px-3 text-base sm:text-xs font-mono text-right text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
                       />
                       <span className="text-xs text-slate-500 dark:text-slate-400 w-12">ปี</span>
                     </div>

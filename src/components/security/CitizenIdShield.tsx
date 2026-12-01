@@ -179,7 +179,7 @@ export const CitizenIdShield: React.FC<CitizenIdShieldProps> = ({
                 ? 'แสดงเลขประจำตัวประชาชนของคุณ'
                 : 'แสดงเลขประจำตัวประชาชน (บันทึก Audit Log)'
             }
-            className="ml-1 inline-flex items-center justify-center p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-200/80 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/50 transition-colors duration-200 focus:outline-none focus:ring-1 focus:ring-slate-300 dark:focus:ring-slate-700"
+            className="ml-1 min-h-10 min-w-10 sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center -my-2 sm:my-0 p-2 sm:p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-200/80 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/50 transition-colors duration-200 focus:outline-none focus:ring-1 focus:ring-slate-300 dark:focus:ring-slate-700"
           >
             {isLoading ? (
               <Loader2 className="w-4 h-4 animate-spin text-sky-500 dark:text-sky-400" />

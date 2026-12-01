@@ -72,16 +72,16 @@ export const EvaluationAgreementModal: React.FC<EvaluationAgreementModalProps> =
       role="dialog"
       aria-modal="true"
       aria-labelledby="evaluation-agreement-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 dark:bg-black/75 backdrop-blur-xs p-4 overflow-y-auto print:hidden"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 dark:bg-black/75 backdrop-blur-xs p-4 print:hidden"
     >
-      <div className="w-full max-w-lg bg-white dark:bg-[#121822] border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-2xl p-5 sm:p-6 space-y-5 text-slate-800 dark:text-slate-200 animate-in fade-in zoom-in-95 duration-150">
+      <div className="w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden bg-white dark:bg-[#121822] border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-2xl text-slate-800 dark:text-slate-200 animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800 pb-4">
-          <div className="flex items-start gap-3">
+        <div className="flex items-start justify-between gap-3 px-4 sm:px-6 pt-4 sm:pt-5 pb-3.5 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
+          <div className="flex items-start gap-3 min-w-0">
             <div className="p-2 rounded-xl bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 border border-sky-200/70 dark:border-sky-800/70 shrink-0 mt-0.5">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h2
                 id="evaluation-agreement-title"
                 className="text-base font-bold text-slate-900 dark:text-white leading-snug"
@@ -99,12 +99,14 @@ export const EvaluationAgreementModal: React.FC<EvaluationAgreementModalProps> =
             disabled={isSubmitting}
             onClick={onCancel}
             aria-label="ปิดหน้าต่าง"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors disabled:opacity-40 cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center h-9 w-9 sm:h-8 sm:w-8 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors disabled:opacity-40 cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
+        {/* Scrollable Body */}
+        <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4 space-y-4">
         {/* Concise 4-Point Agreement Body */}
         <ol className="space-y-3 text-xs sm:text-[13px] leading-relaxed">
           {AGREEMENT_POINTS.map((item, idx) => (
@@ -146,9 +148,10 @@ export const EvaluationAgreementModal: React.FC<EvaluationAgreementModalProps> =
             ข้าพเจ้าได้อ่าน เข้าใจ และยอมรับข้อตกลงการประเมินผลการปฏิบัติงานข้างต้น
           </span>
         </label>
+        </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-200/80 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-end gap-2.5 px-4 sm:px-6 py-3.5 border-t border-slate-200/80 dark:border-slate-800 shrink-0">
           <button
             type="button"
             disabled={isSubmitting}

@@ -398,31 +398,33 @@ export function FiscalPeriodManager({
 
         {/* 1-Line Clean Referenced Census Snapshot Display & Selection */}
         {selectedPeriod && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
-            <div className="flex items-center gap-2">
-              <span className="text-slate-400">การประเมิน:</span>
-              <span className="font-mono text-slate-800 dark:text-slate-200">
-                {selectedPeriod.roundNo === 1
-                  ? `1 ต.ค. ${selectedPeriod.fiscalYearTh - 1} – 31 มี.ค. ${selectedPeriod.fiscalYearTh}`
-                  : `1 เม.ย. ${selectedPeriod.fiscalYearTh} – 30 ก.ย. ${selectedPeriod.fiscalYearTh}`}
-              </span>
-            </div>
+          <div className="space-y-2.5 text-xs text-slate-600 dark:text-slate-400">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-slate-400">การประเมิน:</span>
+                <span className="font-mono text-slate-800 dark:text-slate-200">
+                  {selectedPeriod.roundNo === 1
+                    ? `1 ต.ค. ${selectedPeriod.fiscalYearTh - 1} – 31 มี.ค. ${selectedPeriod.fiscalYearTh}`
+                    : `1 เม.ย. ${selectedPeriod.fiscalYearTh} – 30 ก.ย. ${selectedPeriod.fiscalYearTh}`}
+                </span>
+              </div>
 
-            <div className="flex items-center gap-2">
-              <span className="text-slate-400">อ้างอิงยอดนักเรียน:</span>
-              <select
-                disabled={Boolean(selectedPeriod.isLocked)}
-                value={selectedPeriod.refCensusSnapshotId || ''}
-                onChange={(e) => handleChangeRefCensus(e.target.value)}
-                className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-slate-900 dark:text-white font-medium text-xs focus:outline-none disabled:opacity-60"
-              >
-                <option value="">- เลือกข้อมูลนักเรียนอ้างอิง -</option>
-                {censusSnapshots.map((snap) => (
-                  <option key={snap.id} value={snap.id}>
-                    {snap.roundCode === 'JUN_10' ? '10 มิ.ย.' : '10 พ.ย.'} · นักเรียน {snap.totalStudents} คน
-                  </option>
-                ))}
-              </select>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-slate-400">อ้างอิงยอดนักเรียน:</span>
+                <select
+                  disabled={Boolean(selectedPeriod.isLocked)}
+                  value={selectedPeriod.refCensusSnapshotId || ''}
+                  onChange={(e) => handleChangeRefCensus(e.target.value)}
+                  className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-slate-900 dark:text-white font-medium text-base sm:text-xs focus:outline-none disabled:opacity-60 max-w-full"
+                >
+                  <option value="">- เลือกข้อมูลนักเรียนอ้างอิง -</option>
+                  {censusSnapshots.map((snap) => (
+                    <option key={snap.id} value={snap.id}>
+                      {snap.roundCode === 'JUN_10' ? '10 มิ.ย.' : '10 พ.ย.'} · นักเรียน {snap.totalStudents} คน
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             {/* Configurable Auto-Unlock Lead Days */}
@@ -452,7 +454,7 @@ export function FiscalPeriodManager({
                         }
                       }
                     }}
-                    className="w-16 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-slate-900 dark:text-white font-mono text-center text-xs focus:outline-none focus:ring-1 focus:ring-sky-500 disabled:opacity-60"
+                    className="w-16 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-slate-900 dark:text-white font-mono text-center text-base sm:text-xs focus:outline-none focus:ring-1 focus:ring-sky-500 disabled:opacity-60"
                   />
                   <span className="text-slate-400">วัน</span>
                 </div>

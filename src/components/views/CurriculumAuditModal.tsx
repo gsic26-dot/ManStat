@@ -116,9 +116,9 @@ export const CurriculumAuditModal: React.FC<CurriculumAuditModalProps> = ({
       aria-labelledby="curriculum-audit-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 dark:bg-black/75 backdrop-blur-xs p-3 sm:p-4"
     >
-      <div className="bg-white dark:bg-[#121822] border border-slate-200/90 dark:border-slate-800 rounded-2xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-2xl text-slate-800 dark:text-slate-200 overflow-hidden">
+      <div className="bg-white dark:bg-[#121822] border border-slate-200/90 dark:border-slate-800 rounded-2xl w-full max-w-6xl max-h-[90dvh] flex flex-col shadow-2xl text-slate-800 dark:text-slate-200 overflow-hidden">
         {/* Sticky Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-slate-200/90 dark:border-slate-800 shrink-0">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200/90 dark:border-slate-800 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <ClipboardCheck className="w-5 h-5 text-sky-500 shrink-0" />
             <div className="min-w-0">
@@ -158,7 +158,7 @@ export const CurriculumAuditModal: React.FC<CurriculumAuditModalProps> = ({
               onClick={onClose}
               title="ปิดหน้าต่าง"
               aria-label="ปิดหน้าต่างตรวจหลักสูตร"
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center h-9 w-9 sm:h-8 sm:w-8 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
             >
               <X className="w-5 h-5" />
             </button>
@@ -166,7 +166,7 @@ export const CurriculumAuditModal: React.FC<CurriculumAuditModalProps> = ({
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-5">
           {/* 4 School-Wide KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#101822] border border-slate-200/80 dark:border-slate-800">

@@ -148,18 +148,18 @@ interface ClassroomStepperProps {
 export function ClassroomStepper({ value, disabled = false, onChange }: ClassroomStepperProps) {
   const numValue = Number(value) || 0;
   return (
-    <div className="flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 overflow-hidden h-8">
+    <div className="flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 overflow-hidden h-10 sm:h-8">
       <button
         type="button"
         disabled={disabled || numValue <= 0}
         onClick={() => onChange(Math.max(0, numValue - 1))}
-        className="px-2 h-full flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-700/60 disabled:opacity-30 disabled:cursor-not-allowed transition-colors shrink-0"
+        className="px-2.5 sm:px-2 h-full flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-700/60 disabled:opacity-30 disabled:cursor-not-allowed transition-colors shrink-0"
         title="ลดจำนวนห้องเรียน"
         aria-label="ลดจำนวนห้องเรียน"
       >
         <Minus className="w-3.5 h-3.5" />
       </button>
-      <div className="relative flex-1 h-full flex items-center justify-center">
+      <div className="relative flex-1 min-w-0 h-full flex items-center justify-center">
         <input
           type="number"
           min="0"
@@ -167,7 +167,7 @@ export function ClassroomStepper({ value, disabled = false, onChange }: Classroo
           value={numValue === 0 ? '' : numValue}
           placeholder="0"
           onChange={(e) => onChange(Math.max(0, parseInt(e.target.value) || 0))}
-          className="w-full h-full bg-transparent text-center text-xs font-mono font-semibold text-slate-900 dark:text-white focus:outline-none disabled:opacity-60 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+          className="w-full h-full bg-transparent text-center text-base sm:text-xs font-mono font-semibold text-slate-900 dark:text-white focus:outline-none disabled:opacity-60 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
         />
         <span className="text-[10px] text-slate-400 dark:text-slate-500 pr-1 pointer-events-none shrink-0">
           ห้อง
@@ -177,7 +177,7 @@ export function ClassroomStepper({ value, disabled = false, onChange }: Classroo
         type="button"
         disabled={disabled}
         onClick={() => onChange(numValue + 1)}
-        className="px-2 h-full flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-700/60 disabled:opacity-30 disabled:cursor-not-allowed transition-colors shrink-0"
+        className="px-2.5 sm:px-2 h-full flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-700/60 disabled:opacity-30 disabled:cursor-not-allowed transition-colors shrink-0"
         title="เพิ่มจำนวนห้องเรียน"
         aria-label="เพิ่มจำนวนห้องเรียน"
       >
@@ -628,7 +628,7 @@ export function SchoolAcademicManager({
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mr-1">
             ปีการศึกษา
           </span>
-          <div className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800/80 p-0.5 border border-slate-200/60 dark:border-slate-700/60 gap-1">
+          <div className="inline-flex flex-wrap rounded-xl bg-slate-100 dark:bg-slate-800/80 p-0.5 border border-slate-200/60 dark:border-slate-700/60 gap-1">
             {academicYears.map((year) => {
               const isViewing = year.id === (selectedYear?.id || selectedYearId);
               const isActive = Boolean(year.isActive);
@@ -813,7 +813,7 @@ export function SchoolAcademicManager({
                 type="button"
                 onClick={() => handleToggleLock(junSnapshot)}
                 title={junSnapshot?.isLocked ? 'ปลดล็อก' : 'ล็อก'}
-                className={`p-1.5 rounded-lg border transition-colors ${
+                className={`inline-flex items-center justify-center h-9 w-9 sm:h-7 sm:w-7 rounded-lg border transition-colors ${
                   junSnapshot?.isLocked
                     ? 'bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800'
                     : 'bg-slate-50 dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-700'
@@ -829,17 +829,17 @@ export function SchoolAcademicManager({
           </div>
 
           {/* Form Rows */}
-          <div className="space-y-2 text-xs">
-            {/* Header row */}
-            <div className="grid grid-cols-3 items-center gap-2 pb-1 text-[11px] font-medium text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800/60">
+          <div className="space-y-3 sm:space-y-2 text-xs">
+            {/* Header row (sm+) */}
+            <div className="hidden sm:grid sm:grid-cols-3 items-center gap-2 pb-1 text-[11px] font-medium text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800/60">
               <span>ระดับการศึกษา</span>
               <span className="text-center">นักเรียน</span>
               <span className="text-center">ห้องเรียน</span>
             </div>
 
             {/* Kindergarten */}
-            <div className="grid grid-cols-3 items-center gap-2">
-              <span className="text-slate-600 dark:text-slate-400">ระดับอนุบาล</span>
+            <div className="grid grid-cols-2 sm:grid-cols-3 items-center gap-2">
+              <span className="col-span-2 sm:col-span-1 text-slate-700 dark:text-slate-300 font-medium sm:font-normal">ระดับอนุบาล</span>
               <div className="relative">
                 <input
                   type="number"
@@ -853,7 +853,7 @@ export function SchoolAcademicManager({
                       kindergartenStudents: parseInt(e.target.value) || 0,
                     })
                   }
-                  className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg pl-2.5 pr-7 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-sky-500 disabled:opacity-60"
+                  className="w-full h-10 sm:h-auto bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg pl-2.5 pr-7 py-1.5 text-base sm:text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-sky-500 disabled:opacity-60"
                 />
                 <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 dark:text-slate-500 pointer-events-none">
                   คน
@@ -872,8 +872,8 @@ export function SchoolAcademicManager({
             </div>
 
             {/* Primary */}
-            <div className="grid grid-cols-3 items-center gap-2">
-              <span className="text-slate-600 dark:text-slate-400">ระดับประถม</span>
+            <div className="grid grid-cols-2 sm:grid-cols-3 items-center gap-2">
+              <span className="col-span-2 sm:col-span-1 text-slate-700 dark:text-slate-300 font-medium sm:font-normal">ระดับประถม</span>
               <div className="relative">
                 <input
                   type="number"
@@ -887,7 +887,7 @@ export function SchoolAcademicManager({
                       primaryStudents: parseInt(e.target.value) || 0,
                     })
                   }
-                  className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg pl-2.5 pr-7 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-sky-500 disabled:opacity-60"
+                  className="w-full h-10 sm:h-auto bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg pl-2.5 pr-7 py-1.5 text-base sm:text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-sky-500 disabled:opacity-60"
                 />
                 <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 dark:text-slate-500 pointer-events-none">
                   คน
@@ -906,8 +906,8 @@ export function SchoolAcademicManager({
             </div>
 
             {/* Secondary */}
-            <div className="grid grid-cols-3 items-center gap-2">
-              <span className="text-slate-600 dark:text-slate-400">ระดับมัธยม</span>
+            <div className="grid grid-cols-2 sm:grid-cols-3 items-center gap-2">
+              <span className="col-span-2 sm:col-span-1 text-slate-700 dark:text-slate-300 font-medium sm:font-normal">ระดับมัธยม</span>
               <div className="relative">
                 <input
                   type="number"
@@ -921,7 +921,7 @@ export function SchoolAcademicManager({
                       secondaryStudents: parseInt(e.target.value) || 0,
                     })
                   }
-                  className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg pl-2.5 pr-7 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-sky-500 disabled:opacity-60"
+                  className="w-full h-10 sm:h-auto bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg pl-2.5 pr-7 py-1.5 text-base sm:text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-sky-500 disabled:opacity-60"
                 />
                 <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 dark:text-slate-500 pointer-events-none">
                   คน
@@ -1005,7 +1005,7 @@ export function SchoolAcademicManager({
                 type="button"
                 onClick={() => handleToggleLock(novSnapshot)}
                 title={novSnapshot?.isLocked ? 'ปลดล็อก' : 'ล็อก'}
-                className={`p-1.5 rounded-lg border transition-colors ${
+                className={`inline-flex items-center justify-center h-9 w-9 sm:h-7 sm:w-7 rounded-lg border transition-colors ${
                   novSnapshot?.isLocked
                     ? 'bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800'
                     : 'bg-slate-50 dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-700'
@@ -1021,17 +1021,17 @@ export function SchoolAcademicManager({
           </div>
 
           {/* Form Rows */}
-          <div className="space-y-2 text-xs">
-            {/* Header row */}
-            <div className="grid grid-cols-3 items-center gap-2 pb-1 text-[11px] font-medium text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800/60">
+          <div className="space-y-3 sm:space-y-2 text-xs">
+            {/* Header row (sm+) */}
+            <div className="hidden sm:grid sm:grid-cols-3 items-center gap-2 pb-1 text-[11px] font-medium text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800/60">
               <span>ระดับการศึกษา</span>
               <span className="text-center">นักเรียน</span>
               <span className="text-center">ห้องเรียน</span>
             </div>
 
             {/* Kindergarten */}
-            <div className="grid grid-cols-3 items-center gap-2">
-              <span className="text-slate-600 dark:text-slate-400">ระดับอนุบาล</span>
+            <div className="grid grid-cols-2 sm:grid-cols-3 items-center gap-2">
+              <span className="col-span-2 sm:col-span-1 text-slate-700 dark:text-slate-300 font-medium sm:font-normal">ระดับอนุบาล</span>
               <div className="relative">
                 <input
                   type="number"
@@ -1045,7 +1045,7 @@ export function SchoolAcademicManager({
                       kindergartenStudents: parseInt(e.target.value) || 0,
                     })
                   }
-                  className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg pl-2.5 pr-7 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-sky-500 disabled:opacity-60"
+                  className="w-full h-10 sm:h-auto bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg pl-2.5 pr-7 py-1.5 text-base sm:text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-sky-500 disabled:opacity-60"
                 />
                 <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 dark:text-slate-500 pointer-events-none">
                   คน
@@ -1064,8 +1064,8 @@ export function SchoolAcademicManager({
             </div>
 
             {/* Primary */}
-            <div className="grid grid-cols-3 items-center gap-2">
-              <span className="text-slate-600 dark:text-slate-400">ระดับประถม</span>
+            <div className="grid grid-cols-2 sm:grid-cols-3 items-center gap-2">
+              <span className="col-span-2 sm:col-span-1 text-slate-700 dark:text-slate-300 font-medium sm:font-normal">ระดับประถม</span>
               <div className="relative">
                 <input
                   type="number"
@@ -1079,7 +1079,7 @@ export function SchoolAcademicManager({
                       primaryStudents: parseInt(e.target.value) || 0,
                     })
                   }
-                  className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg pl-2.5 pr-7 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-sky-500 disabled:opacity-60"
+                  className="w-full h-10 sm:h-auto bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg pl-2.5 pr-7 py-1.5 text-base sm:text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-sky-500 disabled:opacity-60"
                 />
                 <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 dark:text-slate-500 pointer-events-none">
                   คน
@@ -1098,8 +1098,8 @@ export function SchoolAcademicManager({
             </div>
 
             {/* Secondary */}
-            <div className="grid grid-cols-3 items-center gap-2">
-              <span className="text-slate-600 dark:text-slate-400">ระดับมัธยม</span>
+            <div className="grid grid-cols-2 sm:grid-cols-3 items-center gap-2">
+              <span className="col-span-2 sm:col-span-1 text-slate-700 dark:text-slate-300 font-medium sm:font-normal">ระดับมัธยม</span>
               <div className="relative">
                 <input
                   type="number"
@@ -1113,7 +1113,7 @@ export function SchoolAcademicManager({
                       secondaryStudents: parseInt(e.target.value) || 0,
                     })
                   }
-                  className="w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg pl-2.5 pr-7 py-1.5 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-sky-500 disabled:opacity-60"
+                  className="w-full h-10 sm:h-auto bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg pl-2.5 pr-7 py-1.5 text-base sm:text-xs text-slate-900 dark:text-white font-mono focus:outline-none focus:border-sky-500 disabled:opacity-60"
                 />
                 <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 dark:text-slate-500 pointer-events-none">
                   คน

@@ -220,7 +220,7 @@ export const PreferencesFormBody: React.FC<PreferencesFormBodyProps> = ({
           ปรับขนาดความหนาแน่นและมุมมองเริ่มต้นสำหรับหน้าบุคลากรและคณะกรรมการ
         </p>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {VIEW_OPTIONS.map((opt) => {
             const active = preferences.preferred_view === opt.view;
             return (

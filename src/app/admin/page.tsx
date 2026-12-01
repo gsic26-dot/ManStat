@@ -1223,22 +1223,24 @@ export default function AdminPage() {
     <div className="min-h-screen bg-[#f8fafc] dark:bg-[#0b1016] text-slate-900 dark:text-slate-100 flex flex-col selection:bg-sky-500 selection:text-white transition-colors duration-200">
       {/* Top Header */}
       <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#121822]/95 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800/80 transition-colors duration-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border border-slate-200/90 dark:bg-[#121822] dark:hover:bg-slate-800/70 dark:text-slate-300 dark:hover:text-white dark:border-slate-800/80 text-xs font-medium transition-colors duration-200"
+              aria-label="กลับสู่หน้าหลัก"
+              title="กลับสู่หน้าหลัก"
+              className="inline-flex items-center justify-center gap-2 h-10 w-10 sm:h-auto sm:w-auto sm:px-3 sm:py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border border-slate-200/90 dark:bg-[#121822] dark:hover:bg-slate-800/70 dark:text-slate-300 dark:hover:text-white dark:border-slate-800/80 text-xs font-medium transition-colors duration-200 shrink-0"
             >
               <ArrowLeft className="w-4 h-4 shrink-0" />
-              <span>กลับสู่หน้าหลัก</span>
+              <span className="hidden sm:inline">กลับสู่หน้าหลัก</span>
             </Link>
-            <div className="flex items-center gap-2.5 border-l border-slate-200 dark:border-slate-700 pl-3">
+            <div className="flex items-center gap-2 sm:gap-2.5 border-l border-slate-200 dark:border-slate-700 pl-2 sm:pl-3 min-w-0">
               <AppLogoIcon size={26} className="shrink-0" />
-              <span className="font-bold text-base text-slate-900 dark:text-white">ศูนย์ผู้ดูแลระบบ</span>
+              <span className="font-bold text-sm sm:text-base text-slate-900 dark:text-white truncate">ศูนย์ผู้ดูแลระบบ</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <ThemeSwitcher />
             <UserProfileDropdown
               currentUser={currentUser}
@@ -1280,7 +1282,7 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={() => setActiveTab('board')}
-              className={`w-full h-10 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
+              className={`w-full min-w-0 h-10 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
                 activeTab === 'board'
                   ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
@@ -1288,8 +1290,8 @@ export default function AdminPage() {
               title="คณะกรรมการสถานศึกษา"
             >
               <Award className={`w-4 h-4 shrink-0 ${activeTab === 'board' ? 'text-purple-500 dark:text-purple-400' : 'text-slate-400'}`} />
-              <span className="lg:hidden xl:inline">คณะกรรมการสถานศึกษา</span>
-              <span className="hidden lg:inline xl:hidden">คณะกรรมการฯ</span>
+              <span className="lg:hidden xl:inline truncate">คณะกรรมการสถานศึกษา</span>
+              <span className="hidden lg:inline xl:hidden truncate">คณะกรรมการฯ</span>
               <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${
                 activeTab === 'board'
                   ? 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/20'
@@ -1303,7 +1305,7 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={() => setActiveTab('school')}
-              className={`w-full h-10 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
+              className={`w-full min-w-0 h-10 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
                 activeTab === 'school'
                   ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
@@ -1311,14 +1313,14 @@ export default function AdminPage() {
               title="ข้อมูลสถานศึกษา"
             >
               <Building className={`w-4 h-4 shrink-0 ${activeTab === 'school' ? 'text-emerald-500 dark:text-emerald-400' : 'text-slate-400'}`} />
-              <span>ข้อมูลสถานศึกษา</span>
+              <span className="truncate">ข้อมูลสถานศึกษา</span>
             </button>
 
             {/* 4. ปีงบประมาณและวันหยุด */}
             <button
               type="button"
               onClick={() => setActiveTab('fiscal')}
-              className={`w-full h-10 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
+              className={`w-full min-w-0 h-10 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
                 activeTab === 'fiscal'
                   ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
@@ -1326,8 +1328,8 @@ export default function AdminPage() {
               title="ปีงบประมาณและวันหยุด"
             >
               <Calendar className={`w-4 h-4 shrink-0 ${activeTab === 'fiscal' ? 'text-amber-500 dark:text-amber-400' : 'text-slate-400'}`} />
-              <span className="lg:hidden xl:inline">ปีงบประมาณและวันหยุด</span>
-              <span className="hidden lg:inline xl:hidden">ปีงบประมาณ</span>
+              <span className="lg:hidden xl:inline truncate">ปีงบประมาณและวันหยุด</span>
+              <span className="hidden lg:inline xl:hidden truncate">ปีงบประมาณ</span>
               <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${
                 activeTab === 'fiscal'
                   ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/20'
@@ -1551,7 +1553,7 @@ export default function AdminPage() {
                                           <button
                                             type="button"
                                             onClick={() => setResetPasswordTarget(t)}
-                                            className={`p-1.5 rounded-md transition-colors duration-200 cursor-pointer ${
+                                            className={`inline-flex items-center justify-center min-h-10 min-w-10 sm:min-h-0 sm:min-w-0 p-1.5 rounded-md transition-colors duration-200 cursor-pointer ${
                                               t.hasPassword
                                                 ? 'text-slate-400 dark:text-slate-500 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30'
                                                 : 'text-amber-600 dark:text-amber-400 bg-amber-50/70 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-950/60'
@@ -1565,7 +1567,7 @@ export default function AdminPage() {
                                         <button
                                           type="button"
                                           onClick={() => handleOpenEditStaff(t)}
-                                          className="p-1.5 rounded-md text-slate-400 dark:text-slate-500 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors duration-200 cursor-pointer"
+                                          className="inline-flex items-center justify-center min-h-10 min-w-10 sm:min-h-0 sm:min-w-0 p-1.5 rounded-md text-slate-400 dark:text-slate-500 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors duration-200 cursor-pointer"
                                           title="ตั้งค่าและแก้ไขข้อมูลบุคลากร"
                                         >
                                           <Edit className="w-3.5 h-3.5" />
@@ -1573,7 +1575,7 @@ export default function AdminPage() {
                                         <button
                                           type="button"
                                           onClick={() => handleDeleteStaff(t.id)}
-                                          className="p-1.5 rounded-md text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors duration-200"
+                                          className="inline-flex items-center justify-center min-h-10 min-w-10 sm:min-h-0 sm:min-w-0 p-1.5 rounded-md text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors duration-200"
                                           title="ลบข้อมูลบุคลากร"
                                         >
                                           <Trash2 className="w-3.5 h-3.5" />
@@ -1587,7 +1589,7 @@ export default function AdminPage() {
                                             e.stopPropagation();
                                             setExpandedStaffId(isExpanded ? null : t.id);
                                           }}
-                                          className="p-1.5 rounded-md text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors duration-200"
+                                          className="inline-flex items-center justify-center min-h-10 min-w-10 sm:min-h-0 sm:min-w-0 p-1.5 rounded-md text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors duration-200"
                                           title={isExpanded ? 'ย่อรายละเอียด' : 'ขยายรายละเอียด'}
                                           aria-label={isExpanded ? 'ย่อรายละเอียด' : 'ขยายรายละเอียด'}
                                         >
@@ -2334,8 +2336,8 @@ export default function AdminPage() {
                 expandedWidthClass="w-60 sm:w-72"
               />
 
-              <div className="flex items-center gap-2 w-full sm:w-auto">
-                <div className="h-9 p-1 rounded-xl inline-flex items-center gap-0.5 bg-slate-100 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-800 w-full sm:w-auto overflow-x-auto">
+              <div className="flex items-center gap-2 w-full sm:w-auto max-w-full">
+                <div className="h-9 p-1 rounded-xl inline-flex items-center gap-0.5 bg-slate-100 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-800 w-full sm:w-auto max-w-full overflow-x-auto">
                   <button
                     type="button"
                     onClick={() => {
@@ -2471,7 +2473,7 @@ export default function AdminPage() {
                           {/* Expanded Detail Panel */}
                           {isExpanded && (
                             <tr className="bg-slate-50/90 dark:bg-[#0b1016]/90 border-y border-slate-200/90 dark:border-slate-800/80">
-                              <td colSpan={6} className="pl-14 pr-6 py-4">
+                              <td colSpan={6} className="pl-4 sm:pl-14 pr-4 sm:pr-6 py-4">
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
                                   <div>
                                     <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wider mb-1">
@@ -2615,9 +2617,9 @@ export default function AdminPage() {
 
       {/* School Board Modal (Feature-complete legacy GAS restoration) */}
       {isBoardModalOpen && selectedBoardMember && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs my-8 text-slate-800 dark:text-slate-200">
-            <div className="flex items-center justify-between border-b border-slate-200/90 dark:border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-lg w-full max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl text-xs text-slate-800 dark:text-slate-200">
+            <div className="flex items-center justify-between gap-2 px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-slate-200/90 dark:border-slate-800 shrink-0">
               <div className="flex items-center gap-2">
                 <div className="p-2 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
                   <Award className="w-5 h-5 shrink-0" />
@@ -2640,7 +2642,7 @@ export default function AdminPage() {
               </button>
             </div>
 
-            <div className="space-y-3">
+            <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4 space-y-3">
               <div>
                 <label className="block text-slate-700 dark:text-slate-400 font-semibold mb-1">
                   ชื่อ - นามสกุล <span className="text-amber-500">*</span>
@@ -2887,12 +2889,12 @@ export default function AdminPage() {
               )}
             </div>
 
-            <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3.5 border-t border-slate-200/90 dark:border-slate-800 shrink-0">
               {!isNewBoardMember ? (
                 <button
                   type="button"
                   onClick={() => handleDeleteBoardMember(selectedBoardMember.id)}
-                  className="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 font-medium text-xs inline-flex items-center gap-2 transition-colors duration-200"
+                  className="px-3 py-2 sm:py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 font-medium text-xs inline-flex items-center gap-2 transition-colors duration-200"
                 >
                   <Trash2 className="w-3.5 h-3.5 shrink-0" />
                   <span>ลบกรรมการ</span>
@@ -2900,7 +2902,7 @@ export default function AdminPage() {
               ) : (
                 <div />
               )}
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setIsBoardModalOpen(false)}
@@ -2940,7 +2942,7 @@ export default function AdminPage() {
 
       {/* Real-time Toast Notification Overlay */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border text-xs font-medium animate-in slide-in-from-bottom-2 duration-200 bg-white dark:bg-[#121a24] text-slate-900 dark:text-white border-slate-200 dark:border-slate-700">
+        <div className="fixed bottom-6 inset-x-4 sm:inset-x-auto sm:right-6 sm:w-auto sm:max-w-md z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border text-xs font-medium animate-in slide-in-from-bottom-2 duration-200 bg-white dark:bg-[#121a24] text-slate-900 dark:text-white border-slate-200 dark:border-slate-700">
           {toast.type === 'success' ? (
             <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
           ) : toast.type === 'error' ? (

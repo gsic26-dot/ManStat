@@ -135,7 +135,7 @@ export const InactivityGuard: React.FC<InactivityGuardProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md bg-white dark:bg-[#171a21] border border-slate-200/90 dark:border-[#2a475e] rounded-xl shadow-2xl p-6 text-slate-800 dark:text-slate-100 animate-in fade-in zoom-in-95 duration-200">
+      <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto bg-white dark:bg-[#171a21] border border-slate-200/90 dark:border-[#2a475e] rounded-xl shadow-2xl p-5 sm:p-6 text-slate-800 dark:text-slate-100 animate-in fade-in zoom-in-95 duration-200">
         <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 mb-4 pb-3 border-b border-slate-200/80 dark:border-slate-700/60">
           <ShieldAlert className="w-6 h-6 shrink-0" />
           <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">แจ้งเตือนความปลอดภัยของเซสชัน</h3>
