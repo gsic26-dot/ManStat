@@ -87,7 +87,7 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ className = '' }) 
         aria-haspopup="true"
         aria-expanded={isOpen}
         title={`สลับธีม (ปัจจุบัน: ${mode === 'light' ? 'โหมดสว่าง' : mode === 'dark' ? 'โหมดมืด' : 'ปรับอัตโนมัติ'})`}
-        className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border border-slate-200/90 dark:bg-[#121822] dark:hover:bg-slate-800/70 dark:text-slate-300 dark:hover:text-white dark:border-slate-800/80 transition-colors duration-200 focus:outline-none focus:ring-1 focus:ring-sky-500/40"
+        className="inline-flex items-center justify-center h-10 w-10 sm:h-9 sm:w-9 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border border-slate-200/90 dark:bg-[#121822] dark:hover:bg-slate-800/70 dark:text-slate-300 dark:hover:text-white dark:border-slate-800/80 transition-colors duration-200 focus:outline-none focus:ring-1 focus:ring-sky-500/40"
       >
         <CurrentIcon className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
       </button>
@@ -97,7 +97,7 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ className = '' }) 
         <div
           role="menu"
           aria-orientation="vertical"
-          className="absolute right-0 top-full mt-2 w-64 rounded-xl bg-white dark:bg-[#121822] border border-slate-200/90 dark:border-slate-800/80 shadow-xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150"
+          className="absolute right-[-3rem] sm:right-0 top-full mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-xl bg-white dark:bg-[#121822] border border-slate-200/90 dark:border-slate-800/80 shadow-xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150"
         >
           <div className="px-3 py-1.5 border-b border-slate-100 dark:border-slate-800/60 mb-1">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">

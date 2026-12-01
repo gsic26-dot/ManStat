@@ -87,7 +87,9 @@ export const ThaiDatePicker: React.FC<ThaiDatePickerProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
 
-  // Viewport-aware positioning with auto-flip upward when space below < 320px
+  const openWidthRef = useRef<number>(0);
+
+  // Viewport-aware positioning with auto-flip upward when space below < 360px
   const updatePopoverPosition = useCallback(() => {
     if (!containerRef.current || typeof window === 'undefined') return;
     const rect = containerRef.current.getBoundingClientRect();
@@ -96,7 +98,7 @@ export const ThaiDatePicker: React.FC<ThaiDatePickerProps> = ({
     const popoverWidth = Math.min(viewportW >= 640 ? 320 : 288, viewportW - 16);
     const spaceBelow = viewportH - rect.bottom;
     const spaceAbove = rect.top;
-    const flipUp = spaceBelow < 320 && spaceAbove > spaceBelow;
+    const flipUp = spaceBelow < 360 && spaceAbove > spaceBelow;
 
     // Clamp horizontal position inside viewport with 8px margin
     const clampedLeft = Math.max(8, Math.min(rect.left, viewportW - popoverWidth - 8));
@@ -113,7 +115,7 @@ export const ThaiDatePicker: React.FC<ThaiDatePickerProps> = ({
       setPopoverStyle({
         position: 'fixed',
         left: `${clampedLeft}px`,
-        top: `${Math.min(rect.bottom + 8, viewportH - 320)}px`,
+        top: `${Math.max(8, Math.min(rect.bottom + 8, viewportH - 360))}px`,
         width: `${popoverWidth}px`,
         zIndex: 9999,
       });
@@ -145,6 +147,7 @@ export const ThaiDatePicker: React.FC<ThaiDatePickerProps> = ({
   useEffect(() => {
     if (!isOpen) return;
 
+    openWidthRef.current = typeof window !== 'undefined' ? window.innerWidth : 0;
     updatePopoverPosition();
 
     const handlePointerDown = (e: MouseEvent | TouchEvent) => {
@@ -162,13 +165,21 @@ export const ThaiDatePicker: React.FC<ThaiDatePickerProps> = ({
       }
     };
 
+    // Phase 16.1: Ignore height-only resize (mobile keyboard / native select picker); close only on width change
     const handleResize = () => {
-      setIsOpen(false);
+      if (typeof window !== 'undefined' && window.innerWidth !== openWidthRef.current) {
+        setIsOpen(false);
+      } else {
+        updatePopoverPosition();
+      }
     };
 
     const handleScroll = (e: Event) => {
       const target = e.target as Node | null;
       if (target && popoverRef.current?.contains(target)) {
+        return;
+      }
+      if (typeof document !== 'undefined' && popoverRef.current?.contains(document.activeElement)) {
         return;
       }
       setIsOpen(false);
@@ -394,7 +405,7 @@ export const ThaiDatePicker: React.FC<ThaiDatePickerProps> = ({
             style={popoverStyle}
             onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
-            className="p-3.5 bg-white dark:bg-[#121822] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl animate-in fade-in zoom-in-95 duration-150"
+            className="p-3.5 bg-white dark:bg-[#121822] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl animate-in fade-in zoom-in-95 duration-150 max-h-[calc(100dvh-16px)] overflow-y-auto max-w-[calc(100vw-16px)]"
           >
           {/* Header: Month & Year Selector in Buddhist Era */}
           <div className="flex items-center justify-between gap-1 pb-3 mb-2 border-b border-slate-100 dark:border-slate-800">
@@ -412,7 +423,7 @@ export const ThaiDatePicker: React.FC<ThaiDatePickerProps> = ({
               <select
                 value={viewMonth}
                 onChange={(e) => setViewMonth(parseInt(e.target.value, 10))}
-                className="h-8 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-[#0e141c] border border-slate-200/80 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer"
+                className="h-9 sm:h-8 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-[#0e141c] border border-slate-200/80 dark:border-slate-700 text-base sm:text-xs font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer"
               >
                 {THAI_MONTHS.map((name, idx) => (
                   <option key={name} value={idx}>
@@ -425,7 +436,7 @@ export const ThaiDatePicker: React.FC<ThaiDatePickerProps> = ({
               <select
                 value={viewYearCE}
                 onChange={(e) => setViewYearCE(parseInt(e.target.value, 10))}
-                className="h-8 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-[#0e141c] border border-slate-200/80 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer"
+                className="h-9 sm:h-8 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-[#0e141c] border border-slate-200/80 dark:border-slate-700 text-base sm:text-xs font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer"
               >
                 {yearOptions.map(({ ce, be }) => (
                   <option key={ce} value={ce}>
@@ -476,7 +487,7 @@ export const ThaiDatePicker: React.FC<ThaiDatePickerProps> = ({
                   type="button"
                   disabled={item.disabled}
                   onClick={() => handleSelectDay(item.dateStr)}
-                  className={`h-8 rounded-lg text-xs font-medium flex items-center justify-center transition-all ${cellStyle} ${
+                  className={`h-10 sm:h-8 rounded-lg text-xs font-medium flex items-center justify-center transition-all ${cellStyle} ${
                     item.disabled ? 'opacity-30 cursor-not-allowed hover:bg-transparent' : 'cursor-pointer'
                   }`}
                   title={formatThaiDateDisplay(item.dateStr, 'full')}

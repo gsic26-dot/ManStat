@@ -268,7 +268,7 @@ export const UserProfileDropdown: React.FC<UserProfileDropdownProps> = ({
         <div
           role="menu"
           aria-orientation="vertical"
-          className="absolute right-0 top-full mt-2 w-80 rounded-2xl bg-white dark:bg-[#121822] border border-slate-200/90 dark:border-slate-800/80 shadow-2xl p-2.5 z-50 animate-in fade-in zoom-in-95 duration-150 text-slate-800 dark:text-slate-200"
+          className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl bg-white dark:bg-[#121822] border border-slate-200/90 dark:border-slate-800/80 shadow-2xl p-2.5 z-50 animate-in fade-in zoom-in-95 duration-150 text-slate-800 dark:text-slate-200"
         >
           {/* User Header Profile Card */}
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b1016] border border-slate-200/80 dark:border-slate-800/80 mb-2">

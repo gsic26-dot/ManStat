@@ -31,7 +31,7 @@ export const FilterToggleButton: React.FC<FilterToggleButtonProps> = ({
   title = 'ตัวกรองข้อมูล',
   className = '',
 }) => {
-  const squareClass = size === 'md' ? 'h-10 w-10' : 'h-9 w-9';
+  const squareClass = size === 'md' ? 'h-10 w-10' : 'h-10 w-10 sm:h-9 sm:w-9';
   const isActive = isOpen || activeCount > 0;
 
   return (

@@ -4,7 +4,7 @@ import { AppLogoIcon } from '@/components/brand/AppLogo';
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#0b1016] flex flex-col items-center justify-center p-4 text-center selection:bg-sky-500 selection:text-white transition-colors duration-200">
+    <div className="min-h-dvh bg-[#f8fafc] dark:bg-[#0b1016] flex flex-col items-center justify-center p-4 text-center selection:bg-sky-500 selection:text-white transition-colors duration-200">
       <div className="mb-4 drop-shadow-lg">
         <AppLogoIcon size={56} />
       </div>

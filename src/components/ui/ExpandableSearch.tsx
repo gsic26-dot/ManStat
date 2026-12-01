@@ -33,7 +33,7 @@ export const ExpandableSearch: React.FC<ExpandableSearchProps> = ({
   placeholder = 'ค้นหา...',
   ariaLabel,
   size = 'sm',
-  expandedWidthClass = 'w-56 sm:w-64',
+  expandedWidthClass = 'w-full sm:w-64',
   className = '',
 }) => {
   const effectiveLabel = ariaLabel || placeholder || 'ค้นหา';
@@ -49,8 +49,8 @@ export const ExpandableSearch: React.FC<ExpandableSearchProps> = ({
     }
   }, [isExpanded]);
 
-  const heightClass = size === 'md' ? 'h-10' : 'h-9';
-  const squareClass = size === 'md' ? 'h-10 w-10' : 'h-9 w-9';
+  const heightClass = size === 'md' ? 'h-10' : 'h-10 sm:h-9';
+  const squareClass = size === 'md' ? 'h-10 w-10' : 'h-10 w-10 sm:h-9 sm:w-9';
 
   const handleExpand = () => {
     setIsExpanded(true);
@@ -98,7 +98,7 @@ export const ExpandableSearch: React.FC<ExpandableSearchProps> = ({
 
   return (
     <div
-      className={`relative inline-flex items-center ${heightClass} ${expandedWidthClass} max-w-full bg-slate-50 dark:bg-[#101822] border border-sky-500/70 dark:border-sky-500/60 rounded-lg transition-all duration-200 shadow-xs shrink-0 ${className}`}
+      className={`relative inline-flex items-center ${heightClass} ${expandedWidthClass} min-w-0 max-w-full bg-slate-50 dark:bg-[#101822] border border-sky-500/70 dark:border-sky-500/60 rounded-lg transition-all duration-200 shadow-xs sm:shrink-0 ${className}`}
     >
       <Search className="w-3.5 h-3.5 absolute left-3 text-sky-500 dark:text-sky-400 pointer-events-none shrink-0" />
       <input
@@ -110,7 +110,7 @@ export const ExpandableSearch: React.FC<ExpandableSearchProps> = ({
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
         aria-label={effectiveLabel}
-        className="w-full h-full bg-transparent pl-8 pr-8 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
+        className="w-full h-full bg-transparent pl-8 pr-9 sm:pr-8 text-base sm:text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
       />
       <button
         type="button"
@@ -118,7 +118,7 @@ export const ExpandableSearch: React.FC<ExpandableSearchProps> = ({
         onClick={handleClearAndCollapse}
         title="ล้างคำค้นและพับเก็บ"
         aria-label="ล้างคำค้นและพับเก็บ"
-        className="absolute right-1.5 p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+        className="absolute right-1 inline-flex items-center justify-center h-8 w-8 sm:h-6 sm:w-6 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors cursor-pointer"
       >
         <X className="w-3.5 h-3.5 shrink-0" />
       </button>

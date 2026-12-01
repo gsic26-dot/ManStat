@@ -155,6 +155,16 @@ export default function DashboardPage() {
     }
   }, [syncStatus, systemConfig.defaultLandingView]);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
+
+  // Phase 16.1: Lock background body scroll while mobile drawer is open
+  useEffect(() => {
+    if (!isMobileMenuOpen || typeof document === 'undefined') return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isMobileMenuOpen]);
   const [isLegalModalOpen, setIsLegalModalOpen] = useState<boolean>(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState<boolean>(false);
   // Default to safe 'teacher' role - NEVER default to superuser
@@ -402,17 +412,18 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#0b1016] text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200">
+    <div className="min-h-dvh bg-[#f8fafc] dark:bg-[#0b1016] text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200">
       {/* Top Header */}
       <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#121822]/95 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800/80 print:hidden transition-colors duration-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
           {/* Logo & Mobile Menu Trigger */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/50 transition-colors duration-200 focus:outline-none"
+              className="lg:hidden inline-flex items-center justify-center h-10 w-10 sm:h-9 sm:w-9 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/50 transition-colors duration-200 focus:outline-none shrink-0"
               title="เปิดเมนูนำทาง"
+              aria-label="เปิดเมนูนำทาง"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -420,13 +431,13 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => handleSelectView('dashboard')}
-              className="flex items-center gap-3 text-left focus:outline-none group"
+              className="flex items-center gap-2 sm:gap-3 text-left focus:outline-none group min-w-0 flex-1"
               title={`${schoolInfo.schoolName}${schoolInfo.affiliation ? ` · ${schoolInfo.affiliation}` : ''}`}
             >
               <AppLogoIcon size={38} className="shrink-0 transition-transform group-hover:scale-105" />
-              <div>
+              <div className="min-w-0 flex-1">
                 <span className="font-bold text-base tracking-tight text-slate-900 dark:text-white block leading-tight">ManStat</span>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[200px] sm:max-w-xs md:max-w-md lg:max-w-lg mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-full sm:max-w-xs md:max-w-md lg:max-w-lg mt-0.5">
                   <span>{schoolInfo.schoolName}</span>
                   {schoolInfo.affiliation && (
                     <span className="hidden md:inline text-slate-400 dark:text-slate-500 font-normal"> · {schoolInfo.affiliation}</span>
@@ -437,7 +448,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Right Action Tools */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {/* Compact 3-Mode Theme Switcher (Popover) */}
             <ThemeSwitcher />
 
@@ -445,7 +456,7 @@ export default function DashboardPage() {
             {isAdminRole(currentRole) && (
               <Link
                 href="/admin"
-                className="inline-flex items-center justify-center p-2 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border border-slate-200/90 dark:bg-[#121822] dark:hover:bg-slate-800/70 dark:text-slate-300 dark:hover:text-white dark:border-slate-800/80 transition-colors duration-200 cursor-pointer shadow-sm"
+                className="inline-flex items-center justify-center h-10 w-10 sm:h-9 sm:w-9 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border border-slate-200/90 dark:bg-[#121822] dark:hover:bg-slate-800/70 dark:text-slate-300 dark:hover:text-white dark:border-slate-800/80 transition-colors duration-200 cursor-pointer shadow-sm shrink-0"
                 title="ศูนย์ผู้ดูแลระบบ"
                 aria-label="ศูนย์ผู้ดูแลระบบ"
               >
@@ -466,7 +477,7 @@ export default function DashboardPage() {
       </header>
 
       {/* Main Layout Container (Sidebar + Content) */}
-      <div className="flex-1 flex w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 gap-6 print:max-w-none print:p-0 print:m-0 print:w-full print:block">
+      <div className="flex-1 flex w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:py-6 gap-6 print:max-w-none print:p-0 print:m-0 print:w-full print:block">
         {/* Left Navigation Sidebar (Desktop) */}
         <aside className="hidden lg:block w-64 shrink-0 print:hidden">
           <div className="bg-white dark:bg-[#121822] rounded-xl border border-slate-200/90 dark:border-slate-800/80 p-2.5 sticky top-20 flex flex-col justify-between shadow-sm dark:shadow-xl transition-colors duration-200">
@@ -806,7 +817,7 @@ export default function DashboardPage() {
               className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm"
               onClick={() => setIsMobileMenuOpen(false)}
             />
-            <div className="relative w-72 max-w-[80vw] bg-white dark:bg-[#121822] border-r border-slate-200/90 dark:border-slate-800/80 p-5 overflow-y-auto z-10 space-y-4 shadow-xl transition-colors duration-200">
+            <div className="relative w-72 max-w-[80vw] bg-white dark:bg-[#121822] border-r border-slate-200/90 dark:border-slate-800/80 p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] overflow-y-auto z-10 space-y-4 shadow-xl transition-colors duration-200">
               <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
                 <div className="flex items-center gap-2.5">
                   <AppLogoIcon size={28} className="shrink-0" />
@@ -815,7 +826,8 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/50 transition-colors duration-200"
+                  className="inline-flex items-center justify-center h-10 w-10 sm:h-9 sm:w-9 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/50 transition-colors duration-200 shrink-0"
+                  aria-label="ปิดเมนูนำทาง"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -831,7 +843,7 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={() => handleSelectView('dashboard')}
-                    className={`w-full text-left px-3 py-2 rounded-md flex items-center gap-2 ${
+                    className={`w-full text-left px-3 py-2.5 min-h-[40px] rounded-md flex items-center gap-2 ${
                       activeView === 'dashboard'
                         ? 'bg-sky-50 text-sky-900 font-semibold dark:bg-slate-800 dark:text-white'
                         : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200'
@@ -1153,12 +1165,12 @@ export default function DashboardPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2.5 sm:gap-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0">
-                  <div className="inline-flex items-center gap-2 bg-slate-100 dark:bg-[#121822] px-3.5 py-1.5 rounded-lg border border-slate-200/90 dark:border-slate-800/80 whitespace-nowrap shrink-0 shadow-sm">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-slate-500 dark:text-slate-400">
+                  <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 bg-slate-100 dark:bg-[#121822] px-3.5 py-1.5 rounded-lg border border-slate-200/90 dark:border-slate-800/80 max-w-full shadow-sm">
                     <Calendar className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
-                    <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300 inline-block whitespace-nowrap shrink-0">{currentDateThai}</span>
+                    <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300 inline-block whitespace-nowrap">{currentDateThai}</span>
                     <span className="text-slate-300 dark:text-slate-600 select-none shrink-0">|</span>
-                    <span className="font-mono tabular-nums text-sky-600 dark:text-sky-400 font-medium inline-block whitespace-nowrap shrink-0">
+                    <span className="font-mono tabular-nums text-sky-600 dark:text-sky-400 font-medium inline-block whitespace-nowrap">
                       ปีงบฯ {fiscalYearBE} · รอบที่ {currentRound}
                     </span>
                   </div>
@@ -1380,7 +1392,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Mobile Bottom Navigation Bar */}
-      <nav className="lg:hidden sticky bottom-0 z-40 bg-white dark:bg-[#121822] border-t border-slate-200/90 dark:border-slate-800/80 px-2 py-1.5 flex items-center justify-around text-[10px] print:hidden transition-colors duration-200">
+      <nav className="lg:hidden sticky bottom-0 z-40 bg-white dark:bg-[#121822] border-t border-slate-200/90 dark:border-slate-800/80 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] flex items-center justify-around text-[10px] print:hidden transition-colors duration-200">
         <button
           type="button"
           onClick={() => handleSelectView('dashboard')}
@@ -1439,7 +1451,7 @@ export default function DashboardPage() {
 
       {/* Realtime Toasts Floating Overlay */}
       {toasts.length > 0 && (
-        <div className="fixed bottom-16 lg:bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full print:hidden">
+        <div className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-5 inset-x-4 sm:inset-x-auto sm:right-5 sm:w-auto sm:max-w-md z-50 flex flex-col gap-2 print:hidden">
           {toasts.map((toast) => (
             <div
               key={toast.id}

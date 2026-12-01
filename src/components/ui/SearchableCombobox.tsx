@@ -56,6 +56,7 @@ export const SearchableCombobox: React.FC<SearchableComboboxProps> = ({
   const triggerRef = useRef<HTMLDivElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const openWidthRef = useRef<number>(0);
 
   const updatePosition = useCallback(() => {
     if (!triggerRef.current || typeof window === 'undefined') return;
@@ -80,7 +81,7 @@ export const SearchableCombobox: React.FC<SearchableComboboxProps> = ({
       setPopoverStyle({
         position: 'fixed',
         left: `${clampedLeft}px`,
-        top: `${Math.min(rect.bottom + 6, viewportH - 280)}px`,
+        top: `${Math.max(8, Math.min(rect.bottom + 6, viewportH - 280))}px`,
         width: `${popoverWidth}px`,
         zIndex: 9999,
       });
@@ -93,6 +94,7 @@ export const SearchableCombobox: React.FC<SearchableComboboxProps> = ({
       return;
     }
 
+    openWidthRef.current = typeof window !== 'undefined' ? window.innerWidth : 0;
     updatePosition();
     const timer = setTimeout(() => {
       inputRef.current?.focus();
@@ -111,11 +113,19 @@ export const SearchableCombobox: React.FC<SearchableComboboxProps> = ({
       }
     };
 
-    const handleResize = () => setIsOpen(false);
+    // Phase 16.1: Ignore height-only resize (mobile virtual keyboard); close only on width/orientation change
+    const handleResize = () => {
+      if (typeof window !== 'undefined' && window.innerWidth !== openWidthRef.current) {
+        setIsOpen(false);
+      } else {
+        updatePosition();
+      }
+    };
 
     const handleScroll = (e: Event) => {
       const target = e.target as Node | null;
       if (target && popoverRef.current?.contains(target)) return;
+      if (typeof document !== 'undefined' && popoverRef.current?.contains(document.activeElement)) return;
       setIsOpen(false);
     };
 
@@ -238,7 +248,7 @@ export const SearchableCombobox: React.FC<SearchableComboboxProps> = ({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={searchPlaceholder}
-                  className="w-full h-8 pl-8 pr-2.5 rounded-lg bg-white dark:bg-[#16212e] border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-sky-500"
+                  className="w-full h-9 sm:h-8 pl-8 pr-2.5 rounded-lg bg-white dark:bg-[#16212e] border border-slate-200 dark:border-slate-700 text-base sm:text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-sky-500"
                 />
               </div>
             </div>

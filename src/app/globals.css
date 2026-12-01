@@ -73,8 +73,8 @@
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    min-height: 100vh;
-    overflow-x: hidden;
+    min-height: 100dvh;
+    overflow-x: clip;
   }
 
   .dark body {
@@ -227,6 +227,15 @@ input::-ms-clear {
   html[data-compact='true'] table thead th {
     padding-top: 0.45rem !important;
     padding-bottom: 0.45rem !important;
+  }
+}
+
+/* Phase 16.1: Screen-only mobile iOS Safari anti-zoom guardrail (< 640px) */
+@media screen and (max-width: 639px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px;
   }
 }
 

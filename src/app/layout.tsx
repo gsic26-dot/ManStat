@@ -1,8 +1,14 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { InactivityGuard } from '@/components/security/InactivityGuard';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { UserSettingsProvider } from '@/context/UserSettingsContext';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
 
 export const metadata: Metadata = {
   title: 'ManStat | ระบบบริหารงานบุคคลโรงเรียนชุมชนบ้านตะขบ',
@@ -61,7 +67,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="bg-[#f8fafc] text-slate-900 dark:bg-[#0b1016] dark:text-slate-100 min-h-screen antialiased selection:bg-sky-500 selection:text-white transition-colors duration-200">
+      <body className="bg-[#f8fafc] text-slate-900 dark:bg-[#0b1016] dark:text-slate-100 min-h-dvh antialiased selection:bg-sky-500 selection:text-white transition-colors duration-200">
         <ThemeProvider>
           <UserSettingsProvider>
             {/* Session Inactivity Guard (44 min alert, 45 min auto-logout) */}

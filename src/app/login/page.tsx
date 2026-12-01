@@ -153,7 +153,7 @@ export default function LoginPage() {
               onChange={(e) => setUsername(e.target.value)}
               required
               placeholder="ชื่อผู้ใช้"
-              className="h-11 w-full rounded-lg bg-white dark:bg-white/[0.04] border border-slate-300 dark:border-white/10 px-3.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-sky-500 dark:focus:border-sky-400/60 focus:bg-white dark:focus:bg-white/[0.06] focus:outline-none shadow-xs dark:shadow-none transition-colors"
+              className="h-11 w-full rounded-lg bg-white dark:bg-white/[0.04] border border-slate-300 dark:border-white/10 px-3.5 text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:border-sky-500 dark:focus:border-sky-400/60 focus:bg-white dark:focus:bg-white/[0.06] focus:outline-none shadow-xs dark:shadow-none transition-colors"
             />
           </div>
 
@@ -172,7 +172,7 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 placeholder="รหัสผ่าน"
-                className="flex-1 min-w-0 h-full bg-transparent pl-3.5 pr-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none"
+                className="flex-1 min-w-0 h-full bg-transparent pl-3.5 pr-2 text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none"
               />
               <button
                 type="button"
@@ -188,7 +188,7 @@ export default function LoginPage() {
 
           {/* Remember Me Checkbox */}
           <div className="flex items-center justify-between pt-0.5">
-            <label htmlFor="rememberMe" className="inline-flex items-center gap-2 cursor-pointer select-none">
+            <label htmlFor="rememberMe" className="inline-flex items-center gap-2 py-2 cursor-pointer select-none">
               <input
                 id="rememberMe"
                 name="rememberMe"
