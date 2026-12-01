@@ -390,7 +390,7 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
         <div className="lg:col-span-2">
           <form
             onSubmit={handleSubmit}
-            className="bg-white dark:bg-[#111822] p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 space-y-5 transition-colors duration-200"
+            className="bg-white dark:bg-[#111822] p-4 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 space-y-5 transition-colors duration-200"
           >
             {/* Regulatory Notice */}
             <div className="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 p-4 rounded-xl flex items-start gap-3">
@@ -413,7 +413,7 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
                 <select
                   value={selectedTeacherId}
                   onChange={(e) => setSelectedTeacherId(e.target.value)}
-                  className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl pl-10 pr-3.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all cursor-pointer"
+                  className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl pl-10 pr-3.5 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all cursor-pointer"
                 >
                   {teachersList.length === 0 ? (
                     <option value="" disabled>-- ยังไม่มีข้อมูลบุคลากรในระบบ --</option>
@@ -440,7 +440,7 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
               <select
                 value={leaveType}
                 onChange={(e) => setLeaveType(e.target.value as LeaveType)}
-                className="w-full h-11 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all cursor-pointer font-medium"
+                className="w-full h-11 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all cursor-pointer font-medium"
               >
                 <optgroup label="กลุ่มที่ 1: การลาตามระเบียบ 2555 (11 ประเภท)">
                   {MASTER_LEAVE_TYPES.filter((t) => t.category === 'statutory').map((lt) => (
@@ -494,7 +494,7 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
                       type="time"
                       value={startTime}
                       onChange={(e) => setStartTime(e.target.value)}
-                      className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 font-mono"
+                      className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 font-mono"
                     />
                   </div>
                   <div>
@@ -505,14 +505,14 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
                       type="time"
                       value={endTime}
                       onChange={(e) => setEndTime(e.target.value)}
-                      className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 font-mono"
+                      className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 font-mono"
                     />
                   </div>
                 </div>
 
                 {/* Calculated Hours Banner */}
                 <div
-                  className={`p-3.5 rounded-xl border flex items-center justify-between ${
+                  className={`p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${
                     isExitHoursExceeded
                       ? 'bg-rose-50 dark:bg-rose-500/10 border-rose-300 dark:border-rose-500/40 text-rose-700 dark:text-rose-300'
                       : 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
@@ -550,7 +550,7 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
                       onChange={(e) => setDestination(e.target.value)}
                       required
                       placeholder="เช่น ธนาคาร, ที่ว่าการอำเภอ..."
-                      className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl pl-10 pr-3.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
+                      className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl pl-10 pr-3.5 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
                     />
                   </div>
                 </div>
@@ -565,17 +565,17 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
                     onChange={(e) => setReason(e.target.value)}
                     required
                     placeholder="ระบุธุระจำเป็น..."
-                    className="w-full bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
+                    className="w-full bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700 rounded-xl p-2.5 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
                   />
                 </div>
 
                 {/* Workload Section */}
                 <div className="bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl p-4 space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-slate-900 dark:text-white">
                       ภาระงานสอน
                     </span>
-                    <div className="flex items-center gap-4 text-xs">
+                    <div className="flex flex-wrap items-center gap-4 text-xs">
                       <label className="inline-flex items-center gap-1.5 cursor-pointer">
                         <input
                           type="radio"
@@ -611,21 +611,21 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
                             placeholder="ชั้น"
                             value={wl.cls}
                             onChange={(e) => handleUpdateWorkloadRow(idx, 'cls', e.target.value)}
-                            className="h-8 bg-slate-50 dark:bg-[#16202c] border border-slate-200 dark:border-slate-700 rounded px-2"
+                            className="h-10 sm:h-8 bg-slate-50 dark:bg-[#16202c] border border-slate-200 dark:border-slate-700 rounded px-2 text-base sm:text-xs"
                           />
                           <input
                             type="text"
                             placeholder="คาบที่"
                             value={wl.period}
                             onChange={(e) => handleUpdateWorkloadRow(idx, 'period', e.target.value)}
-                            className="h-8 bg-slate-50 dark:bg-[#16202c] border border-slate-200 dark:border-slate-700 rounded px-2"
+                            className="h-10 sm:h-8 bg-slate-50 dark:bg-[#16202c] border border-slate-200 dark:border-slate-700 rounded px-2 text-base sm:text-xs"
                           />
                           <input
                             type="text"
                             placeholder="งานที่มอบหมาย"
                             value={wl.task}
                             onChange={(e) => handleUpdateWorkloadRow(idx, 'task', e.target.value)}
-                            className="h-8 bg-slate-50 dark:bg-[#16202c] border border-slate-200 dark:border-slate-700 rounded px-2"
+                            className="h-10 sm:h-8 bg-slate-50 dark:bg-[#16202c] border border-slate-200 dark:border-slate-700 rounded px-2 text-base sm:text-xs"
                           />
                           <div className="flex items-center gap-1">
                             <input
@@ -633,7 +633,7 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
                               placeholder="ผู้สอนแทน"
                               value={wl.sub}
                               onChange={(e) => handleUpdateWorkloadRow(idx, 'sub', e.target.value)}
-                              className="h-8 flex-1 bg-slate-50 dark:bg-[#16202c] border border-slate-200 dark:border-slate-700 rounded px-2"
+                              className="h-10 sm:h-8 flex-1 bg-slate-50 dark:bg-[#16202c] border border-slate-200 dark:border-slate-700 rounded px-2 text-base sm:text-xs"
                             />
                             {workloads.length > 1 && (
                               <button
@@ -666,7 +666,7 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
             {/* =============================================================== */}
             {isMission && (
               <div className="space-y-4 pt-1 border-t border-slate-200/80 dark:border-slate-800">
-                <div className="flex items-center gap-4 bg-slate-50 dark:bg-[#16202c] p-3 rounded-xl border border-slate-200/90 dark:border-slate-700/80 text-xs">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-slate-50 dark:bg-[#16202c] p-3 rounded-xl border border-slate-200/90 dark:border-slate-700/80 text-xs">
                   <span className="font-semibold text-slate-700 dark:text-slate-300">รูปแบบ:</span>
                   <label className="inline-flex items-center gap-1.5 cursor-pointer">
                     <input
@@ -737,7 +737,7 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
                         type="time"
                         value={startTime}
                         onChange={(e) => setStartTime(e.target.value)}
-                        className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3 text-xs text-slate-900 dark:text-white font-mono"
+                        className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3 text-base sm:text-xs text-slate-900 dark:text-white font-mono"
                       />
                     </div>
                     <div>
@@ -748,13 +748,13 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
                         type="time"
                         value={endTime}
                         onChange={(e) => setEndTime(e.target.value)}
-                        className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3 text-xs text-slate-900 dark:text-white font-mono"
+                        className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3 text-base sm:text-xs text-slate-900 dark:text-white font-mono"
                       />
                     </div>
                   </div>
                 )}
 
-                <div className="bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 p-3 rounded-xl flex items-center justify-between text-xs text-sky-700 dark:text-sky-300">
+                <div className="bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 p-3 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-sky-700 dark:text-sky-300">
                   <div className="flex items-center gap-2">
                     <Info className="w-4 h-4 shrink-0" />
                     <span>ไปราชการคิดวันลา = 0 วันทำการ (ไม่จำกัดเพดาน 3 ชั่วโมง)</span>
@@ -772,7 +772,7 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
                     onChange={(e) => setDestination(e.target.value)}
                     required
                     placeholder="เช่น สพป.นครราชสีมา เขต 3..."
-                    className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
+                    className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
                   />
                 </div>
 
@@ -786,7 +786,7 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
                     onChange={(e) => setReason(e.target.value)}
                     required
                     placeholder="ระบุภารกิจไปราชการ..."
-                    className="w-full bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
+                    className="w-full bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700 rounded-xl p-2.5 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
                   />
                 </div>
 
@@ -799,7 +799,7 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
                     value={officialOrderNo}
                     onChange={(e) => setOfficialOrderNo(e.target.value)}
                     placeholder="เช่น ศธ 04052/ว123"
-                    className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
+                    className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
                   />
                 </div>
               </div>
@@ -902,7 +902,7 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
                       value={medicalCertNo}
                       onChange={(e) => setMedicalCertNo(e.target.value)}
                       placeholder="เช่น รพ.ปักธงชัย เล่ม 12 เลขที่ 450"
-                      className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
+                      className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
                     />
                   </div>
                 </div>
@@ -917,7 +917,7 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                     placeholder="ระบุอาการเจ็บป่วย หรือธุระจำเป็น..."
-                    className="w-full bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700 rounded-xl p-3 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500"
+                    className="w-full bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700 rounded-xl p-3 text-base sm:text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500"
                   />
                 </div>
 
@@ -931,7 +931,7 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
                     value={retroReason}
                     onChange={(e) => setRetroReason(e.target.value)}
                     placeholder="เช่น เกิดอุบัติเหตุกะทันหันขณะเดินทาง, อาการป่วยรุนแรงต้องเข้ารับการรักษาฉุกเฉิน..."
-                    className="w-full bg-amber-50/50 dark:bg-[#16202c] border border-amber-300 dark:border-amber-500/40 rounded-xl p-3 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-amber-50/50 dark:bg-[#16202c] border border-amber-300 dark:border-amber-500/40 rounded-xl p-3 text-base sm:text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
                   />
                 </div>
               </div>
@@ -945,7 +945,7 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
               <select
                 value={substituteTeacher}
                 onChange={(e) => setSubstituteTeacher(e.target.value)}
-                className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700 rounded-xl px-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
+                className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700 rounded-xl px-3 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
               >
                 {teachersList.map((t) => (
                   <option key={t.id} value={formatStaffName(t)}>
@@ -968,7 +968,7 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
               <button
                 type="submit"
                 disabled={isSubmitted || isExitHoursExceeded}
-                className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-medium text-white transition-all shadow-sm ${
+                className={`w-full sm:w-auto min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-medium text-white transition-all shadow-sm ${
                   isExitHoursExceeded
                     ? 'bg-slate-400 cursor-not-allowed opacity-60'
                     : 'bg-sky-600 hover:bg-sky-500 cursor-pointer active:scale-[0.98]'
@@ -990,8 +990,8 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
           </form>
         </div>
 
-        {/* Right Info Column: Teacher Current Leave Quota */}
-        <div className="space-y-4">
+        {/* Right Info Column: Teacher Current Leave Quota (shown above form on mobile) */}
+        <div className="space-y-4 order-first lg:order-none">
           <div className="bg-white dark:bg-[#111822] p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 transition-colors duration-200">
             <h3 className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-3">
               ข้อมูลสถิติวันลาปัจจุบันของผู้ขอ

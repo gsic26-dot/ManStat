@@ -446,7 +446,7 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-[#121822] p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 shadow-sm max-w-2xl mx-auto text-slate-800 dark:text-slate-200 transition-colors duration-200">
+    <div className="bg-white dark:bg-[#121822] p-4 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 shadow-sm max-w-2xl mx-auto text-slate-800 dark:text-slate-200 transition-colors duration-200">
       {/* Header */}
       <div className="flex items-center justify-between pb-4 mb-6 border-b border-slate-200/90 dark:border-slate-700/80">
         <div className="flex items-center gap-2">
@@ -503,7 +503,7 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
             <select
               value={leaveType}
               onChange={(e) => setLeaveType(e.target.value as LeaveType)}
-              className="w-full h-11 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all cursor-pointer font-medium"
+              className="w-full h-11 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-base sm:text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all cursor-pointer font-medium"
             >
               <optgroup label="การลาตามระเบียบสำนักนายกรัฐมนตรี พ.ศ. 2555">
                 {MASTER_LEAVE_TYPES.filter((t) => t.category === 'statutory').map((lt) => (
@@ -569,7 +569,7 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
                     type="time"
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 font-mono transition-all"
+                    className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-base sm:text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 font-mono transition-all"
                   />
                 </div>
 
@@ -581,14 +581,14 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
                     type="time"
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 font-mono transition-all"
+                    className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-base sm:text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 font-mono transition-all"
                   />
                 </div>
               </div>
 
               {/* Calculated Hours Banner */}
               <div
-                className={`p-3.5 rounded-xl border flex items-center justify-between transition-colors ${
+                className={`p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 transition-colors ${
                   isExitHoursExceeded
                     ? 'bg-rose-50 dark:bg-rose-500/10 border-rose-300 dark:border-rose-500/40 text-rose-700 dark:text-rose-300'
                     : 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
@@ -634,7 +634,7 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
                     onChange={(e) => setDestination(e.target.value)}
                     required
                     placeholder="เช่น ธนาคารกรุงไทย สาขาปักธงชัย, ที่ว่าการอำเภอปักธงชัย..."
-                    className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl pl-10 pr-3.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all"
+                    className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl pl-10 pr-3.5 text-base sm:text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all"
                   />
                 </div>
               </div>
@@ -650,17 +650,17 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
                   rows={2}
                   required
                   placeholder="ระบุธุระจำเป็น เช่น ไปติดต่อทำธุรกรรมทางการเงินส่วนตัว, ต่ออายุบัตรประจำตัวประชาชน..."
-                  className="w-full bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl p-2.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500"
+                  className="w-full bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl p-2.5 text-base sm:text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500"
                 />
               </div>
 
               {/* Teaching Workload Section */}
               <div className="bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl p-4 space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-slate-900 dark:text-white">
                     ภาระงานสอนในช่วงเวลาที่ขออนุญาต
                   </span>
-                  <div className="flex items-center gap-4 text-xs">
+                  <div className="flex flex-wrap items-center gap-4 text-xs">
                     <label className="inline-flex items-center gap-1.5 cursor-pointer">
                       <input
                         type="radio"
@@ -703,21 +703,21 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
                           placeholder="ชั้น (เช่น ป.4/1)"
                           value={wl.cls}
                           onChange={(e) => handleUpdateWorkloadRow(idx, 'cls', e.target.value)}
-                          className="h-8 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700 rounded-md px-2 text-xs"
+                          className="h-10 sm:h-8 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700 rounded-md px-2 text-base sm:text-xs"
                         />
                         <input
                           type="text"
                           placeholder="คาบที่ (เช่น คาบ 2)"
                           value={wl.period}
                           onChange={(e) => handleUpdateWorkloadRow(idx, 'period', e.target.value)}
-                          className="h-8 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700 rounded-md px-2 text-xs"
+                          className="h-10 sm:h-8 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700 rounded-md px-2 text-base sm:text-xs"
                         />
                         <input
                           type="text"
                           placeholder="งานที่มอบหมาย"
                           value={wl.task}
                           onChange={(e) => handleUpdateWorkloadRow(idx, 'task', e.target.value)}
-                          className="h-8 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700 rounded-md px-2 text-xs"
+                          className="h-10 sm:h-8 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700 rounded-md px-2 text-base sm:text-xs"
                         />
                         <div className="flex items-center gap-1.5">
                           <input
@@ -725,7 +725,7 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
                             placeholder="ผู้สอนแทน"
                             value={wl.sub}
                             onChange={(e) => handleUpdateWorkloadRow(idx, 'sub', e.target.value)}
-                            className="h-8 flex-1 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700 rounded-md px-2 text-xs"
+                            className="h-10 sm:h-8 flex-1 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700 rounded-md px-2 text-base sm:text-xs"
                           />
                           {workloads.length > 1 && (
                             <button
@@ -760,7 +760,7 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
           {isMission && (
             <div className="space-y-4 pt-1">
               {/* Mission Mode Switcher */}
-              <div className="flex items-center gap-4 bg-slate-50 dark:bg-[#101822] p-3 rounded-xl border border-slate-200/90 dark:border-slate-700/80">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-slate-50 dark:bg-[#101822] p-3 rounded-xl border border-slate-200/90 dark:border-slate-700/80">
                 <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   รูปแบบการไปราชการ:
                 </span>
@@ -841,7 +841,7 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
                       type="time"
                       value={startTime}
                       onChange={(e) => setStartTime(e.target.value)}
-                      className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 font-mono transition-all"
+                      className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-base sm:text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 font-mono transition-all"
                     />
                   </div>
                   <div>
@@ -852,14 +852,14 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
                       type="time"
                       value={endTime}
                       onChange={(e) => setEndTime(e.target.value)}
-                      className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 font-mono transition-all"
+                      className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-base sm:text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 font-mono transition-all"
                     />
                   </div>
                 </div>
               )}
 
               {/* Zero-day notice for official mission */}
-              <div className="bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 p-3 rounded-xl flex items-center justify-between text-xs text-sky-700 dark:text-sky-300">
+              <div className="bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 p-3 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-sky-700 dark:text-sky-300">
                 <div className="flex items-center gap-2">
                   <Info className="w-4 h-4 shrink-0" />
                   <span>การไปราชการคิดวันลา = 0 วันทำการ (ไม่ตัดโควตาวันลา และไม่กระทบเกณฑ์เลื่อนเงินเดือน)</span>
@@ -880,7 +880,7 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
                     onChange={(e) => setDestination(e.target.value)}
                     required
                     placeholder="เช่น สำนักงานเขตพื้นที่การศึกษาประถมศึกษานครราชสีมา เขต 3, โรงแรมสีมาธานี..."
-                    className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl pl-10 pr-3.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all"
+                    className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl pl-10 pr-3.5 text-base sm:text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all"
                   />
                 </div>
               </div>
@@ -896,7 +896,7 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
                   rows={2}
                   required
                   placeholder="ระบุภารกิจ เช่น เข้าร่วมการประชุมเชิงปฏิบัติการพัฒนาหลักสูตรสถานศึกษา, ส่งมอบเอกสารงบประมาณ..."
-                  className="w-full bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl p-2.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500"
+                  className="w-full bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl p-2.5 text-base sm:text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500"
                 />
               </div>
 
@@ -912,7 +912,7 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
                     value={officialOrderNo}
                     onChange={(e) => setOfficialOrderNo(e.target.value)}
                     placeholder="เช่น ศธ 04052/ว123 ลงวันที่ 15 พฤศจิกายน 2569"
-                    className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl pl-10 pr-3.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all"
+                    className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl pl-10 pr-3.5 text-base sm:text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all"
                   />
                 </div>
               </div>
@@ -962,7 +962,7 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
                     value={halfDay}
                     onChange={(e) => setHalfDay(e.target.value as HalfDayPeriod)}
                     disabled={startDate !== endDate || !durationResult.allowHalfDay}
-                    className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 disabled:opacity-50 transition-all cursor-pointer"
+                    className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-base sm:text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 disabled:opacity-50 transition-all cursor-pointer"
                   >
                     <option value="full" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">
                       เต็มวัน (1 วัน)
@@ -1047,7 +1047,7 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
                   rows={2}
                   required
                   placeholder="ระบุเหตุผลความจำเป็น เช่น ป่วยเป็นไข้หวัด, จัดการธุระส่วนตัวที่อำเภอ..."
-                  className="w-full bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl p-2.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500"
+                  className="w-full bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl p-2.5 text-base sm:text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500"
                 />
               </div>
 
@@ -1060,7 +1060,7 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
                   <select
                     value={substituteStaffId}
                     onChange={(e) => setSubstituteStaffId(e.target.value)}
-                    className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all cursor-pointer"
+                    className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-base sm:text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all cursor-pointer"
                   >
                     <option value="" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">
                       ไม่ระบุ / ไม่มีผู้สอนแทน
@@ -1082,7 +1082,7 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
                     value={contactInfo}
                     onChange={(e) => setContactInfo(e.target.value)}
                     placeholder="เบอร์โทรศัพท์ หรือที่อยู่..."
-                    className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all"
+                    className="w-full h-10 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-base sm:text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all"
                   />
                 </div>
               </div>
@@ -1094,8 +1094,8 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               แนบเอกสารประกอบ (ใบรับรองแพทย์ / หนังสือคำสั่งราชการ)
             </label>
-            <div className="flex items-center gap-3">
-              <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-[#1b2838] dark:hover:bg-[#2a475e] border border-slate-200/90 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-300 transition-colors">
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="cursor-pointer inline-flex items-center justify-center gap-2 px-3.5 py-2.5 sm:py-2 min-h-[42px] sm:min-h-0 w-full sm:w-auto bg-slate-100 hover:bg-slate-200 dark:bg-[#1b2838] dark:hover:bg-[#2a475e] border border-slate-200/90 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-300 transition-colors">
                 <Upload className="w-4 h-4 text-sky-500 shrink-0" />
                 <span>{selectedFile ? 'เปลี่ยนไฟล์แนบ' : 'เลือกไฟล์อัปโหลด'}</span>
                 <input
@@ -1106,15 +1106,15 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
                 />
               </label>
               {selectedFile && (
-                <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 truncate max-w-xs">
+                <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 min-w-0 max-w-full sm:max-w-xs">
                   <span className="truncate">{selectedFile.name}</span>
                   <button
                     type="button"
                     onClick={() => setSelectedFile(null)}
-                    className="p-1 hover:text-rose-500"
+                    className="inline-flex items-center justify-center h-9 w-9 sm:h-6 sm:w-6 rounded-md hover:text-rose-500 hover:bg-rose-500/10 shrink-0 cursor-pointer"
                     title="ลบไฟล์แนบ"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                   </button>
                 </div>
               )}
@@ -1133,13 +1133,13 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
           )}
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-700/80">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 pt-4 border-t border-slate-200/90 dark:border-slate-700/80">
             {onCancel && (
               <button
                 type="button"
                 onClick={onCancel}
                 disabled={isSubmitting}
-                className="px-4 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors duration-200 disabled:opacity-50"
+                className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors duration-200 disabled:opacity-50"
               >
                 ยกเลิก
               </button>
@@ -1147,7 +1147,7 @@ export const SmartLeaveForm: React.FC<SmartLeaveFormProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || isExitHoursExceeded}
-              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-medium text-white transition-all shadow-sm ${
+              className={`w-full sm:w-auto min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-medium text-white transition-all shadow-sm ${
                 isExitHoursExceeded
                   ? 'bg-slate-400 cursor-not-allowed opacity-60'
                   : 'bg-sky-600 hover:bg-sky-500 cursor-pointer active:scale-[0.98]'

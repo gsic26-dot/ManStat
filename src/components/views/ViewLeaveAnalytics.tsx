@@ -182,7 +182,7 @@ export function ViewLeaveAnalytics() {
             <select
               value={fiscalYear}
               onChange={(e) => setFiscalYear(e.target.value)}
-              className="bg-transparent text-sky-600 dark:text-sky-300 font-semibold focus:outline-none cursor-pointer"
+              className="bg-transparent text-base sm:text-xs text-sky-600 dark:text-sky-300 font-semibold focus:outline-none cursor-pointer"
             >
               <option value="2570" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">2570</option>
               <option value="2569" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">2569</option>
@@ -297,7 +297,7 @@ export function ViewLeaveAnalytics() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Monthly Trend Bars */}
         <div className="lg:col-span-2 bg-white dark:bg-[#111822] p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">แนวโน้มการลาในรอบปีงบประมาณ (รายเดือน)</h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">เปรียบเทียบจำนวนวันลาในแต่ละเดือนของปีงบประมาณ</p>
@@ -316,22 +316,24 @@ export function ViewLeaveAnalytics() {
               <p className="text-xs">ยังไม่มีข้อมูลการลาในรอบปีงบประมาณนี้</p>
             </div>
           ) : (
-            <div className="h-56 flex items-end justify-between gap-2 pt-6 pb-2 px-2 border-b border-slate-200/90 dark:border-slate-800">
-              {monthlyData.map((m) => (
-                <div key={m.month} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
-                  <span className="text-[10px] font-mono text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity">
-                    {m.days}
-                  </span>
-                  <div
-                    className="w-full bg-gradient-to-t from-sky-600 to-sky-400 rounded-t-md hover:brightness-125 transition-all"
-                    style={{ height: `${m.percent}%` }}
-                  />
-                  <span className="text-[11px] text-slate-400 font-medium">{m.month}</span>
-                </div>
-              ))}
+            <div className="overflow-x-auto -mx-2 px-2">
+              <div className="h-56 min-w-[460px] flex items-end justify-between gap-2 pt-6 pb-2 px-2 border-b border-slate-200/90 dark:border-slate-800">
+                {monthlyData.map((m) => (
+                  <div key={m.month} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
+                    <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                      {m.days}
+                    </span>
+                    <div
+                      className="w-full bg-gradient-to-t from-sky-600 to-sky-400 rounded-t-md hover:brightness-125 transition-all"
+                      style={{ height: `${m.percent}%` }}
+                    />
+                    <span className="text-[11px] text-slate-400 font-medium whitespace-nowrap">{m.month}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
-          <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400 px-1">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 px-1">
             <span>เริ่มต้นปีงบประมาณ: 1 ตุลาคม</span>
             <span>สิ้นสุดปีงบประมาณ: 30 กันยายน</span>
           </div>

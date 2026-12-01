@@ -266,12 +266,12 @@ export function ViewOfficialReports() {
           </div>
 
           {/* Action Buttons: Round Selector (Primary Context), Search, Filter Toggle, Excel & Print */}
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:shrink-0">
             <select
               aria-label="เลือกรอบการประเมิน"
               value={roundFilter}
               onChange={(e) => setRoundFilter(e.target.value as 'FULL' | 'ROUND_1' | 'ROUND_2')}
-              className="h-9 bg-slate-50 dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+              className="h-10 sm:h-9 w-full sm:w-auto max-w-full bg-slate-50 dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-base sm:text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
             >
               <option value="FULL" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">
                 ทั้งปีงบประมาณ {fiscalYearBE}
@@ -319,7 +319,7 @@ export function ViewOfficialReports() {
               aria-label="กรองตามกลุ่มสาระ / ฝ่ายงาน"
               value={deptFilter}
               onChange={(e) => setDeptFilter(e.target.value)}
-              className="h-9 min-w-[220px] bg-slate-50 dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+              className="h-10 sm:h-9 w-full sm:w-auto sm:min-w-[220px] max-w-full bg-slate-50 dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-base sm:text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
             >
               <option value="ALL" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">
                 กลุ่มสาระ / ฝ่ายงานทั้งหมด
@@ -363,7 +363,7 @@ export function ViewOfficialReports() {
               <thead className="bg-slate-100/80 dark:bg-[#131b25] text-slate-600 dark:text-slate-400 font-semibold border-b border-slate-200/90 dark:border-slate-800 uppercase tracking-wider text-[11px]">
                 <tr>
                   <th className="px-4 py-3 text-center min-w-[50px] shrink-0">ลำดับ</th>
-                  <th className="px-4 py-3 min-w-[240px]">ชื่อ - นามสกุล</th>
+                  <th className="px-4 py-3 min-w-[180px] sm:min-w-[240px] sticky left-0 z-10 bg-slate-100 dark:bg-[#131b25]">ชื่อ - นามสกุล</th>
                   <th className="px-4 py-3 min-w-[200px]">ตำแหน่ง / กลุ่มสาระ</th>
                   <th className="px-4 py-3 text-center text-rose-600 dark:text-rose-400 min-w-[125px]">ลาป่วย (ครั้ง / วัน)</th>
                   <th className="px-4 py-3 text-center text-amber-600 dark:text-amber-400 min-w-[125px]">ลากิจ (ครั้ง / วัน)</th>
@@ -396,7 +396,7 @@ export function ViewOfficialReports() {
                           <td className="px-4 py-3 text-center font-mono text-slate-500 whitespace-nowrap">
                             {idx + 1}
                           </td>
-                          <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                          <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap sticky left-0 z-10 bg-white dark:bg-[#111822]">
                             <div>{t.name}</div>
                             {t.positionNo?.trim() && (
                               <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 font-normal mt-0.5">
@@ -454,7 +454,7 @@ export function ViewOfficialReports() {
                           <td className="px-4 py-3 text-center font-mono text-slate-500 whitespace-nowrap">
                             {filteredCivilServants.length + idx + 1}
                           </td>
-                          <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                          <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white whitespace-nowrap sticky left-0 z-10 bg-white dark:bg-[#111822]">
                             <div>{t.name}</div>
                           </td>
                           <td className="px-4 py-3 text-slate-800 dark:text-slate-200 whitespace-nowrap">

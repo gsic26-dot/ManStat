@@ -69,7 +69,7 @@ export function LeaveCriteriaModal({ isOpen, onClose }: LeaveCriteriaModalProps)
       aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 dark:bg-black/75 backdrop-blur-xs animate-in fade-in duration-150"
     >
-      <div className="w-full max-w-4xl max-h-[90vh] bg-white dark:bg-[#121822] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-150">
+      <div className="w-full max-w-4xl max-h-[90dvh] bg-white dark:bg-[#121822] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-150">
         {/* Modal Header */}
         <div className="p-4 sm:p-5 border-b border-slate-200/90 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-900/40 shrink-0">
           <div className="flex items-center gap-2.5">
@@ -99,7 +99,8 @@ export function LeaveCriteriaModal({ isOpen, onClose }: LeaveCriteriaModalProps)
         {/* Filter Bar & Search */}
         <div className="p-3.5 sm:p-4 border-b border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#141b24] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
           {/* Category Tabs */}
-          <div className="inline-flex p-1 bg-slate-100 dark:bg-slate-800/90 rounded-xl border border-slate-200/70 dark:border-slate-700/60 text-xs">
+          <div className="w-full sm:w-auto max-w-full overflow-x-auto">
+            <div className="inline-flex p-1 bg-slate-100 dark:bg-slate-800/90 rounded-xl border border-slate-200/70 dark:border-slate-700/60 text-xs">
             <button
               type="button"
               onClick={() => setActiveCategory('ALL')}
@@ -133,17 +134,18 @@ export function LeaveCriteriaModal({ isOpen, onClose }: LeaveCriteriaModalProps)
             >
               ขออนุญาตออกนอก/ไปราชการ (2)
             </button>
+            </div>
           </div>
 
           {/* Search Box */}
-          <div className="relative min-w-[220px]">
+          <div className="relative w-full sm:w-auto sm:min-w-[220px]">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 shrink-0" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ค้นหาประเภทการลา..."
-              className="w-full h-9 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg pl-9 pr-3 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-sky-500"
+              className="w-full h-10 sm:h-9 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg pl-9 pr-3 text-base sm:text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-sky-500"
             />
           </div>
         </div>

@@ -55,7 +55,7 @@ export function ViewLeaveSubmit({ currentUser, staffList, onSuccess }: ViewLeave
       </div>
 
       {/* SmartLeaveForm Container */}
-      <div className="bg-white dark:bg-[#111822] p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm">
+      <div className="bg-white dark:bg-[#111822] p-3 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm">
         <SmartLeaveForm
           currentStaffId={currentStaffId}
           currentStaffName={currentStaffName}

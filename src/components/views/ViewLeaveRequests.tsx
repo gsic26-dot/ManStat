@@ -306,7 +306,7 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
               aria-label="กรองตามประเภทบุคลากร"
               value={employmentFilter}
               onChange={(e) => setEmploymentFilter(e.target.value as 'ALL' | 'civil_servant' | 'temporary_employee')}
-              className="h-9 bg-slate-50 dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer font-medium"
+              className="h-10 sm:h-9 w-full sm:w-auto bg-slate-50 dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-base sm:text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer font-medium"
             >
               <option value="ALL" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">บุคลากรทุกประเภท</option>
               <option value="civil_servant" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">ข้าราชการครู</option>
@@ -317,7 +317,7 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
               aria-label="กรองตามสถานะคำร้อง"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'ALL' | 'pending' | 'approved' | 'rejected')}
-              className="h-9 bg-slate-50 dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+              className="h-10 sm:h-9 w-full sm:w-auto bg-slate-50 dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-base sm:text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
             >
               <option value="ALL" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">สถานะทั้งหมด</option>
               <option value="pending" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">รออนุมัติ</option>
@@ -329,7 +329,7 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
               aria-label="กรองตามประเภทการลา"
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as 'ALL' | 'sick' | 'personal' | 'vacation')}
-              className="h-9 bg-slate-50 dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+              className="h-10 sm:h-9 w-full sm:w-auto bg-slate-50 dark:bg-[#111822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-base sm:text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
             >
               <option value="ALL" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">ทุกประเภทการลา</option>
               <option value="sick" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">ลาป่วย</option>
@@ -372,14 +372,136 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
         </div>
       )}
 
-      {/* Requests Table */}
-      <div className="bg-white dark:bg-[#111822] rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-sm">
-        <div className="w-full">
-          <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
+      {/* Mobile Card View (< md) — Phase 16.2 */}
+      <div className="md:hidden space-y-3">
+        {filteredRequests.length === 0 ? (
+          <div className="bg-white dark:bg-[#111822] rounded-2xl border border-slate-200/90 dark:border-slate-800 p-8 text-center text-slate-500 shadow-sm">
+            <div className="flex flex-col items-center justify-center gap-2 text-xs">
+              <AlertCircle className="w-6 h-6 text-slate-500" />
+              <span>ไม่พบข้อมูลรายการคำร้องขอลา</span>
+            </div>
+          </div>
+        ) : (
+          filteredRequests.map((req) => {
+            const posDisplay = (req.position || '-').replace('ผู้อำนวยการสถานศึกษา', 'ผอ.สถานศึกษา');
+            const daysLabel = (() => {
+              const rawType = req.leaveTypeName || req.leaveType;
+              if (isZeroDayLeaveType(rawType)) return '0 วัน (ไม่ตัดโควตา)';
+              const rule = getLeaveCountingRule(rawType);
+              if (rule?.calculationCountingMode === 'continuous') {
+                return `${req.totalDays} วัน (นับต่อเนื่อง)`;
+              }
+              return `${req.totalDays} วันทำการ`;
+            })();
+
+            return (
+              <div
+                key={`mobile-${req.id}`}
+                onClick={() => setSelectedRequest(req)}
+                className="bg-white dark:bg-[#111822] rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 shadow-sm space-y-3 active:scale-[0.99] transition-transform cursor-pointer"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-sm text-slate-900 dark:text-white truncate">
+                      {formatStaffName(req.teacherName)}
+                    </div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                      {posDisplay}
+                    </div>
+                  </div>
+                  <div className="shrink-0">
+                    {req.status === 'approved' && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        <span>อนุมัติแล้ว</span>
+                      </span>
+                    )}
+                    {req.status === 'pending' && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">
+                        <Clock className="w-3.5 h-3.5 shrink-0" />
+                        <span>รอพิจารณา</span>
+                      </span>
+                    )}
+                    {req.status === 'rejected' && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">
+                        <XCircle className="w-3.5 h-3.5 shrink-0" />
+                        <span>ไม่อนุมัติ</span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 font-medium rounded-full ${
+                      req.leaveType === 'sick'
+                        ? 'bg-rose-500/10 text-rose-600 dark:text-rose-300 border border-rose-500/30'
+                        : req.leaveType === 'personal'
+                        ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30'
+                        : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                    }`}
+                  >
+                    {req.leaveTypeName}
+                  </span>
+                  <span className="font-mono text-slate-700 dark:text-slate-300">
+                    {new Date(req.startDate).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })} –{' '}
+                    {new Date(req.endDate).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' })}
+                  </span>
+                  <span className="font-mono font-semibold text-sky-600 dark:text-sky-400">
+                    ({daysLabel})
+                  </span>
+                </div>
+
+                <div
+                  className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800/80"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <span className="font-mono text-[11px] text-slate-400 truncate">{req.docNo}</span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedRequest(req)}
+                      className="inline-flex items-center justify-center gap-1.5 h-10 px-3 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-200 text-xs font-medium cursor-pointer"
+                    >
+                      <Eye className="w-4 h-4 shrink-0" />
+                      <span>รายละเอียด</span>
+                    </button>
+                    <Link
+                      href={`/leave/print/${req.id}`}
+                      target="_blank"
+                      title="พิมพ์แบบฟอร์ม A4"
+                      aria-label="พิมพ์แบบฟอร์ม A4"
+                      className="inline-flex items-center justify-center h-10 w-10 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-600 hover:text-sky-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-sky-300"
+                    >
+                      <Printer className="w-4 h-4 shrink-0" />
+                    </Link>
+                    {canManage && (
+                      <button
+                        type="button"
+                        onClick={() => setDeleteModalReq(req)}
+                        title="ลบคำร้อง"
+                        aria-label="ลบคำร้อง"
+                        className="inline-flex items-center justify-center h-10 w-10 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 dark:text-rose-400 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4 shrink-0" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Requests Table (md+) */}
+      <div className="hidden md:block bg-white dark:bg-[#111822] rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-sm">
+        <div className="w-full overflow-x-auto">
+          <table className="w-full min-w-[760px] text-left text-xs text-slate-700 dark:text-slate-300">
             <thead className="bg-slate-50 dark:bg-[#16202c] text-slate-600 dark:text-slate-400 font-semibold border-b border-slate-200/90 dark:border-slate-800 uppercase tracking-wider text-[11px]">
               <tr>
                 <th className="w-10 px-3 py-3 text-center"></th>
-                <th className="px-4 py-3">ผู้ขอลา / ตำแหน่ง</th>
+                <th className="px-4 py-3 sticky left-0 z-10 bg-slate-50 dark:bg-[#16202c]">ผู้ขอลา / ตำแหน่ง</th>
                 <th className="px-4 py-3">ประเภทการลา</th>
                 <th className="px-4 py-3">ช่วงวันที่ลา &amp; จำนวน</th>
                 <th className="px-4 py-3 text-center min-w-[120px]">สถานะ</th>
@@ -415,7 +537,7 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
                               e.stopPropagation();
                               toggleExpand(req.id);
                             }}
-                            className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors duration-200"
+                            className="inline-flex items-center justify-center min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors duration-200"
                             title={isExpanded ? 'ย่อรายละเอียด' : 'ดูรายละเอียดเพิ่มเติม'}
                           >
                             <ChevronRight
@@ -425,7 +547,7 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
                             />
                           </button>
                         </td>
-                        <td className="px-4 py-3.5">
+                        <td className="px-4 py-3.5 sticky left-0 z-10 bg-white dark:bg-[#111822]">
                           <div className="font-semibold text-slate-900 dark:text-white truncate max-w-[200px]" title={formatStaffName(req.teacherName)}>{formatStaffName(req.teacherName)}</div>
                           <div className="text-[11px] text-slate-400 mt-0.5 truncate max-w-[200px]" title={req.position}>{posDisplay}</div>
                         </td>
@@ -484,7 +606,7 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
                               type="button"
                               onClick={() => setSelectedRequest(req)}
                               title="ดูรายละเอียดฉบับเต็ม"
-                              className="p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors duration-200"
+                              className="inline-flex items-center justify-center min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors duration-200"
                             >
                               <Eye className="w-4 h-4 shrink-0" />
                             </button>
@@ -492,7 +614,7 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
                               href={`/leave/print/${req.id}`}
                               target="_blank"
                               title="พิมพ์แบบฟอร์ม A4"
-                              className="p-1.5 rounded-md text-slate-400 hover:text-sky-600 dark:hover:text-sky-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-colors duration-200"
+                              className="inline-flex items-center justify-center min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-1.5 rounded-md text-slate-400 hover:text-sky-600 dark:hover:text-sky-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-colors duration-200"
                             >
                               <Printer className="w-4 h-4 shrink-0" />
                             </Link>
@@ -501,7 +623,7 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
                                 type="button"
                                 onClick={() => setDeleteModalReq(req)}
                                 title="ลบคำร้อง"
-                                className="p-1.5 rounded-md text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors duration-200 cursor-pointer"
+                                className="inline-flex items-center justify-center min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-1.5 rounded-md text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors duration-200 cursor-pointer"
                               >
                                 <Trash2 className="w-4 h-4 shrink-0" />
                               </button>
@@ -581,23 +703,23 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
       {/* Details & Action Modal */}
       {selectedRequest && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-slate-800 dark:text-slate-200">
-            <div className="flex items-center justify-between border-b border-slate-200/90 dark:border-slate-800 pb-3">
-              <div className="flex items-center gap-2 text-sky-400 font-bold text-sm">
+          <div className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-lg w-full max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl text-slate-800 dark:text-slate-200">
+            <div className="flex items-center justify-between gap-2 border-b border-slate-200/90 dark:border-slate-800 px-4 sm:px-6 pt-4 sm:pt-5 pb-3 shrink-0">
+              <div className="flex items-center gap-2 text-sky-400 font-bold text-sm min-w-0">
                 <FileText className="w-4 h-4 shrink-0" />
-                <span>รายละเอียดคำร้องขอลา ({selectedRequest.docNo})</span>
+                <span className="truncate">รายละเอียดคำร้องขอลา ({selectedRequest.docNo})</span>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedRequest(null)}
-                className="p-1.5 rounded-md text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-colors duration-200"
+                className="inline-flex items-center justify-center h-9 w-9 sm:h-8 sm:w-8 rounded-md text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-colors duration-200 shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="space-y-3 text-xs text-slate-700 dark:text-slate-300">
-              <div className="grid grid-cols-2 gap-2 bg-slate-50 dark:bg-[#0e141c] p-3 rounded-lg border border-slate-200/80 dark:border-slate-800">
+            <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4 space-y-3 text-xs text-slate-700 dark:text-slate-300">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 dark:bg-[#0e141c] p-3 rounded-lg border border-slate-200/80 dark:border-slate-800">
                 <div>
                   <span className="text-slate-500">ผู้ขอลา:</span>
                   <p className="font-semibold text-slate-900 dark:text-white mt-0.5">{formatStaffName(selectedRequest.teacherName)}</p>
@@ -644,8 +766,8 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
               )}
             </div>
 
-            <div className="flex items-center justify-between pt-3 border-t border-slate-800">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3.5 border-t border-slate-200/90 dark:border-slate-800 shrink-0">
+              <div className="flex flex-wrap items-center gap-2">
                 <Link
                   href={`/leave/print/${selectedRequest.id}`}
                   target="_blank"
@@ -711,7 +833,7 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
           aria-modal="true"
           className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
         >
-          <div className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-slate-800 dark:text-slate-200">
+          <div className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-4 text-slate-800 dark:text-slate-200">
             <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-bold text-sm">
               <XCircle className="w-5 h-5 shrink-0" />
               <span>ระบุเหตุผลการไม่อนุมัติ ({rejectModalReq.docNo})</span>
@@ -721,7 +843,7 @@ export function ViewLeaveRequests({ onOpenSubmitModal, onLeaveMutated }: ViewLea
               value={rejectRemarkInput}
               onChange={(e) => setRejectRemarkInput(e.target.value)}
               placeholder="กรุณาระบุเหตุผลการไม่อนุมัติ..."
-              className="w-full bg-slate-50 dark:bg-[#0e141c] border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-rose-500"
+              className="w-full bg-slate-50 dark:bg-[#0e141c] border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-rose-500"
             />
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200/90 dark:border-slate-800">
               <button

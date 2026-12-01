@@ -222,7 +222,7 @@ export const PendingApprovalQueue: React.FC<PendingApprovalQueueProps> = ({
               className="p-4 sm:px-5 hover:bg-slate-50 dark:hover:bg-slate-800/20 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
               <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
                   <span className="text-sm font-semibold text-slate-900 dark:text-white truncate max-w-[200px]" title={req.teacherName}>
                     {req.teacherName}
                   </span>
@@ -237,13 +237,13 @@ export const PendingApprovalQueue: React.FC<PendingApprovalQueueProps> = ({
                 {req.reason && (() => {
                   const protectedReason = formatPDPAProtectedLeaveReason(req, currentUser, resolvedRole);
                   return (
-                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[420px]" title={`สาเหตุ: ${protectedReason}`}>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-full sm:max-w-[420px]" title={`สาเหตุ: ${protectedReason}`}>
                       สาเหตุ: <span className="text-slate-700 dark:text-slate-300">{protectedReason}</span>
                     </p>
                   );
                 })()}
 
-                <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 pt-0.5">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 pt-0.5">
                   <Clock className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
                   <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300">
                     {req.startDate} – {req.endDate}
@@ -252,7 +252,7 @@ export const PendingApprovalQueue: React.FC<PendingApprovalQueueProps> = ({
                     {req.totalDays} วันทำการ
                   </span>
                   {req.substituteTeacherName && (
-                    <span className="text-[11px] text-slate-400 dark:text-slate-500 truncate max-w-[180px]">
+                    <span className="text-[11px] text-slate-400 dark:text-slate-500 truncate max-w-full sm:max-w-[180px]">
                       ผู้สอนแทน: {req.substituteTeacherName}
                     </span>
                   )}
@@ -266,7 +266,7 @@ export const PendingApprovalQueue: React.FC<PendingApprovalQueueProps> = ({
                   target="_blank"
                   title="พิมพ์แบบฟอร์มใบลา A4"
                   aria-label="พิมพ์แบบฟอร์มใบลา A4"
-                  className="inline-flex items-center justify-center h-8 w-8 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border border-slate-200/90 dark:bg-[#121822] dark:hover:bg-slate-800/70 dark:text-slate-300 dark:hover:text-white dark:border-slate-800/80 transition-colors duration-200 shrink-0"
+                  className="inline-flex items-center justify-center h-9 w-9 sm:h-8 sm:w-8 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border border-slate-200/90 dark:bg-[#121822] dark:hover:bg-slate-800/70 dark:text-slate-300 dark:hover:text-white dark:border-slate-800/80 transition-colors duration-200 shrink-0"
                 >
                   <Printer className="w-3.5 h-3.5 text-sky-500 dark:text-sky-400 shrink-0" />
                 </Link>
@@ -274,7 +274,7 @@ export const PendingApprovalQueue: React.FC<PendingApprovalQueueProps> = ({
                 <button
                   type="button"
                   onClick={() => handleOpenAction(req, 'approve')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white border border-transparent transition-colors duration-200 cursor-pointer shadow-sm"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[36px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white border border-transparent transition-colors duration-200 cursor-pointer shadow-sm"
                 >
                   <Check className="w-3.5 h-3.5 shrink-0" />
                   <span>อนุมัติ</span>
@@ -283,7 +283,7 @@ export const PendingApprovalQueue: React.FC<PendingApprovalQueueProps> = ({
                 <button
                   type="button"
                   onClick={() => handleOpenAction(req, 'reject')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 dark:text-rose-400 dark:border-rose-500/20 transition-colors duration-200 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[36px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 dark:text-rose-400 dark:border-rose-500/20 transition-colors duration-200 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5 shrink-0" />
                   <span>ไม่อนุมัติ</span>
@@ -293,7 +293,7 @@ export const PendingApprovalQueue: React.FC<PendingApprovalQueueProps> = ({
                   type="button"
                   onClick={() => handleOpenAction(req, 'delete')}
                   title="ลบคำขอลาออกจากระบบ"
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-transparent transition-colors duration-200 cursor-pointer"
+                  className="inline-flex items-center justify-center h-9 w-9 sm:h-8 sm:w-8 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-transparent transition-colors duration-200 cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4 shrink-0" />
                 </button>
@@ -306,8 +306,8 @@ export const PendingApprovalQueue: React.FC<PendingApprovalQueueProps> = ({
       {/* Action Dialog Modal */}
       {activeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 dark:bg-black/75 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg bg-white dark:bg-[#121822] border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl p-6 text-slate-900 dark:text-slate-100 animate-in fade-in zoom-in-95 duration-150 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+          <div className="w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden bg-white dark:bg-[#121822] border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl text-slate-900 dark:text-slate-100 animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-slate-200 dark:border-slate-800 shrink-0">
               <div className="flex items-center gap-2">
                 {activeModal.action === 'approve' && (
                   <Check className="w-5 h-5 text-emerald-500" />
@@ -327,12 +327,13 @@ export const PendingApprovalQueue: React.FC<PendingApprovalQueueProps> = ({
               <button
                 type="button"
                 onClick={handleCloseModal}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="inline-flex items-center justify-center h-9 w-9 sm:h-8 sm:w-8 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
+            <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4">
             {activeModal.action === 'delete' ? (
               <div className="space-y-3 text-xs text-slate-600 dark:text-slate-300">
                 <p>
@@ -388,14 +389,15 @@ export const PendingApprovalQueue: React.FC<PendingApprovalQueueProps> = ({
                           : 'ระบุเหตุผลในการไม่อนุมัติคำขอ...'
                       }
                       rows={3}
-                      className="w-full text-xs p-2.5 rounded-lg bg-white dark:bg-[#0b1016] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                      className="w-full text-base sm:text-xs p-2.5 rounded-lg bg-white dark:bg-[#0b1016] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
                     />
                   </div>
                 </div>
               </>
             )}
+            </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <div className="flex flex-wrap items-center justify-end gap-2 px-4 sm:px-6 py-3.5 border-t border-slate-200 dark:border-slate-800 shrink-0">
               <button
                 type="button"
                 onClick={handleCloseModal}

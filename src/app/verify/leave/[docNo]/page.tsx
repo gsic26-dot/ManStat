@@ -264,48 +264,48 @@ export default async function LeaveVerificationPage({ params }: PageProps) {
               </span>
             </div>
 
-            <div className="flex justify-between items-center py-1.5 border-b border-slate-200 dark:border-slate-800 gap-2">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center py-1.5 border-b border-slate-200 dark:border-slate-800 gap-1 sm:gap-3">
               <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 shrink-0">
                 <School className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
                 <span>หน่วยงานต้นสังกัด:</span>
               </span>
-              <span className="font-medium text-slate-900 dark:text-slate-200 truncate max-w-[240px]" title={verifiedRecord.schoolName}>
+              <span className="font-medium text-slate-900 dark:text-slate-200 min-w-0 break-words sm:text-right" title={verifiedRecord.schoolName}>
                 {verifiedRecord.schoolName}
               </span>
             </div>
 
-            <div className="flex justify-between items-center py-1.5 border-b border-slate-200 dark:border-slate-800 gap-2">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center py-1.5 border-b border-slate-200 dark:border-slate-800 gap-1 sm:gap-3">
               <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 shrink-0">
                 <User className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
                 <span>ผู้ขอลา (PDPA Masked):</span>
               </span>
-              <span className="font-medium text-slate-900 dark:text-slate-200 truncate max-w-[240px]" title={`${verifiedRecord.staffMaskedName} (${verifiedRecord.position})`}>
+              <span className="font-medium text-slate-900 dark:text-slate-200 min-w-0 break-words sm:text-right" title={`${verifiedRecord.staffMaskedName} (${verifiedRecord.position})`}>
                 {verifiedRecord.staffMaskedName} ({verifiedRecord.position.replace('ผู้อำนวยการสถานศึกษา', 'ผอ.สถานศึกษา')})
               </span>
             </div>
 
-            <div className="flex justify-between items-center py-1.5 border-b border-slate-200 dark:border-slate-800">
-              <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center py-1.5 border-b border-slate-200 dark:border-slate-800 gap-1 sm:gap-3">
+              <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 shrink-0">
                 <Calendar className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
                 <span>ประเภทการลา:</span>
               </span>
-              <span className="font-semibold text-sky-700 dark:text-sky-300">
+              <span className="font-semibold text-sky-700 dark:text-sky-300 min-w-0 break-words sm:text-right">
                 {verifiedRecord.leaveType}
               </span>
             </div>
 
-            <div className="flex justify-between items-center py-1.5 border-b border-slate-200 dark:border-slate-800">
-              <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center py-1.5 border-b border-slate-200 dark:border-slate-800 gap-1 sm:gap-3">
+              <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 shrink-0">
                 <Clock className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
                 <span>ช่วงวันที่ลา:</span>
               </span>
-              <span className="text-slate-900 dark:text-slate-200">
+              <span className="text-slate-900 dark:text-slate-200 min-w-0 break-words sm:text-right">
                 {formatOfficialThaiDate(verifiedRecord.startDate)} ถึง {formatOfficialThaiDate(verifiedRecord.endDate)} ({verifiedRecord.totalDays} วันทำการ)
               </span>
             </div>
 
-            <div className="flex justify-between items-center py-1.5 border-b border-slate-200 dark:border-slate-800">
-              <span className="text-slate-500 dark:text-slate-400">สถานะคำสั่ง:</span>
+            <div className="flex justify-between items-center py-1.5 border-b border-slate-200 dark:border-slate-800 gap-2">
+              <span className="text-slate-500 dark:text-slate-400 shrink-0">สถานะคำสั่ง:</span>
               <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs font-semibold border ${statusConfig.pill}`}>
                 {isApproved ? (
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
@@ -318,9 +318,9 @@ export default async function LeaveVerificationPage({ params }: PageProps) {
               </span>
             </div>
 
-            <div className="flex justify-between items-center py-1.5 gap-2">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center py-1.5 gap-1 sm:gap-3">
               <span className="text-slate-500 dark:text-slate-400 shrink-0">ผู้อนุมัติคำสั่ง:</span>
-              <span className="text-slate-900 dark:text-slate-200 font-medium truncate max-w-[240px]" title={verifiedRecord.approverName}>
+              <span className="text-slate-900 dark:text-slate-200 font-medium min-w-0 break-words sm:text-right" title={verifiedRecord.approverName}>
                 {verifiedRecord.approverName}
               </span>
             </div>
