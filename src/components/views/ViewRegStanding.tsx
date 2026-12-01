@@ -368,9 +368,9 @@ export const ViewRegStanding: React.FC = () => {
       <div className="bg-white dark:bg-[#141b24] p-5 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 transition-colors duration-200">
         <div className="flex items-center gap-2 min-w-0">
           <Medal className="w-5 h-5 text-amber-500 dark:text-amber-400 shrink-0" />
-          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white whitespace-nowrap">
+          <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white whitespace-nowrap">
             ทะเบียนวิทยฐานะ
-          </h2>
+          </h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">

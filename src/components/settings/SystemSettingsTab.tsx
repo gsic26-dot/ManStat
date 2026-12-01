@@ -333,18 +333,24 @@ export const SystemSettingsTab: React.FC = () => {
               expandedWidthClass="w-52 sm:w-64"
             />
 
-            <div className="h-9 p-1 rounded-xl inline-flex items-center gap-0.5 bg-slate-100 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-800 overflow-x-auto max-w-full">
+            <div
+              role="tablist"
+              aria-label="หมวดหมู่การตั้งค่าระบบ"
+              className="h-9 p-1 rounded-full inline-flex items-center gap-0.5 bg-slate-100/90 dark:bg-[#13151a] border border-slate-200/80 dark:border-white/[0.08] overflow-x-auto max-w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
               {CATEGORY_PILLS.map((pill) => {
                 const active = activeCategory === pill.key;
                 return (
                   <button
                     key={pill.key}
                     type="button"
+                    role="tab"
+                    aria-selected={active}
                     onClick={() => setActiveCategory(pill.key)}
-                    className={`h-7 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`h-7 px-3 rounded-full text-xs inline-flex items-center justify-center whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
                       active
-                        ? 'bg-white dark:bg-slate-800 text-sky-600 dark:text-sky-400 shadow-xs'
-                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                        : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
                     }`}
                   >
                     {pill.label}
@@ -522,10 +528,10 @@ export const SystemSettingsTab: React.FC = () => {
                       }
                       className="h-9 w-full sm:w-52 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700 rounded-lg px-3 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 cursor-pointer shrink-0"
                     >
-                      <option value="dashboard">สถิติและภาพรวม</option>
+                      <option value="dashboard">ภาพรวมระบบ</option>
                       <option value="leave">ติดตามและประวัติการลา</option>
                       <option value="staff_dir">ทะเบียนประวัติบุคลากร</option>
-                      <option value="timetable">ตารางสอน</option>
+                      <option value="timetable">ตารางสอนและหลักสูตร</option>
                     </select>
                   </div>
                 )}

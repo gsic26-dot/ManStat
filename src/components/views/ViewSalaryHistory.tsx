@@ -791,9 +791,9 @@ export function ViewSalaryHistory({
             <TrendingUp className="w-5 h-5 shrink-0" />
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white whitespace-nowrap">
-              การเลื่อนเงินเดือน
-            </h2>
+            <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white whitespace-nowrap">
+              เลื่อนเงินเดือนและประเมินผล
+            </h1>
             {!isAuthorizedManager && (
               <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
                 โหมดดูข้อมูลเฉพาะตนเอง
@@ -894,14 +894,14 @@ export function ViewSalaryHistory({
             {fiscalPeriods.length === 0 ? (
               <span className="text-xs text-slate-400 py-1 px-2">กำลังโหลดรอบปีงบประมาณ...</span>
             ) : (
-              <div className="inline-flex flex-wrap rounded-xl bg-slate-100 dark:bg-slate-800/80 p-0.5 border border-slate-200/60 dark:border-slate-700/60 gap-1">
+              <div className="inline-flex flex-wrap rounded-2xl sm:rounded-full bg-slate-100/90 dark:bg-[#13151a] p-1 border border-slate-200/80 dark:border-white/[0.08] gap-1">
                 {fiscalPeriods.map((period) => {
                   const isViewing = period.id === selectedPeriod?.id;
                   const isActive = Boolean(period.isActive);
                   const roundDates = period.roundNo === 1 ? '1 ต.ค. – 31 มี.ค.' : '1 เม.ย. – 30 ก.ย.';
 
                   let btnClass =
-                    'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-800';
+                    'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]';
                   if (isActive) {
                     if (isViewing) {
                       btnClass =
@@ -912,7 +912,7 @@ export function ViewSalaryHistory({
                     }
                   } else if (isViewing) {
                     btnClass =
-                      'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs font-semibold ring-1 ring-sky-500 dark:ring-sky-400';
+                      'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold';
                   }
 
                   return (
@@ -920,7 +920,7 @@ export function ViewSalaryHistory({
                       key={period.id}
                       type="button"
                       onClick={() => setSelectedPeriodId(period.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-all ${btnClass}`}
+                      className={`px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all duration-200 cursor-pointer ${btnClass}`}
                     >
                       ปีงบฯ {period.fiscalYearTh} · {roundDates}
                     </button>

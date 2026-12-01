@@ -98,42 +98,52 @@ export function LeaveCriteriaModal({ isOpen, onClose }: LeaveCriteriaModalProps)
 
         {/* Filter Bar & Search */}
         <div className="p-3.5 sm:p-4 border-b border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-[#141b24] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
-          {/* Category Tabs */}
-          <div className="w-full sm:w-auto max-w-full overflow-x-auto">
-            <div className="inline-flex p-1 bg-slate-100 dark:bg-slate-800/90 rounded-xl border border-slate-200/70 dark:border-slate-700/60 text-xs">
-            <button
-              type="button"
-              onClick={() => setActiveCategory('ALL')}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer whitespace-nowrap ${
-                activeCategory === 'ALL'
-                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs font-semibold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
+          {/* Category Tabs (Material 3 Pill Bar) */}
+          <div className="w-full sm:w-auto max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div
+              role="tablist"
+              aria-label="หมวดหมู่เกณฑ์การลา"
+              className="inline-flex items-center gap-0.5 p-1 bg-slate-100/90 dark:bg-[#13151a] rounded-full border border-slate-200/80 dark:border-white/[0.08] text-xs"
             >
-              ทั้งหมด (13)
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveCategory('statutory')}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer whitespace-nowrap ${
-                activeCategory === 'statutory'
-                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs font-semibold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              การลา 11 ประเภท (ระเบียบ 2555)
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveCategory('special_permission')}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer whitespace-nowrap ${
-                activeCategory === 'special_permission'
-                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs font-semibold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              ขออนุญาตออกนอก/ไปราชการ (2)
-            </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeCategory === 'ALL'}
+                onClick={() => setActiveCategory('ALL')}
+                className={`px-3.5 py-1.5 rounded-full transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                  activeCategory === 'ALL'
+                    ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                    : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
+                }`}
+              >
+                ทั้งหมด (13)
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeCategory === 'statutory'}
+                onClick={() => setActiveCategory('statutory')}
+                className={`px-3.5 py-1.5 rounded-full transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                  activeCategory === 'statutory'
+                    ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                    : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
+                }`}
+              >
+                การลา 11 ประเภท (ระเบียบ 2555)
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeCategory === 'special_permission'}
+                onClick={() => setActiveCategory('special_permission')}
+                className={`px-3.5 py-1.5 rounded-full transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                  activeCategory === 'special_permission'
+                    ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                    : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
+                }`}
+              >
+                ขออนุญาตออกนอก/ไปราชการ (2)
+              </button>
             </div>
           </div>
 

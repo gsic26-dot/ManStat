@@ -309,13 +309,13 @@ export function FiscalPeriodManager({
             {fiscalPeriods.length === 0 ? (
               <span className="text-xs text-slate-400 py-1 px-2">ยังไม่มีข้อมูลรอบปีงบประมาณ</span>
             ) : (
-              <div className="inline-flex flex-wrap rounded-xl bg-slate-100 dark:bg-slate-800/80 p-0.5 border border-slate-200/60 dark:border-slate-700/60 gap-1">
+              <div className="inline-flex flex-wrap rounded-2xl sm:rounded-full bg-slate-100/90 dark:bg-[#13151a] p-1 border border-slate-200/80 dark:border-white/[0.08] gap-1">
                 {fiscalPeriods.map((period) => {
                   const isViewing = period.id === selectedPeriod?.id;
                   const isActive = Boolean(period.isActive);
                   const roundDates = period.roundNo === 1 ? '1 ต.ค. – 31 มี.ค.' : '1 เม.ย. – 30 ก.ย.';
 
-                  let btnClass = 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-800';
+                  let btnClass = 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]';
                   if (isActive) {
                     if (isViewing) {
                       btnClass = 'bg-emerald-600 text-white font-semibold shadow-xs ring-2 ring-emerald-400/50 dark:ring-emerald-500/40';
@@ -323,7 +323,7 @@ export function FiscalPeriodManager({
                       btnClass = 'bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/40 font-medium hover:bg-emerald-600/25';
                     }
                   } else if (isViewing) {
-                    btnClass = 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs font-semibold ring-1 ring-sky-500 dark:ring-sky-400';
+                    btnClass = 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold';
                   }
 
                   return (
@@ -331,7 +331,7 @@ export function FiscalPeriodManager({
                       key={period.id}
                       type="button"
                       onClick={() => setSelectedPeriodId(period.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-all ${btnClass}`}
+                      className={`px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all duration-200 cursor-pointer ${btnClass}`}
                     >
                       ปีงบฯ {period.fiscalYearTh} · {roundDates}
                     </button>

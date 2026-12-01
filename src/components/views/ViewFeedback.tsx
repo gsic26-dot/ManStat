@@ -176,7 +176,7 @@ export function ViewFeedback() {
       <div className="bg-white dark:bg-[#141b24] p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800">
         <div className="flex items-center gap-2.5">
           <MessageSquare className="w-5 h-5 text-sky-500 shrink-0" />
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">แจ้งปรับปรุงระบบและข้อเสนอแนะ</h2>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">แจ้งปรับปรุงระบบ</h1>
         </div>
       </div>
 

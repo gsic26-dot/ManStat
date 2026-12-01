@@ -296,9 +296,9 @@ export const ViewStaffDirectory: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-2.5 min-w-0">
             <Users className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
-            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white whitespace-nowrap">
+            <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white whitespace-nowrap">
               ทะเบียนประวัติบุคลากร
-            </h2>
+            </h1>
           </div>
 
           {/* Search, Filter Toggle, Export & View Switcher */}
@@ -375,54 +375,74 @@ export const ViewStaffDirectory: React.FC = () => {
             <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold shrink-0">
               ประเภทบุคลากร:
             </span>
-            <div className="grid grid-cols-1 sm:grid-cols-3 p-1 bg-slate-100 dark:bg-[#0b1016] border border-slate-200/80 dark:border-slate-800/80 rounded-xl gap-1 w-full sm:w-auto">
+            <div
+              role="tablist"
+              aria-label="ประเภทบุคลากร"
+              className="grid grid-cols-1 sm:grid-cols-3 p-1 bg-slate-100/90 dark:bg-[#13151a] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl sm:rounded-full gap-1 w-full sm:w-auto"
+            >
               <button
                 type="button"
+                role="tab"
+                aria-selected={selectedEmploymentType === 'ALL'}
                 onClick={() => setSelectedEmploymentType('ALL')}
-                className={`flex-1 min-w-0 sm:min-w-[160px] inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap ${
+                className={`flex-1 min-w-0 sm:min-w-[160px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-full text-xs transition-all duration-200 whitespace-nowrap cursor-pointer ${
                   selectedEmploymentType === 'ALL'
-                    ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                    ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                    : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
                 }`}
               >
                 <span>ทั้งหมด</span>
-                <span className="px-1.5 py-0.2 rounded text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-mono">
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums ${
+                    selectedEmploymentType === 'ALL'
+                      ? 'bg-[#041e49]/10 text-[#041e49] dark:bg-[#c2e7ff]/20 dark:text-[#c2e7ff]'
+                      : 'bg-slate-200/80 text-slate-600 dark:bg-white/[0.08] dark:text-slate-300'
+                  }`}
+                >
                   {teachersList.length}
                 </span>
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={selectedEmploymentType === 'civil_servant'}
                 onClick={() => setSelectedEmploymentType('civil_servant')}
-                className={`flex-1 min-w-0 sm:min-w-[160px] inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap ${
+                className={`flex-1 min-w-0 sm:min-w-[160px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-full text-xs transition-all duration-200 whitespace-nowrap cursor-pointer ${
                   selectedEmploymentType === 'civil_servant'
-                    ? 'bg-sky-600 text-white shadow-sm font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                    ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                    : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
                 }`}
               >
                 <span>ข้าราชการครู</span>
-                <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono ${
-                  selectedEmploymentType === 'civil_servant'
-                    ? 'bg-sky-700 text-white'
-                    : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
-                }`}>
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums ${
+                    selectedEmploymentType === 'civil_servant'
+                      ? 'bg-[#041e49]/10 text-[#041e49] dark:bg-[#c2e7ff]/20 dark:text-[#c2e7ff]'
+                      : 'bg-slate-200/80 text-slate-600 dark:bg-white/[0.08] dark:text-slate-300'
+                  }`}
+                >
                   {civilServantCount}
                 </span>
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={selectedEmploymentType === 'temporary_employee'}
                 onClick={() => setSelectedEmploymentType('temporary_employee')}
-                className={`flex-1 min-w-0 sm:min-w-[160px] inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap ${
+                className={`flex-1 min-w-0 sm:min-w-[160px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-full text-xs transition-all duration-200 whitespace-nowrap cursor-pointer ${
                   selectedEmploymentType === 'temporary_employee'
-                    ? 'bg-amber-600 text-white shadow-sm font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                    ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                    : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
                 }`}
               >
                 <span>ลูกจ้าง / สายสนับสนุน</span>
-                <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono ${
-                  selectedEmploymentType === 'temporary_employee'
-                    ? 'bg-amber-700 text-white'
-                    : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
-                }`}>
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums ${
+                    selectedEmploymentType === 'temporary_employee'
+                      ? 'bg-[#041e49]/10 text-[#041e49] dark:bg-[#c2e7ff]/20 dark:text-[#c2e7ff]'
+                      : 'bg-slate-200/80 text-slate-600 dark:bg-white/[0.08] dark:text-slate-300'
+                  }`}
+                >
                   {supportCount}
                 </span>
               </button>
@@ -444,24 +464,24 @@ export const ViewStaffDirectory: React.FC = () => {
             </span>
           </div>
 
-          <div className="p-1 bg-slate-100 dark:bg-[#0b1016] border border-slate-200/80 dark:border-slate-800/80 rounded-xl">
+          <div className="p-1.5 bg-slate-100/90 dark:bg-[#13151a] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl">
             <div className="flex flex-wrap items-center gap-1.5 w-full">
               {/* ปุ่มทั้งหมด */}
               <button
                 type="button"
                 onClick={() => setSelectedDept('ALL')}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap ${
+                className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs transition-all duration-200 whitespace-nowrap cursor-pointer ${
                   selectedDept === 'ALL'
-                    ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
+                    ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                    : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
                 }`}
                 title="บุคลากรทั้งหมด"
               >
                 <span>ทั้งหมด</span>
-                <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${
+                <span className={`px-1.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0 ${
                   selectedDept === 'ALL'
-                    ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
-                    : 'bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                    ? 'bg-[#041e49]/10 text-[#041e49] dark:bg-[#c2e7ff]/20 dark:text-[#c2e7ff]'
+                    : 'bg-slate-200/80 text-slate-600 dark:bg-white/[0.08] dark:text-slate-300'
                 }`}>
                   {employmentScopedTeachers.length}
                 </span>
@@ -477,18 +497,18 @@ export const ViewStaffDirectory: React.FC = () => {
                     key={dept}
                     type="button"
                     onClick={() => setSelectedDept(dept)}
-                    className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap ${
+                    className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs transition-all duration-200 whitespace-nowrap cursor-pointer ${
                       isSelected
-                        ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
+                        ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                        : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
                     }`}
                     title={dept}
                   >
                     <span>{shortName}</span>
-                    <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${
+                    <span className={`px-1.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0 ${
                       isSelected
-                        ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
-                        : 'bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                        ? 'bg-[#041e49]/10 text-[#041e49] dark:bg-[#c2e7ff]/20 dark:text-[#c2e7ff]'
+                        : 'bg-slate-200/80 text-slate-600 dark:bg-white/[0.08] dark:text-slate-300'
                     }`}>
                       {count}
                     </span>

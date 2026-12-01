@@ -1253,122 +1253,136 @@ export default function AdminPage() {
 
       {/* Main Content */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        {/* Navigation Tabs Bar - Modern Segmented Control */}
-        <div className="bg-white dark:bg-[#121822] p-1.5 sm:p-2 rounded-xl border border-slate-200/90 dark:border-slate-800/80 shadow-sm">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 p-1 bg-slate-100 dark:bg-[#0b1016] border border-slate-200/80 dark:border-slate-800/80 rounded-lg w-full">
-            {/* 1. จัดการบุคลากร */}
-            <button
-              type="button"
-              onClick={() => setActiveTab('staff')}
-              className={`w-full h-10 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
-                activeTab === 'staff'
-                  ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
-              }`}
-              title="จัดการข้อมูลบุคลากร"
-            >
-              <Users className={`w-4 h-4 shrink-0 ${activeTab === 'staff' ? 'text-sky-500 dark:text-sky-400' : 'text-slate-400'}`} />
-              <span>จัดการบุคลากร</span>
-              <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${
-                activeTab === 'staff'
-                  ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/20'
-                  : 'bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
-              }`}>
-                {teachers.length}
-              </span>
-            </button>
+        {/* Navigation Tabs Bar - Google Material 3 Floating Pill Bar */}
+        <div
+          role="tablist"
+          aria-label="ศูนย์จัดการระบบผู้ดูแล"
+          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1 p-1.5 bg-slate-100/90 dark:bg-[#13151a] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl lg:rounded-full w-full"
+        >
+          {/* 1. จัดการบุคลากร */}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'staff'}
+            onClick={() => setActiveTab('staff')}
+            className={`w-full min-w-0 h-10 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-full text-xs xl:text-sm transition-all duration-200 whitespace-nowrap cursor-pointer ${
+              activeTab === 'staff'
+                ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
+            }`}
+            title="จัดการข้อมูลบุคลากร"
+          >
+            <Users className="w-4 h-4 shrink-0" />
+            <span className="truncate">จัดการบุคลากร</span>
+            <span className={`px-1.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0 ${
+              activeTab === 'staff'
+                ? 'bg-[#041e49]/10 text-[#041e49] dark:bg-[#c2e7ff]/20 dark:text-[#c2e7ff]'
+                : 'bg-slate-200/80 text-slate-600 dark:bg-white/[0.08] dark:text-slate-300'
+            }`}>
+              {teachers.length}
+            </span>
+          </button>
 
-            {/* 2. คณะกรรมการสถานศึกษา */}
-            <button
-              type="button"
-              onClick={() => setActiveTab('board')}
-              className={`w-full min-w-0 h-10 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
-                activeTab === 'board'
-                  ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
-              }`}
-              title="คณะกรรมการสถานศึกษา"
-            >
-              <Award className={`w-4 h-4 shrink-0 ${activeTab === 'board' ? 'text-purple-500 dark:text-purple-400' : 'text-slate-400'}`} />
-              <span className="lg:hidden xl:inline truncate">คณะกรรมการสถานศึกษา</span>
-              <span className="hidden lg:inline xl:hidden truncate">คณะกรรมการฯ</span>
-              <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${
-                activeTab === 'board'
-                  ? 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/20'
-                  : 'bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
-              }`}>
-                {boardMembers.length}
-              </span>
-            </button>
+          {/* 2. คณะกรรมการสถานศึกษา */}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'board'}
+            onClick={() => setActiveTab('board')}
+            className={`w-full min-w-0 h-10 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-full text-xs xl:text-sm transition-all duration-200 whitespace-nowrap cursor-pointer ${
+              activeTab === 'board'
+                ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
+            }`}
+            title="คณะกรรมการสถานศึกษา"
+          >
+            <Award className="w-4 h-4 shrink-0" />
+            <span className="lg:hidden xl:inline truncate">คณะกรรมการสถานศึกษา</span>
+            <span className="hidden lg:inline xl:hidden truncate">คณะกรรมการฯ</span>
+            <span className={`px-1.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0 ${
+              activeTab === 'board'
+                ? 'bg-[#041e49]/10 text-[#041e49] dark:bg-[#c2e7ff]/20 dark:text-[#c2e7ff]'
+                : 'bg-slate-200/80 text-slate-600 dark:bg-white/[0.08] dark:text-slate-300'
+            }`}>
+              {boardMembers.length}
+            </span>
+          </button>
 
-            {/* 3. ข้อมูลสถานศึกษา */}
-            <button
-              type="button"
-              onClick={() => setActiveTab('school')}
-              className={`w-full min-w-0 h-10 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
-                activeTab === 'school'
-                  ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
-              }`}
-              title="ข้อมูลสถานศึกษา"
-            >
-              <Building className={`w-4 h-4 shrink-0 ${activeTab === 'school' ? 'text-emerald-500 dark:text-emerald-400' : 'text-slate-400'}`} />
-              <span className="truncate">ข้อมูลสถานศึกษา</span>
-            </button>
+          {/* 3. ข้อมูลสถานศึกษา */}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'school'}
+            onClick={() => setActiveTab('school')}
+            className={`w-full min-w-0 h-10 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-full text-xs xl:text-sm transition-all duration-200 whitespace-nowrap cursor-pointer ${
+              activeTab === 'school'
+                ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
+            }`}
+            title="ข้อมูลสถานศึกษา"
+          >
+            <Building className="w-4 h-4 shrink-0" />
+            <span className="truncate">ข้อมูลสถานศึกษา</span>
+          </button>
 
-            {/* 4. ปีงบประมาณและวันหยุด */}
-            <button
-              type="button"
-              onClick={() => setActiveTab('fiscal')}
-              className={`w-full min-w-0 h-10 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
-                activeTab === 'fiscal'
-                  ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
-              }`}
-              title="ปีงบประมาณและวันหยุด"
-            >
-              <Calendar className={`w-4 h-4 shrink-0 ${activeTab === 'fiscal' ? 'text-amber-500 dark:text-amber-400' : 'text-slate-400'}`} />
-              <span className="lg:hidden xl:inline truncate">ปีงบประมาณและวันหยุด</span>
-              <span className="hidden lg:inline xl:hidden truncate">ปีงบประมาณ</span>
-              <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${
-                activeTab === 'fiscal'
-                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/20'
-                  : 'bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
-              }`}>
-                {holidays.length}
-              </span>
-            </button>
+          {/* 4. ปีงบประมาณและวันหยุด */}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'fiscal'}
+            onClick={() => setActiveTab('fiscal')}
+            className={`w-full min-w-0 h-10 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-full text-xs xl:text-sm transition-all duration-200 whitespace-nowrap cursor-pointer ${
+              activeTab === 'fiscal'
+                ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
+            }`}
+            title="ปีงบประมาณและวันหยุด"
+          >
+            <Calendar className="w-4 h-4 shrink-0" />
+            <span className="lg:hidden xl:inline truncate">ปีงบประมาณและวันหยุด</span>
+            <span className="hidden lg:inline xl:hidden truncate">ปีงบประมาณ</span>
+            <span className={`px-1.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0 ${
+              activeTab === 'fiscal'
+                ? 'bg-[#041e49]/10 text-[#041e49] dark:bg-[#c2e7ff]/20 dark:text-[#c2e7ff]'
+                : 'bg-slate-200/80 text-slate-600 dark:bg-white/[0.08] dark:text-slate-300'
+            }`}>
+              {holidays.length}
+            </span>
+          </button>
 
-            {/* 5. บันทึก PDPA */}
-            <button
-              type="button"
-              onClick={() => setActiveTab('audit')}
-              className={`w-full h-10 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
-                activeTab === 'audit'
-                  ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
-              }`}
-              title="ตรวจสอบ PDPA Audit Logs"
-            >
-              <ShieldAlert className={`w-4 h-4 shrink-0 ${activeTab === 'audit' ? 'text-rose-500 dark:text-rose-400' : 'text-slate-400'}`} />
-              <span>บันทึก PDPA</span>
-            </button>
+          {/* 5. บันทึก PDPA */}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'audit'}
+            onClick={() => setActiveTab('audit')}
+            className={`w-full min-w-0 h-10 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-full text-xs xl:text-sm transition-all duration-200 whitespace-nowrap cursor-pointer ${
+              activeTab === 'audit'
+                ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
+            }`}
+            title="ตรวจสอบ PDPA Audit Logs"
+          >
+            <ShieldAlert className="w-4 h-4 shrink-0" />
+            <span className="truncate">บันทึก PDPA</span>
+          </button>
 
-            {/* 6. ตั้งค่าระบบ */}
-            <button
-              type="button"
-              onClick={() => setActiveTab('preferences')}
-              className={`w-full h-10 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
-                activeTab === 'preferences'
-                  ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
-              }`}
-              title="ตั้งค่าระบบ"
-            >
-              <Sliders className={`w-4 h-4 shrink-0 ${activeTab === 'preferences' ? 'text-sky-500 dark:text-sky-400' : 'text-slate-400'}`} />
-              <span>ตั้งค่าระบบ</span>
-            </button>
-          </div>
+          {/* 6. ตั้งค่าระบบ */}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'preferences'}
+            onClick={() => setActiveTab('preferences')}
+            className={`w-full min-w-0 h-10 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-full text-xs xl:text-sm transition-all duration-200 whitespace-nowrap cursor-pointer ${
+              activeTab === 'preferences'
+                ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
+            }`}
+            title="ตั้งค่าระบบ"
+          >
+            <Sliders className="w-4 h-4 shrink-0" />
+            <span className="truncate">ตั้งค่าระบบ</span>
+          </button>
         </div>
 
         {/* =================================================================== */}
@@ -2186,15 +2200,21 @@ export default function AdminPage() {
 
               {/* Filter Toolbar (Segmented Year Pills + Search) */}
               <div className="p-3 bg-white dark:bg-[#111822] border-b border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                {/* Year Filter Pills */}
-                <div className="inline-flex flex-wrap p-1 bg-slate-100 dark:bg-[#0b1016] border border-slate-200/80 dark:border-slate-800/80 rounded-lg shrink-0 gap-0.5">
+                {/* Year Filter Pills (Material 3 Pill Bar) */}
+                <div
+                  role="tablist"
+                  aria-label="กรองปีวันหยุดราชการ"
+                  className="inline-flex flex-wrap p-1 bg-slate-100/90 dark:bg-[#13151a] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl sm:rounded-full shrink-0 gap-0.5"
+                >
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={holidayYearFilter === 'ALL'}
                     onClick={() => setHolidayYearFilter('ALL')}
-                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-full text-xs transition-all duration-200 cursor-pointer ${
                       holidayYearFilter === 'ALL'
-                        ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                        : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
                     }`}
                   >
                     ทั้งหมด ({holidays.length})
@@ -2203,11 +2223,13 @@ export default function AdminPage() {
                     <button
                       key={opt.yearBE}
                       type="button"
+                      role="tab"
+                      aria-selected={holidayYearFilter === opt.yearBE}
                       onClick={() => setHolidayYearFilter(opt.yearBE)}
-                      className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                      className={`px-3.5 py-1.5 rounded-full text-xs transition-all duration-200 cursor-pointer ${
                         holidayYearFilter === opt.yearBE
-                          ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
-                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                          ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                          : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
                       }`}
                     >
                       ปี {opt.yearBE} ({opt.count})
@@ -2337,59 +2359,71 @@ export default function AdminPage() {
               />
 
               <div className="flex items-center gap-2 w-full sm:w-auto max-w-full">
-                <div className="h-9 p-1 rounded-xl inline-flex items-center gap-0.5 bg-slate-100 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-800 w-full sm:w-auto max-w-full overflow-x-auto">
+                <div
+                  role="tablist"
+                  aria-label="กรองประเภทกิจกรรม PDPA"
+                  className="h-9 p-1 rounded-full inline-flex items-center gap-0.5 bg-slate-100/90 dark:bg-[#13151a] border border-slate-200/80 dark:border-white/[0.08] w-full sm:w-auto max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                >
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={auditCategory === 'all'}
                     onClick={() => {
                       setAuditCategory('all');
                       setAuditCurrentPage(1);
                     }}
-                    className={`h-7 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`h-7 px-3 rounded-full text-xs inline-flex items-center justify-center whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
                       auditCategory === 'all'
-                        ? 'bg-emerald-600 text-white shadow-sm'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                        : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
                     }`}
                   >
                     ทั้งหมด
                   </button>
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={auditCategory === 'delete'}
                     onClick={() => {
                       setAuditCategory('delete');
                       setAuditCurrentPage(1);
                     }}
-                    className={`h-7 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`h-7 px-3 rounded-full text-xs inline-flex items-center justify-center whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
                       auditCategory === 'delete'
-                        ? 'bg-emerald-600 text-white shadow-sm'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                        : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
                     }`}
                   >
                     ลบข้อมูล
                   </button>
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={auditCategory === 'sensitive'}
                     onClick={() => {
                       setAuditCategory('sensitive');
                       setAuditCurrentPage(1);
                     }}
-                    className={`h-7 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`h-7 px-3 rounded-full text-xs inline-flex items-center justify-center whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
                       auditCategory === 'sensitive'
-                        ? 'bg-emerald-600 text-white shadow-sm'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                        : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
                     }`}
                   >
                     ข้อมูลอ่อนไหว PDPA
                   </button>
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={auditCategory === 'update'}
                     onClick={() => {
                       setAuditCategory('update');
                       setAuditCurrentPage(1);
                     }}
-                    className={`h-7 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`h-7 px-3 rounded-full text-xs inline-flex items-center justify-center whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
                       auditCategory === 'update'
-                        ? 'bg-emerald-600 text-white shadow-sm'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                        : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
                     }`}
                   >
                     แก้ไขระบบและข้อมูล

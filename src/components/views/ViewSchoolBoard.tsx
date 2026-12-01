@@ -150,9 +150,9 @@ export const ViewSchoolBoard: React.FC = () => {
       <div className="bg-white dark:bg-[#141b24] p-5 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 transition-colors duration-200">
         <div className="flex items-center gap-2.5 min-w-0">
           <Shield className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
-          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white sm:whitespace-nowrap leading-snug">
-            คณะกรรมการสถานศึกษาขั้นพื้นฐาน
-          </h2>
+          <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white sm:whitespace-nowrap leading-snug">
+            คณะกรรมการสถานศึกษา
+          </h1>
         </div>
 
         <div className="flex items-center shrink-0">

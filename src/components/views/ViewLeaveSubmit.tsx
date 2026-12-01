@@ -42,7 +42,7 @@ export function ViewLeaveSubmit({ currentUser, staffList, onSuccess }: ViewLeave
       <div className="bg-white dark:bg-[#141b24] p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 transition-colors duration-200">
         <div className="flex items-center gap-2.5">
           <FilePlus className="w-5 h-5 text-sky-500 shrink-0" />
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">ยื่นคำร้องขอลา</h2>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">ยื่นคำร้องขอลา</h1>
         </div>
         <button
           type="button"

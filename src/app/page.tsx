@@ -61,6 +61,7 @@ import {
   Scale,
   Lock,
   Unlock,
+  type LucideIcon,
 } from 'lucide-react';
 import { UserSettingsModal } from '@/components/settings/UserSettingsModal';
 
@@ -117,6 +118,144 @@ export type ActiveView =
   | 'dir_license'
   | 'salary_history'
   | 'feedback';
+
+interface SidebarNavItem {
+  id: ActiveView;
+  matchViews: ActiveView[];
+  label: string;
+  icon: LucideIcon;
+  iconClassName: string;
+  badgeType?: 'pendingLeave';
+  requiresSalaryAccess?: boolean;
+}
+
+interface SidebarNavGroup {
+  title: string;
+  items: SidebarNavItem[];
+}
+
+const SIDEBAR_NAV_GROUPS: readonly SidebarNavGroup[] = [
+  {
+    title: 'ภาพรวม',
+    items: [
+      {
+        id: 'dashboard',
+        matchViews: ['dashboard'],
+        label: 'ภาพรวมระบบ',
+        icon: LayoutDashboard,
+        iconClassName: 'text-sky-500 dark:text-sky-400',
+      },
+    ],
+  },
+  {
+    title: 'งานวันลา',
+    items: [
+      {
+        id: 'leave',
+        matchViews: ['leave'],
+        label: 'ยื่นคำร้องขอลา',
+        icon: PlusCircle,
+        iconClassName: 'text-emerald-500 dark:text-emerald-400',
+      },
+      {
+        id: 'tracking_requests',
+        matchViews: ['tracking_requests', 'requests', 'tracking'],
+        label: 'ติดตามและประวัติการลา',
+        icon: FileText,
+        iconClassName: 'text-amber-500 dark:text-amber-400',
+        badgeType: 'pendingLeave',
+      },
+      {
+        id: 'retro_leave',
+        matchViews: ['retro_leave'],
+        label: 'บันทึกการลาย้อนหลัง',
+        icon: RotateCcw,
+        iconClassName: 'text-cyan-500 dark:text-cyan-400',
+      },
+      {
+        id: 'leave_reports',
+        matchViews: ['leave_reports', 'analytics', 'official_reports'],
+        label: 'รายงานและสถิติวันลา',
+        icon: TrendingUp,
+        iconClassName: 'text-sky-500 dark:text-sky-400',
+      },
+    ],
+  },
+  {
+    title: 'งานบุคคลและทะเบียน',
+    items: [
+      {
+        id: 'staff_directory',
+        matchViews: ['staff_directory'],
+        label: 'ทะเบียนประวัติบุคลากร',
+        icon: User,
+        iconClassName: 'text-sky-500 dark:text-sky-400',
+      },
+      {
+        id: 'dir_standing',
+        matchViews: ['dir_standing'],
+        label: 'ทะเบียนวิทยฐานะ',
+        icon: GraduationCap,
+        iconClassName: 'text-cyan-500 dark:text-cyan-400',
+      },
+      {
+        id: 'dir_license',
+        matchViews: ['dir_license'],
+        label: 'ทะเบียนใบอนุญาตฯ',
+        icon: BadgeCheck,
+        iconClassName: 'text-emerald-500 dark:text-emerald-400',
+      },
+      {
+        id: 'dir_scout',
+        matchViews: ['dir_scout'],
+        label: 'ทะเบียนวุฒิลูกเสือ',
+        icon: Award,
+        iconClassName: 'text-amber-500 dark:text-amber-400',
+      },
+      {
+        id: 'salary_history',
+        matchViews: ['salary_history'],
+        label: 'เลื่อนเงินเดือนและประเมินผล',
+        icon: TrendingUp,
+        iconClassName: 'text-emerald-500 dark:text-emerald-400',
+        requiresSalaryAccess: true,
+      },
+    ],
+  },
+  {
+    title: 'บริหารงานและวิชาการ',
+    items: [
+      {
+        id: 'org_chart',
+        matchViews: ['org_chart'],
+        label: 'โครงสร้างองค์กร',
+        icon: Network,
+        iconClassName: 'text-cyan-500 dark:text-cyan-400',
+      },
+      {
+        id: 'school_board',
+        matchViews: ['school_board'],
+        label: 'คณะกรรมการสถานศึกษา',
+        icon: Users,
+        iconClassName: 'text-amber-500 dark:text-amber-400',
+      },
+      {
+        id: 'workload',
+        matchViews: ['workload'],
+        label: 'ภาระงาน 4 ฝ่าย',
+        icon: Briefcase,
+        iconClassName: 'text-emerald-500 dark:text-emerald-400',
+      },
+      {
+        id: 'timetable',
+        matchViews: ['timetable'],
+        label: 'ตารางสอนและหลักสูตร',
+        icon: CalendarRange,
+        iconClassName: 'text-sky-500 dark:text-sky-400',
+      },
+    ],
+  },
+];
 
 export default function DashboardPage() {
   const { systemConfig, syncStatus } = useUserSettings();
@@ -411,6 +550,103 @@ export default function DashboardPage() {
     }
   };
 
+  // Single canonical navigation renderer shared by Desktop Sidebar (lg+) & Mobile Drawer (< lg)
+  const renderNavigationGroups = (variant: 'desktop' | 'mobile') => {
+    const isMobile = variant === 'mobile';
+    const isSalaryManager = canManageSalaryPromotions(
+      currentRole,
+      currentUser?.position,
+      currentUser?.department
+    );
+    const isCivil = currentUser ? isCivilServantForSalary(currentUser) : false;
+    const canAccessSalary = isSalaryManager || isCivil;
+
+    return (
+      <div className={isMobile ? 'space-y-3' : 'space-y-1'}>
+        {SIDEBAR_NAV_GROUPS.map((group, groupIdx) => (
+          <div
+            key={group.title}
+            className={
+              isMobile && groupIdx > 0
+                ? 'pt-2 border-t border-slate-200 dark:border-slate-800/80'
+                : undefined
+            }
+          >
+            <div
+              className={`${
+                groupIdx === 0 ? 'pt-1' : isMobile ? 'pt-1' : 'pt-3'
+              } pb-1.5 px-3 text-[13px] font-semibold tracking-tight text-slate-700 dark:text-slate-300 truncate`}
+              title={group.title}
+            >
+              {group.title}
+            </div>
+            <div className={isMobile ? 'space-y-1' : 'space-y-0.5'}>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = item.matchViews.includes(activeView);
+                const baseItemClasses = isMobile
+                  ? 'w-full min-w-0 px-3 py-2 min-h-[40px] rounded-md flex items-center gap-2.5 transition-all'
+                  : 'w-full min-w-0 px-3 py-2 rounded-md flex items-center gap-2.5 transition-all';
+
+                if (item.requiresSalaryAccess && !canAccessSalary) {
+                  return (
+                    <div
+                      key={item.id}
+                      className={`${baseItemClasses} opacity-50 cursor-not-allowed text-slate-400 dark:text-slate-500`}
+                      title={`${item.label} (สงวนสิทธิ์เฉพาะข้าราชการและงานบุคคล)`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0 text-slate-400" />
+                      <span className="min-w-0 flex-1 truncate text-left text-sm">
+                        {item.label}
+                      </span>
+                      <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    </div>
+                  );
+                }
+
+                const activeClasses = isMobile
+                  ? 'bg-sky-50 text-sky-900 font-semibold dark:bg-slate-800 dark:text-white'
+                  : 'bg-sky-50 text-sky-900 border-l-2 border-sky-600 font-semibold dark:bg-slate-800/70 dark:text-white dark:border-sky-500';
+                const inactiveClasses =
+                  'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/30';
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleSelectView(item.id)}
+                    className={`${baseItemClasses} cursor-pointer ${
+                      isActive ? activeClasses : inactiveClasses
+                    }`}
+                    title={item.label}
+                  >
+                    <Icon className={`w-4 h-4 shrink-0 ${item.iconClassName}`} />
+                    <span className="min-w-0 flex-1 truncate text-left text-sm">
+                      {item.label}
+                    </span>
+                    {item.badgeType === 'pendingLeave' && pendingLeaveCount > 0 && (
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-500/30 shrink-0 tabular-nums">
+                        {pendingLeaveCount}
+                      </span>
+                    )}
+                    {item.requiresSalaryAccess &&
+                      (isSalaryManager && pendingEvalReviewCount > 0 ? (
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-500/30 shrink-0 tabular-nums">
+                          {pendingEvalReviewCount}
+                        </span>
+                      ) : (
+                        <Unlock className="w-3.5 h-3.5 text-emerald-600/70 dark:text-emerald-400/70 shrink-0" />
+                      ))}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
   return (
     <div className="min-h-dvh bg-[#f8fafc] dark:bg-[#0b1016] text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200">
       {/* Top Header */}
@@ -481,311 +717,19 @@ export default function DashboardPage() {
         {/* Left Navigation Sidebar (Desktop) */}
         <aside className="hidden lg:block w-64 shrink-0 print:hidden">
           <div className="bg-white dark:bg-[#121822] rounded-xl border border-slate-200/90 dark:border-slate-800/80 p-2.5 sticky top-20 flex flex-col justify-between shadow-sm dark:shadow-xl transition-colors duration-200">
-            <div className="space-y-1">
-              {/* หมวด 1: ภาพรวม (Overview) */}
-              <div>
-                <div className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  หมวด 1: ภาพรวม
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleSelectView('dashboard')}
-                  className={`w-full flex items-center justify-between py-2 px-3 text-sm rounded-md transition-all ${
-                    activeView === 'dashboard'
-                      ? 'bg-sky-50 text-sky-900 border-l-2 border-sky-600 font-semibold dark:bg-slate-800/70 dark:text-white dark:border-sky-500'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/30'
-                  }`}
-                  title="สถิติและภาพรวม"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <LayoutDashboard className="w-4 h-4 shrink-0 text-sky-500 dark:text-sky-400" />
-                    <span className="truncate">สถิติและภาพรวม</span>
-                  </div>
-                </button>
-              </div>
-
-              {/* หมวด 2: งานวันลา (Leave Services) */}
-              <div>
-                <div className="px-3 pt-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate" title="หมวด 2: งานวันลา">
-                  หมวด 2: งานวันลา
-                </div>
-                <div className="space-y-0.5">
-                  <button
-                    type="button"
-                    onClick={() => handleSelectView('leave')}
-                    className={`w-full flex items-center justify-between py-2 px-3 text-sm rounded-md transition-all ${
-                      activeView === 'leave'
-                        ? 'bg-sky-50 text-sky-900 border-l-2 border-sky-600 font-semibold dark:bg-slate-800/70 dark:text-white dark:border-sky-500'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/30'
-                    }`}
-                    title="ยื่นคำร้องขอลา"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <PlusCircle className="w-4 h-4 shrink-0 text-emerald-500 dark:text-emerald-400" />
-                      <span className="truncate">ยื่นคำร้องขอลา</span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleSelectView('tracking_requests')}
-                    className={`w-full flex items-center justify-between py-2 px-3 text-sm rounded-md transition-all ${
-                      activeView === 'tracking_requests' || activeView === 'requests' || activeView === 'tracking'
-                        ? 'bg-sky-50 text-sky-900 border-l-2 border-sky-600 font-semibold dark:bg-slate-800/70 dark:text-white dark:border-sky-500'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/30'
-                    }`}
-                    title="ติดตามและประวัติการลา"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <FileText className="w-4 h-4 shrink-0 text-amber-500 dark:text-amber-400" />
-                      <span className="truncate">ติดตามและประวัติการลา</span>
-                    </div>
-                    {pendingLeaveCount > 0 && (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-500/30 shrink-0">
-                        {pendingLeaveCount}
-                      </span>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleSelectView('retro_leave')}
-                    className={`w-full flex items-center justify-between py-2 px-3 text-sm rounded-md transition-all ${
-                      activeView === 'retro_leave'
-                        ? 'bg-sky-50 text-sky-900 border-l-2 border-sky-600 font-semibold dark:bg-slate-800/70 dark:text-white dark:border-sky-500'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/30'
-                    }`}
-                    title="บันทึกการลาย้อนหลัง"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <RotateCcw className="w-4 h-4 shrink-0 text-cyan-500 dark:text-cyan-400" />
-                      <span className="truncate">บันทึกการลาย้อนหลัง</span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleSelectView('leave_reports')}
-                    className={`w-full flex items-center justify-between py-2 px-3 text-sm rounded-md transition-all ${
-                      activeView === 'leave_reports' || activeView === 'analytics' || activeView === 'official_reports'
-                        ? 'bg-sky-50 text-sky-900 border-l-2 border-sky-600 font-semibold dark:bg-slate-800/70 dark:text-white dark:border-sky-500'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/30'
-                    }`}
-                    title="รายงานและสถิติวันลา"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <TrendingUp className="w-4 h-4 shrink-0 text-sky-500 dark:text-sky-400" />
-                      <span className="truncate">รายงานและสถิติวันลา</span>
-                    </div>
-                  </button>
-                </div>
-              </div>
-
-              {/* หมวด 3: งานบุคคลและทะเบียน (Personnel Registries) */}
-              <div>
-                <div className="px-3 pt-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate" title="หมวด 3: งานบุคคลและทะเบียน">
-                  หมวด 3: งานบุคคลและทะเบียน
-                </div>
-                <div className="space-y-0.5">
-                  <button
-                    type="button"
-                    onClick={() => handleSelectView('staff_directory')}
-                    className={`w-full flex items-center justify-between py-2 px-3 text-sm rounded-md transition-all ${
-                      activeView === 'staff_directory'
-                        ? 'bg-sky-50 text-sky-900 border-l-2 border-sky-600 font-semibold dark:bg-slate-800/70 dark:text-white dark:border-sky-500'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/30'
-                    }`}
-                    title="ทะเบียนประวัติบุคลากร"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <User className="w-4 h-4 shrink-0 text-sky-500 dark:text-sky-400" />
-                      <span className="truncate">ทะเบียนประวัติบุคลากร</span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleSelectView('dir_standing')}
-                    className={`w-full flex items-center justify-between py-2 px-3 text-sm rounded-md transition-all ${
-                      activeView === 'dir_standing'
-                        ? 'bg-sky-50 text-sky-900 border-l-2 border-sky-600 font-semibold dark:bg-slate-800/70 dark:text-white dark:border-sky-500'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/30'
-                    }`}
-                    title="ทะเบียนวิทยฐานะ"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <GraduationCap className="w-4 h-4 shrink-0 text-cyan-500 dark:text-cyan-400" />
-                      <span className="truncate">ทะเบียนวิทยฐานะ</span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleSelectView('dir_license')}
-                    className={`w-full flex items-center justify-between py-2 px-3 text-sm rounded-md transition-all ${
-                      activeView === 'dir_license'
-                        ? 'bg-sky-50 text-sky-900 border-l-2 border-sky-600 font-semibold dark:bg-slate-800/70 dark:text-white dark:border-sky-500'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/30'
-                    }`}
-                    title="ทะเบียนใบอนุญาตฯ"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <BadgeCheck className="w-4 h-4 shrink-0 text-emerald-500 dark:text-emerald-400" />
-                      <span className="truncate">ทะเบียนใบอนุญาตฯ</span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleSelectView('dir_scout')}
-                    className={`w-full flex items-center justify-between py-2 px-3 text-sm rounded-md transition-all ${
-                      activeView === 'dir_scout'
-                        ? 'bg-sky-50 text-sky-900 border-l-2 border-sky-600 font-semibold dark:bg-slate-800/70 dark:text-white dark:border-sky-500'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/30'
-                    }`}
-                    title="ทะเบียนวุฒิลูกเสือ"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <Award className="w-4 h-4 shrink-0 text-amber-500 dark:text-amber-400" />
-                      <span className="truncate">ทะเบียนวุฒิลูกเสือ</span>
-                    </div>
-                  </button>
-
-                  {/* เมนูการเลื่อนเงินเดือน */}
-                  {(() => {
-                    const isManager = canManageSalaryPromotions(currentRole, currentUser?.position, currentUser?.department);
-                    const isCivil = currentUser ? isCivilServantForSalary(currentUser) : false;
-                    const canAccess = isManager || isCivil;
-
-                    if (!canAccess) {
-                      return (
-                        <div
-                          className="w-full flex items-center justify-between py-2 px-3 text-sm rounded-md opacity-50 cursor-not-allowed text-slate-400 dark:text-slate-500"
-                          title="สงวนสิทธิ์เฉพาะข้าราชการและงานบุคคล"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <TrendingUp className="w-4 h-4 shrink-0 text-slate-400" />
-                            <span className="truncate">การเลื่อนเงินเดือน</span>
-                          </div>
-                          <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        </div>
-                      );
-                    }
-
-                    return (
-                      <button
-                        type="button"
-                        onClick={() => handleSelectView('salary_history')}
-                        className={`w-full flex items-center justify-between py-2 px-3 text-sm rounded-md transition-all ${
-                          activeView === 'salary_history'
-                            ? 'bg-sky-50 text-sky-900 border-l-2 border-sky-600 font-semibold dark:bg-slate-800/70 dark:text-white dark:border-sky-500'
-                            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/30'
-                        }`}
-                        title="การเลื่อนเงินเดือน"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <TrendingUp className="w-4 h-4 shrink-0 text-emerald-500 dark:text-emerald-400" />
-                          <span className="truncate">การเลื่อนเงินเดือน</span>
-                        </div>
-                        {isManager && pendingEvalReviewCount > 0 ? (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-500/30 shrink-0 tabular-nums">
-                            {pendingEvalReviewCount}
-                          </span>
-                        ) : (
-                          <Unlock className="w-3.5 h-3.5 text-emerald-600/70 dark:text-emerald-400/70 shrink-0" />
-                        )}
-                      </button>
-                    );
-                  })()}
-                </div>
-              </div>
-
-              {/* หมวด 4: บริหารงานและวิชาการ (School Governance) */}
-              <div>
-                <div className="px-3 pt-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate" title="หมวด 4: บริหารงานและวิชาการ">
-                  หมวด 4: บริหารงานและวิชาการ
-                </div>
-                <div className="space-y-0.5">
-                  <button
-                    type="button"
-                    onClick={() => handleSelectView('school_board')}
-                    className={`w-full flex items-center justify-between py-2 px-3 text-sm rounded-md transition-all ${
-                      activeView === 'school_board'
-                        ? 'bg-sky-50 text-sky-900 border-l-2 border-sky-600 font-semibold dark:bg-slate-800/70 dark:text-white dark:border-sky-500'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/30'
-                    }`}
-                    title="คณะกรรมการสถานศึกษา"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <Users className="w-4 h-4 shrink-0 text-amber-500 dark:text-amber-400" />
-                      <span className="truncate">คณะกรรมการสถานศึกษา</span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleSelectView('org_chart')}
-                    className={`w-full flex items-center justify-between py-2 px-3 text-sm rounded-md transition-all ${
-                      activeView === 'org_chart'
-                        ? 'bg-sky-50 text-sky-900 border-l-2 border-sky-600 font-semibold dark:bg-slate-800/70 dark:text-white dark:border-sky-500'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/30'
-                    }`}
-                    title="โครงสร้างองค์กร"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <Network className="w-4 h-4 shrink-0 text-cyan-500 dark:text-cyan-400" />
-                      <span className="truncate">โครงสร้างองค์กร</span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleSelectView('workload')}
-                    className={`w-full flex items-center justify-between py-2 px-3 text-sm rounded-md transition-all ${
-                      activeView === 'workload'
-                        ? 'bg-sky-50 text-sky-900 border-l-2 border-sky-600 font-semibold dark:bg-slate-800/70 dark:text-white dark:border-sky-500'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/30'
-                    }`}
-                    title="ภาระงาน"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <Briefcase className="w-4 h-4 shrink-0 text-emerald-500 dark:text-emerald-400" />
-                      <span className="truncate">ภาระงาน</span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleSelectView('timetable')}
-                    className={`w-full flex items-center justify-between py-2 px-3 text-sm rounded-md transition-all ${
-                      activeView === 'timetable'
-                        ? 'bg-sky-50 text-sky-900 border-l-2 border-sky-600 font-semibold dark:bg-slate-800/70 dark:text-white dark:border-sky-500'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/30'
-                    }`}
-                    title="ตารางสอน"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <CalendarRange className="w-4 h-4 shrink-0 text-sky-500 dark:text-sky-400" />
-                      <span className="truncate">ตารางสอน</span>
-                    </div>
-                  </button>
-                </div>
-              </div>
-            </div>
+            {renderNavigationGroups('desktop')}
 
             {/* Footer Utility Link: แจ้งปรับปรุงระบบ & ศูนย์ผู้ดูแลระบบ */}
             <div className="pt-2.5 mt-2.5 border-t border-slate-200/90 dark:border-slate-800/80 space-y-1">
               {isAdminRole(currentRole) && (
                 <Link
                   href="/admin"
-                  className="w-full flex items-center justify-between py-1.5 px-3 text-xs rounded-md transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/30"
+                  className="w-full min-w-0 flex items-center gap-2 py-1.5 px-3 text-xs rounded-md transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/30"
                   title="ศูนย์ผู้ดูแลระบบ"
                 >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-sky-500 dark:text-sky-400" />
-                    <span className="truncate font-medium">ศูนย์ผู้ดูแลระบบ</span>
-                  </div>
-                  <span className="text-[10px] bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300 px-1.5 py-0.5 rounded font-semibold font-mono">
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-sky-500 dark:text-sky-400" />
+                  <span className="min-w-0 flex-1 truncate text-left font-medium">ศูนย์ผู้ดูแลระบบ</span>
+                  <span className="text-[10px] bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300 px-1.5 py-0.5 rounded font-semibold font-mono shrink-0">
                     ADMIN
                   </span>
                 </Link>
@@ -793,18 +737,16 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => handleSelectView('feedback')}
-                className={`w-full flex items-center justify-between py-1.5 px-3 text-xs rounded-md transition-all ${
+                className={`w-full min-w-0 flex items-center gap-2 py-1.5 px-3 text-xs rounded-md transition-all cursor-pointer ${
                   activeView === 'feedback'
                     ? 'bg-slate-100 text-slate-900 dark:bg-slate-800/70 dark:text-white font-medium'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/30'
                 }`}
                 title="แจ้งปรับปรุงระบบ"
               >
-                <div className="flex items-center gap-2 min-w-0">
-                  <MessageSquare className="w-3.5 h-3.5 shrink-0 text-sky-500 dark:text-sky-400" />
-                  <span className="truncate">แจ้งปรับปรุงระบบ</span>
-                </div>
-                <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">v2.0</span>
+                <MessageSquare className="w-3.5 h-3.5 shrink-0 text-sky-500 dark:text-sky-400" />
+                <span className="min-w-0 flex-1 truncate text-left">แจ้งปรับปรุงระบบ</span>
+                <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono shrink-0">v2.0</span>
               </button>
             </div>
           </div>
@@ -833,294 +775,38 @@ export default function DashboardPage() {
                 </button>
               </div>
 
-              {/* Mobile Menu List with 4 Groups */}
-              <div className="space-y-4 text-xs">
-                {/* หมวด 1 */}
-                <div>
-                  <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5 px-2">
-                    หมวด 1: ภาพรวม
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectView('dashboard')}
-                    className={`w-full text-left px-3 py-2.5 min-h-[40px] rounded-md flex items-center gap-2 ${
-                      activeView === 'dashboard'
-                        ? 'bg-sky-50 text-sky-900 font-semibold dark:bg-slate-800 dark:text-white'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200'
-                    }`}
+              {/* Mobile Menu List (Shared Canonical Renderer) */}
+              {renderNavigationGroups('mobile')}
+
+              {/* Mobile Secondary Utility */}
+              <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80 space-y-1">
+                {isAdminRole(currentRole) && (
+                  <Link
+                    href="/admin"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="w-full min-w-0 px-3 py-2 min-h-[40px] rounded-md flex items-center gap-2.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200"
+                    title="ศูนย์ผู้ดูแลระบบ"
                   >
-                    <LayoutDashboard className="w-4 h-4 text-sky-500 dark:text-sky-400" />
-                    <span>สถิติและภาพรวม</span>
-                  </button>
-                </div>
-
-                {/* หมวด 2 */}
-                <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80">
-                  <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5 px-2 truncate" title="หมวด 2: งานวันลา">
-                    หมวด 2: งานวันลา
-                  </span>
-                  <div className="space-y-1">
-                    <button
-                      type="button"
-                      onClick={() => handleSelectView('leave')}
-                      className={`w-full text-left px-3 py-2 rounded-md flex items-center gap-2 ${
-                        activeView === 'leave'
-                          ? 'bg-sky-50 text-sky-900 font-semibold dark:bg-slate-800 dark:text-white'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200'
-                      }`}
-                      title="ยื่นคำร้องขอลา"
-                    >
-                      <PlusCircle className="w-4 h-4 text-emerald-500 dark:text-emerald-400 shrink-0" />
-                      <span className="truncate">ยื่นคำร้องขอลา</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectView('tracking_requests')}
-                      className={`w-full text-left px-3 py-2 rounded-md flex items-center justify-between ${
-                        activeView === 'tracking_requests' || activeView === 'requests' || activeView === 'tracking'
-                          ? 'bg-sky-50 text-sky-900 font-semibold dark:bg-slate-800 dark:text-white'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200'
-                      }`}
-                      title="ติดตามและประวัติการลา"
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <FileText className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0" />
-                        <span className="truncate">ติดตามและประวัติการลา</span>
-                      </div>
-                      {pendingLeaveCount > 0 && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 shrink-0">
-                          {pendingLeaveCount}
-                        </span>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectView('retro_leave')}
-                      className={`w-full text-left px-3 py-2 rounded-md flex items-center gap-2 ${
-                        activeView === 'retro_leave'
-                          ? 'bg-sky-50 text-sky-900 font-semibold dark:bg-slate-800 dark:text-white'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200'
-                      }`}
-                      title="บันทึกการลาย้อนหลัง"
-                    >
-                      <RotateCcw className="w-4 h-4 text-cyan-500 dark:text-cyan-400 shrink-0" />
-                      <span className="truncate">บันทึกการลาย้อนหลัง</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectView('leave_reports')}
-                      className={`w-full text-left px-3 py-2 rounded-md flex items-center gap-2 ${
-                        activeView === 'leave_reports' || activeView === 'analytics' || activeView === 'official_reports'
-                          ? 'bg-sky-50 text-sky-900 font-semibold dark:bg-slate-800 dark:text-white'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200'
-                      }`}
-                      title="รายงานและสถิติวันลา"
-                    >
-                      <TrendingUp className="w-4 h-4 text-sky-500 dark:text-sky-400 shrink-0" />
-                      <span className="truncate">รายงานและสถิติวันลา</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* หมวด 3 */}
-                <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80">
-                  <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5 px-2 truncate" title="หมวด 3: งานบุคคลและทะเบียน">
-                    หมวด 3: งานบุคคลและทะเบียน
-                  </span>
-                  <div className="space-y-1">
-                    <button
-                      type="button"
-                      onClick={() => handleSelectView('staff_directory')}
-                      className={`w-full text-left px-3 py-2 rounded-md flex items-center gap-2 ${
-                        activeView === 'staff_directory'
-                          ? 'bg-sky-50 text-sky-900 font-semibold dark:bg-slate-800 dark:text-white'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200'
-                      }`}
-                      title="ทะเบียนประวัติบุคลากร"
-                    >
-                      <User className="w-4 h-4 text-sky-500 dark:text-sky-400 shrink-0" />
-                      <span className="truncate">ทะเบียนประวัติบุคลากร</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectView('dir_standing')}
-                      className={`w-full text-left px-3 py-2 rounded-md flex items-center gap-2 ${
-                        activeView === 'dir_standing'
-                          ? 'bg-sky-50 text-sky-900 font-semibold dark:bg-slate-800 dark:text-white'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200'
-                      }`}
-                      title="ทะเบียนวิทยฐานะ"
-                    >
-                      <GraduationCap className="w-4 h-4 text-cyan-500 dark:text-cyan-400 shrink-0" />
-                      <span className="truncate">ทะเบียนวิทยฐานะ</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectView('dir_license')}
-                      className={`w-full text-left px-3 py-2 rounded-md flex items-center gap-2 ${
-                        activeView === 'dir_license'
-                          ? 'bg-sky-50 text-sky-900 font-semibold dark:bg-slate-800 dark:text-white'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200'
-                      }`}
-                      title="ทะเบียนใบอนุญาตฯ"
-                    >
-                      <BadgeCheck className="w-4 h-4 text-emerald-500 dark:text-emerald-400 shrink-0" />
-                      <span className="truncate">ทะเบียนใบอนุญาตฯ</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectView('dir_scout')}
-                      className={`w-full text-left px-3 py-2 rounded-md flex items-center gap-2 ${
-                        activeView === 'dir_scout'
-                          ? 'bg-sky-50 text-sky-900 font-semibold dark:bg-slate-800 dark:text-white'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200'
-                      }`}
-                      title="ทะเบียนวุฒิลูกเสือ"
-                    >
-                      <Award className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0" />
-                      <span className="truncate">ทะเบียนวุฒิลูกเสือ</span>
-                    </button>
-
-                    {/* เมนูการเลื่อนเงินเดือน (Mobile Drawer) */}
-                    {(() => {
-                      const isManager = canManageSalaryPromotions(currentRole, currentUser?.position, currentUser?.department);
-                      const isCivil = currentUser ? isCivilServantForSalary(currentUser) : false;
-                      const canAccess = isManager || isCivil;
-
-                      if (!canAccess) {
-                        return (
-                          <div
-                            className="w-full px-3 py-2 rounded-md flex items-center justify-between opacity-50 cursor-not-allowed text-slate-400 dark:text-slate-500 text-sm"
-                            title="สงวนสิทธิ์เฉพาะข้าราชการและงานบุคคล"
-                          >
-                            <div className="flex items-center gap-2 min-w-0">
-                              <TrendingUp className="w-4 h-4 text-slate-400 shrink-0" />
-                              <span className="truncate">การเลื่อนเงินเดือน</span>
-                            </div>
-                            <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                          </div>
-                        );
-                      }
-
-                      return (
-                        <button
-                          type="button"
-                          onClick={() => handleSelectView('salary_history')}
-                          className={`w-full text-left px-3 py-2 rounded-md flex items-center justify-between ${
-                            activeView === 'salary_history'
-                              ? 'bg-sky-50 text-sky-900 font-semibold dark:bg-slate-800 dark:text-white'
-                              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200'
-                          }`}
-                          title="การเลื่อนเงินเดือน"
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <TrendingUp className="w-4 h-4 text-emerald-500 dark:text-emerald-400 shrink-0" />
-                            <span className="truncate">การเลื่อนเงินเดือน</span>
-                          </div>
-                          {isManager && pendingEvalReviewCount > 0 ? (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-500/30 shrink-0 tabular-nums">
-                              {pendingEvalReviewCount}
-                            </span>
-                          ) : (
-                            <Unlock className="w-3.5 h-3.5 text-emerald-600/70 dark:text-emerald-400/70 shrink-0" />
-                          )}
-                        </button>
-                      );
-                    })()}
-                  </div>
-                </div>
-
-                {/* หมวด 4 */}
-                <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80">
-                  <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1.5 px-2 truncate" title="หมวด 4: บริหารงานและวิชาการ">
-                    หมวด 4: บริหารงานและวิชาการ
-                  </span>
-                  <div className="space-y-1">
-                    <button
-                      type="button"
-                      onClick={() => handleSelectView('school_board')}
-                      className={`w-full text-left px-3 py-2 rounded-md flex items-center gap-2 ${
-                        activeView === 'school_board'
-                          ? 'bg-sky-50 text-sky-900 font-semibold dark:bg-slate-800 dark:text-white'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200'
-                      }`}
-                      title="คณะกรรมการสถานศึกษา"
-                    >
-                      <Users className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0" />
-                      <span className="truncate">คณะกรรมการสถานศึกษา</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectView('org_chart')}
-                      className={`w-full text-left px-3 py-2 rounded-md flex items-center gap-2 ${
-                        activeView === 'org_chart'
-                          ? 'bg-sky-50 text-sky-900 font-semibold dark:bg-slate-800 dark:text-white'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200'
-                      }`}
-                      title="โครงสร้างองค์กร"
-                    >
-                      <Network className="w-4 h-4 text-cyan-500 dark:text-cyan-400 shrink-0" />
-                      <span className="truncate">โครงสร้างองค์กร</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectView('workload')}
-                      className={`w-full text-left px-3 py-2 rounded-md flex items-center gap-2 ${
-                        activeView === 'workload'
-                          ? 'bg-sky-50 text-sky-900 font-semibold dark:bg-slate-800 dark:text-white'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200'
-                      }`}
-                      title="ภาระงาน"
-                    >
-                      <Briefcase className="w-4 h-4 text-emerald-500 dark:text-emerald-400 shrink-0" />
-                      <span className="truncate">ภาระงาน</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectView('timetable')}
-                      className={`w-full text-left px-3 py-2 rounded-md flex items-center gap-2 ${
-                        activeView === 'timetable'
-                          ? 'bg-sky-50 text-sky-900 font-semibold dark:bg-slate-800 dark:text-white'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200'
-                      }`}
-                      title="ตารางสอน"
-                    >
-                      <CalendarRange className="w-4 h-4 text-sky-500 dark:text-sky-400 shrink-0" />
-                      <span className="truncate">ตารางสอน</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Mobile Secondary Utility */}
-                <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80 space-y-1">
-                  {isAdminRole(currentRole) && (
-                    <Link
-                      href="/admin"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="w-full text-left px-3 py-2 rounded-md flex items-center justify-between text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200"
-                    >
-                      <div className="flex items-center gap-2">
-                        <ShieldCheck className="w-4 h-4 text-sky-500 dark:text-sky-400" />
-                        <span className="font-medium">ศูนย์ผู้ดูแลระบบ</span>
-                      </div>
-                      <span className="text-[10px] bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300 px-1.5 py-0.5 rounded font-semibold font-mono">
-                        ADMIN
-                      </span>
-                    </Link>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => handleSelectView('feedback')}
-                    className={`w-full text-left px-3 py-2 rounded-md flex items-center gap-2 ${
-                      activeView === 'feedback'
-                        ? 'bg-slate-100 text-slate-900 font-semibold dark:bg-slate-800 dark:text-white'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200'
-                    }`}
-                  >
-                    <MessageSquare className="w-4 h-4 text-sky-500 dark:text-sky-400" />
-                    <span>แจ้งปรับปรุงระบบ</span>
-                  </button>
-                </div>
+                    <ShieldCheck className="w-4 h-4 shrink-0 text-sky-500 dark:text-sky-400" />
+                    <span className="min-w-0 flex-1 truncate text-left text-sm font-medium">ศูนย์ผู้ดูแลระบบ</span>
+                    <span className="text-[10px] bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300 px-1.5 py-0.5 rounded font-semibold font-mono shrink-0">
+                      ADMIN
+                    </span>
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={() => handleSelectView('feedback')}
+                  className={`w-full min-w-0 px-3 py-2 min-h-[40px] rounded-md flex items-center gap-2.5 cursor-pointer ${
+                    activeView === 'feedback'
+                      ? 'bg-slate-100 text-slate-900 font-semibold dark:bg-slate-800 dark:text-white'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200'
+                  }`}
+                  title="แจ้งปรับปรุงระบบ"
+                >
+                  <MessageSquare className="w-4 h-4 shrink-0 text-sky-500 dark:text-sky-400" />
+                  <span className="min-w-0 flex-1 truncate text-left text-sm">แจ้งปรับปรุงระบบ</span>
+                </button>
               </div>
             </div>
           </div>
@@ -1158,7 +844,7 @@ export default function DashboardPage() {
               <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200/90 dark:border-slate-800/80">
                 <div className="space-y-1">
                   <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-                    ภาพรวมการบริหารงานบุคคล
+                    ภาพรวมระบบ
                   </h1>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     ยินดีต้อนรับ, <span className="font-medium text-slate-800 dark:text-slate-200">{activeUserIdentity.name}</span> · {activeUserIdentity.position}

@@ -839,10 +839,11 @@ export const StaffEditModal: React.FC<StaffEditModalProps> = ({
           </button>
         </div>
 
-        {/* 3×2 Equal-Width Core Tab Navigation (Fixed) */}
+        {/* 3×2 Equal-Width Core Tab Navigation (Material 3 Pill Grid) */}
         <div
           role="tablist"
-          className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-1.5 bg-slate-100 dark:bg-[#0d141d] rounded-xl border border-slate-200/80 dark:border-slate-800 shrink-0"
+          aria-label="หมวดหมู่แก้ไขข้อมูลบุคลากร"
+          className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-1.5 bg-slate-100/90 dark:bg-[#13151a] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shrink-0"
         >
           {MODAL_TABS.map((tab) => {
             const Icon = tab.icon;
@@ -855,17 +856,19 @@ export const StaffEditModal: React.FC<StaffEditModalProps> = ({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => onTabChange(tab.key)}
-                className={`h-9 px-3 rounded-lg text-xs font-medium transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer ${
+                className={`h-9 px-3.5 rounded-full text-xs transition-all duration-200 inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer min-w-0 ${
                   isActive
-                    ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-xs ring-1 ring-slate-200/80 dark:ring-slate-700'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/40'
+                    ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                    : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <Icon className="w-4 h-4 shrink-0" />
                 <span className="truncate">{tab.label}</span>
                 {isDirty && (
                   <span
-                    className="w-1.5 h-1.5 rounded-full bg-sky-500 shrink-0"
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                      isActive ? 'bg-[#041e49] dark:bg-[#c2e7ff]' : 'bg-sky-500'
+                    }`}
                     title="มีข้อมูลที่แก้ไขและยังไม่ได้บันทึก"
                   />
                 )}

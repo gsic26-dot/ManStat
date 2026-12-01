@@ -392,12 +392,12 @@ export const ViewRegLicense: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#141b24] p-5 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm transition-colors duration-200">
         <div className="flex items-center gap-2.5 min-w-0">
           <Award className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
-          <h2
+          <h1
             className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white whitespace-nowrap"
             title="ทะเบียนใบอนุญาตประกอบวิชาชีพครูและผู้บริหาร"
           >
             ทะเบียนใบอนุญาตฯ
-          </h2>
+          </h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">

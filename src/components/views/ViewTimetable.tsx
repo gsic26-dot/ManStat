@@ -1916,9 +1916,9 @@ export const ViewTimetable: React.FC = () => {
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-2 min-w-0">
             <CalendarRange className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
-            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white whitespace-nowrap">
-              ตารางสอนและชั่วโมงสอน
-            </h2>
+            <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white whitespace-nowrap">
+              ตารางสอนและหลักสูตร
+            </h1>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">

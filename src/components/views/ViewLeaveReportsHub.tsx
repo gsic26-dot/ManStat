@@ -27,8 +27,14 @@ export const ViewLeaveReportsHub: React.FC<ViewLeaveReportsHubProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* Top Equal-Width Segmented Tab Switcher (50% / 50%) */}
-      <div className="print:hidden">
+      {/* Page Title & Top Equal-Width Segmented Tab Switcher (50% / 50%) */}
+      <div className="print:hidden space-y-4">
+        <div className="flex items-center gap-2.5">
+          <TrendingUp className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
+          <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+            รายงานและสถิติวันลา
+          </h1>
+        </div>
         <SegmentedTabs
           ariaLabel="มุมมองรายงานและสถิติวันลา"
           activeId={activeTab}

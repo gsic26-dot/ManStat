@@ -182,31 +182,39 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({ isOpen, on
           </button>
         </div>
 
-        {/* Uniform 2-Tab Segmented Bar */}
-        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-[#0b1016] border border-slate-200/80 dark:border-slate-800">
+        {/* Uniform 2-Tab Segmented Bar (Material 3 Pill Bar) */}
+        <div
+          role="tablist"
+          aria-label="หมวดหมู่ตั้งค่าส่วนบุคคล"
+          className="grid grid-cols-2 gap-1 p-1 rounded-full bg-slate-100/90 dark:bg-[#13151a] border border-slate-200/80 dark:border-white/[0.08] shrink-0"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'display'}
             onClick={() => setActiveTab('display')}
-            className={`inline-flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-2 py-2 px-3 rounded-full text-xs transition-all duration-200 cursor-pointer min-w-0 ${
               activeTab === 'display'
-                ? 'bg-white dark:bg-[#16212e] text-sky-600 dark:text-sky-400 shadow-xs'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
             }`}
           >
-            <Sliders className="w-3.5 h-3.5 shrink-0" />
-            <span>การแสดงผล (UI)</span>
+            <Sliders className="w-4 h-4 shrink-0" />
+            <span className="truncate">การแสดงผล (UI)</span>
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'security'}
             onClick={() => setActiveTab('security')}
-            className={`inline-flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-2 py-2 px-3 rounded-full text-xs transition-all duration-200 cursor-pointer min-w-0 ${
               activeTab === 'security'
-                ? 'bg-white dark:bg-[#16212e] text-sky-600 dark:text-sky-400 shadow-xs'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
             }`}
           >
-            <KeyRound className="w-3.5 h-3.5 shrink-0" />
-            <span>ความปลอดภัย / รหัสผ่าน</span>
+            <KeyRound className="w-4 h-4 shrink-0" />
+            <span className="truncate">ความปลอดภัย / รหัสผ่าน</span>
           </button>
         </div>
 

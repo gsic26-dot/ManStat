@@ -609,8 +609,12 @@ export function EvaluationWorkspace({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT STICKY RAIL (3 cols) */}
           <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-16">
-            {/* Step navigation */}
-            <nav className="bg-white dark:bg-[#141d27] border border-slate-200 dark:border-slate-800 rounded-2xl p-2.5 shadow-xs space-y-1">
+            {/* Step navigation (Material 3 Pill Rail) */}
+            <nav
+              role="tablist"
+              aria-label="ขั้นตอนแบบประเมิน"
+              className="bg-slate-100/90 dark:bg-[#13151a] border border-slate-200/80 dark:border-white/[0.08] rounded-2xl p-2 space-y-1"
+            >
               {[
                 { id: 1, label: '1. ข้อมูลทั่วไปและวันลา' },
                 { id: 2, label: '2. องค์ประกอบที่ 1 (มาตรฐานตำแหน่ง)' },
@@ -621,11 +625,13 @@ export function EvaluationWorkspace({
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center justify-between cursor-pointer ${
+                  className={`w-full text-left px-3.5 py-2.5 rounded-full text-xs transition-all duration-200 flex items-center justify-between cursor-pointer ${
                     activeTab === tab.id
-                      ? 'bg-sky-600 text-white shadow-xs font-semibold'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                      : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
                   }`}
                 >
                   <span className="truncate">{tab.label}</span>

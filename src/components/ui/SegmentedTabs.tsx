@@ -2,14 +2,16 @@
 
 /**
  * ============================================================================
- * ManStat: SegmentedTabs (Shared Equal-Width Segmented Tab Bar Component)
+ * ManStat: SegmentedTabs (Google Material 3 Floating Pill Navigation Bar)
  * ============================================================================
- * Phase 10.1:
- * - Single source of truth for tab navigation across Reports, Workload & Timetable
- * - Equal-width CSS Grid columns (2 / 3 / 6 tabs) with zero wrapping on desktop
- * - Recessed track + elevated active button (Light & Dark Mode balanced)
+ * Phase 17.1:
+ * - Single source of truth for Material 3 pill tab bars & compact filter strips
+ * - Supports size="md" (primary navigation) and size="sm" (h-9 / h-7 toolbar pills)
+ * - Dual Theme M3 Tonal Blue active state:
+ *     Light: bg-[#d3e3fd] text-[#041e49]
+ *     Dark:  bg-[#004a77] text-[#c2e7ff]
  * - Strict zero-emoji policy: Lucide SVG icons only (w-4 h-4 shrink-0, gap-2)
- * - Accessible ARIA roles (tablist / tab / aria-selected) & constant border width
+ * - Accessible ARIA roles (tablist / tab / aria-selected)
  * ============================================================================
  */
 
@@ -19,8 +21,9 @@ import type { LucideIcon } from 'lucide-react';
 export interface SegmentedTabItem<T extends string = string> {
   id: T;
   label: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
   badge?: string | number;
+  title?: string;
 }
 
 export interface SegmentedTabsProps<T extends string = string> {
@@ -28,6 +31,7 @@ export interface SegmentedTabsProps<T extends string = string> {
   activeId: T;
   onChange: (id: T) => void;
   ariaLabel: string;
+  size?: 'md' | 'sm';
   columnsClassName?: string;
   className?: string;
 }
@@ -38,6 +42,8 @@ function getDefaultColumnsClass(count: number): string {
       return 'grid-cols-2';
     case 3:
       return 'grid-cols-1 sm:grid-cols-3';
+    case 4:
+      return 'grid-cols-2 lg:grid-cols-4';
     case 6:
       return 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6';
     default:
@@ -45,21 +51,35 @@ function getDefaultColumnsClass(count: number): string {
   }
 }
 
+function getTrackRadiusClass(count: number, size: 'md' | 'sm'): string {
+  if (size === 'sm') return 'rounded-full';
+  if (count <= 2) return 'rounded-full';
+  if (count === 3) return 'rounded-2xl sm:rounded-full';
+  return 'rounded-2xl lg:rounded-full';
+}
+
 export function SegmentedTabs<T extends string = string>({
   items,
   activeId,
   onChange,
   ariaLabel,
+  size = 'md',
   columnsClassName,
   className = 'w-full',
 }: SegmentedTabsProps<T>) {
+  const isCompact = size === 'sm';
   const colsClass = columnsClassName ?? getDefaultColumnsClass(items.length);
+  const trackRadius = getTrackRadiusClass(items.length, size);
+
+  const trackLayout = isCompact
+    ? 'inline-flex items-center gap-0.5 h-9 p-1 max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+    : `grid ${colsClass} gap-1 p-1.5`;
 
   return (
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`grid ${colsClass} gap-1.5 p-1.5 rounded-2xl border bg-slate-100/90 border-slate-200/90 dark:bg-[#0B1220] dark:border-slate-800/90 ${className}`}
+      className={`${trackLayout} ${trackRadius} border bg-slate-100/90 border-slate-200/80 dark:bg-[#13151a] dark:border-white/[0.08] ${className}`}
     >
       {items.map((item) => {
         const Icon = item.icon;
@@ -72,27 +92,29 @@ export function SegmentedTabs<T extends string = string>({
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(item.id)}
-            title={item.label}
-            className={`w-full min-h-[42px] px-3 py-2 rounded-xl flex items-center justify-center gap-2 text-sm whitespace-nowrap transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 ${
+            title={item.title ?? item.label}
+            className={`${
+              isCompact
+                ? 'h-7 px-3 text-xs shrink-0'
+                : 'w-full min-w-0 min-h-[40px] px-3.5 py-2 text-xs sm:text-sm'
+            } rounded-full inline-flex items-center justify-center gap-2 whitespace-nowrap transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 ${
               isActive
-                ? 'bg-white text-slate-900 font-semibold border border-slate-200/90 shadow-sm dark:bg-[#1E293B] dark:text-white dark:border-slate-700/80'
-                : 'bg-transparent text-slate-600 font-medium border border-transparent hover:text-slate-900 hover:bg-white/60 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/40'
+                ? 'bg-[#d3e3fd] text-[#041e49] font-semibold dark:bg-[#004a77] dark:text-[#c2e7ff]'
+                : 'bg-transparent text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/[0.06]'
             }`}
           >
-            <Icon
-              className={`w-4 h-4 shrink-0 ${
-                isActive
-                  ? 'text-sky-600 dark:text-sky-400'
-                  : 'text-slate-500 dark:text-slate-400'
-              }`}
-            />
+            {Icon && (
+              <Icon
+                className={`${isCompact ? 'w-3.5 h-3.5' : 'w-4 h-4'} shrink-0`}
+              />
+            )}
             <span className="truncate">{item.label}</span>
             {item.badge !== undefined && item.badge !== '' && (
               <span
-                className={`px-1.5 py-0.5 rounded-md text-[11px] font-mono font-medium shrink-0 ${
+                className={`px-1.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0 ${
                   isActive
-                    ? 'bg-slate-200/80 text-slate-700 dark:bg-slate-700/80 dark:text-slate-200'
-                    : 'bg-slate-200/60 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                    ? 'bg-[#041e49]/10 text-[#041e49] dark:bg-[#c2e7ff]/20 dark:text-[#c2e7ff]'
+                    : 'bg-slate-200/80 text-slate-600 dark:bg-white/[0.08] dark:text-slate-300'
                 }`}
               >
                 {item.badge}

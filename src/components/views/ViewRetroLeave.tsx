@@ -343,9 +343,9 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
       <div className="space-y-6">
         <div className="bg-white dark:bg-[#141b24] p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 flex items-center gap-2.5">
           <RotateCcw className="w-5 h-5 text-sky-500 shrink-0" />
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-            บันทึกการลาย้อนหลังและขออนุญาตราชการ
-          </h2>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+            บันทึกการลาย้อนหลัง
+          </h1>
         </div>
         <div className="bg-white dark:bg-[#111822] p-10 rounded-2xl border border-slate-200/90 dark:border-slate-800 text-center space-y-2">
           <ShieldAlert className="w-8 h-8 text-amber-500 mx-auto" />
@@ -364,9 +364,9 @@ export function ViewRetroLeave({ onSuccess }: ViewRetroLeaveProps = {}) {
       <div className="bg-white dark:bg-[#141b24] p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 transition-colors duration-200">
         <div className="flex items-center gap-2.5">
           <RotateCcw className="w-5 h-5 text-sky-500 shrink-0" />
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-            บันทึกการลาย้อนหลังและขออนุญาตราชการ
-          </h2>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+            บันทึกการลาย้อนหลัง
+          </h1>
         </div>
         <button
           type="button"

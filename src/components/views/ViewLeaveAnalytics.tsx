@@ -190,36 +190,46 @@ export function ViewLeaveAnalytics() {
             </select>
           </div>
 
-          <div className="h-10 inline-flex items-center gap-1 bg-slate-50 dark:bg-[#101822] p-1 rounded-xl border border-slate-200/90 dark:border-slate-700/80 text-xs shrink-0">
+          <div
+            role="tablist"
+            aria-label="ช่วงเวลารายงานสถิติวันลา"
+            className="h-10 inline-flex items-center gap-1 bg-slate-100/90 dark:bg-[#13151a] p-1 rounded-full border border-slate-200/80 dark:border-white/[0.08] text-xs shrink-0"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={selectedSemester === 'ALL'}
               onClick={() => setSelectedSemester('ALL')}
-              className={`h-8 px-3 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-200 ${
+              className={`h-8 px-3.5 rounded-full text-xs whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
                 selectedSemester === 'ALL'
-                  ? 'bg-sky-600 text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/50'
+                  ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                  : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
               }`}
             >
               ทั้งปี
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={selectedSemester === 'H1'}
               onClick={() => setSelectedSemester('H1')}
-              className={`h-8 px-3 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-200 ${
+              className={`h-8 px-3.5 rounded-full text-xs whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
                 selectedSemester === 'H1'
-                  ? 'bg-sky-600 text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/50'
+                  ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                  : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
               }`}
             >
               รอบที่ 1
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={selectedSemester === 'H2'}
               onClick={() => setSelectedSemester('H2')}
-              className={`h-8 px-3 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-200 ${
+              className={`h-8 px-3.5 rounded-full text-xs whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
                 selectedSemester === 'H2'
-                  ? 'bg-sky-600 text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/50'
+                  ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
+                  : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
               }`}
             >
               รอบที่ 2
