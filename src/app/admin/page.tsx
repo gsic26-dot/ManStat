@@ -1258,7 +1258,7 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={() => setActiveTab('staff')}
-              className={`w-full inline-flex items-center justify-center gap-1.5 px-2 py-2 sm:px-2.5 sm:py-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
+              className={`w-full h-10 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
                 activeTab === 'staff'
                   ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
@@ -1280,7 +1280,7 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={() => setActiveTab('board')}
-              className={`w-full inline-flex items-center justify-center gap-1.5 px-2 py-2 sm:px-2.5 sm:py-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
+              className={`w-full h-10 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
                 activeTab === 'board'
                   ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
@@ -1303,7 +1303,7 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={() => setActiveTab('school')}
-              className={`w-full inline-flex items-center justify-center gap-1.5 px-2 py-2 sm:px-2.5 sm:py-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
+              className={`w-full h-10 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
                 activeTab === 'school'
                   ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
@@ -1318,7 +1318,7 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={() => setActiveTab('fiscal')}
-              className={`w-full inline-flex items-center justify-center gap-1.5 px-2 py-2 sm:px-2.5 sm:py-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
+              className={`w-full h-10 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
                 activeTab === 'fiscal'
                   ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
@@ -1341,7 +1341,7 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={() => setActiveTab('audit')}
-              className={`w-full inline-flex items-center justify-center gap-1.5 px-2 py-2 sm:px-2.5 sm:py-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
+              className={`w-full h-10 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
                 activeTab === 'audit'
                   ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
@@ -1356,7 +1356,7 @@ export default function AdminPage() {
             <button
               type="button"
               onClick={() => setActiveTab('preferences')}
-              className={`w-full inline-flex items-center justify-center gap-1.5 px-2 py-2 sm:px-2.5 sm:py-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
+              className={`w-full h-10 inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-md text-xs xl:text-sm font-medium transition-all duration-200 whitespace-nowrap ${
                 activeTab === 'preferences'
                   ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
@@ -2335,14 +2335,14 @@ export default function AdminPage() {
               />
 
               <div className="flex items-center gap-2 w-full sm:w-auto">
-                <div className="flex bg-slate-100 dark:bg-[#101822] p-1 rounded-xl border border-slate-200/90 dark:border-slate-800 text-xs w-full sm:w-auto overflow-x-auto">
+                <div className="h-9 p-1 rounded-xl inline-flex items-center gap-0.5 bg-slate-100 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-800 w-full sm:w-auto overflow-x-auto">
                   <button
                     type="button"
                     onClick={() => {
                       setAuditCategory('all');
                       setAuditCurrentPage(1);
                     }}
-                    className={`px-3 py-1.5 rounded-lg font-medium transition-colors whitespace-nowrap ${
+                    className={`h-7 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center whitespace-nowrap transition-colors cursor-pointer ${
                       auditCategory === 'all'
                         ? 'bg-emerald-600 text-white shadow-sm'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -2356,7 +2356,7 @@ export default function AdminPage() {
                       setAuditCategory('delete');
                       setAuditCurrentPage(1);
                     }}
-                    className={`px-3 py-1.5 rounded-lg font-medium transition-colors whitespace-nowrap ${
+                    className={`h-7 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center whitespace-nowrap transition-colors cursor-pointer ${
                       auditCategory === 'delete'
                         ? 'bg-emerald-600 text-white shadow-sm'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -2370,7 +2370,7 @@ export default function AdminPage() {
                       setAuditCategory('sensitive');
                       setAuditCurrentPage(1);
                     }}
-                    className={`px-3 py-1.5 rounded-lg font-medium transition-colors whitespace-nowrap ${
+                    className={`h-7 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center whitespace-nowrap transition-colors cursor-pointer ${
                       auditCategory === 'sensitive'
                         ? 'bg-emerald-600 text-white shadow-sm'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -2384,7 +2384,7 @@ export default function AdminPage() {
                       setAuditCategory('update');
                       setAuditCurrentPage(1);
                     }}
-                    className={`px-3 py-1.5 rounded-lg font-medium transition-colors whitespace-nowrap ${
+                    className={`h-7 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center whitespace-nowrap transition-colors cursor-pointer ${
                       auditCategory === 'update'
                         ? 'bg-emerald-600 text-white shadow-sm'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'

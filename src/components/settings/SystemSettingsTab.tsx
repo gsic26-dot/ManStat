@@ -333,7 +333,7 @@ export const SystemSettingsTab: React.FC = () => {
               expandedWidthClass="w-52 sm:w-64"
             />
 
-            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-800 overflow-x-auto max-w-full">
+            <div className="h-9 p-1 rounded-xl inline-flex items-center gap-0.5 bg-slate-100 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-800 overflow-x-auto max-w-full">
               {CATEGORY_PILLS.map((pill) => {
                 const active = activeCategory === pill.key;
                 return (
@@ -341,7 +341,7 @@ export const SystemSettingsTab: React.FC = () => {
                     key={pill.key}
                     type="button"
                     onClick={() => setActiveCategory(pill.key)}
-                    className={`h-7 px-2.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`h-7 px-3 rounded-lg text-xs font-medium inline-flex items-center justify-center whitespace-nowrap transition-colors cursor-pointer ${
                       active
                         ? 'bg-white dark:bg-slate-800 text-sky-600 dark:text-sky-400 shadow-xs'
                         : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -357,7 +357,7 @@ export const SystemSettingsTab: React.FC = () => {
               type="button"
               disabled={!hasUnsavedChanges || isSaving}
               onClick={handleSaveAll}
-              className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 dark:disabled:text-slate-500 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed shadow-xs"
+              className="h-9 px-3.5 rounded-xl text-xs font-medium inline-flex items-center justify-center gap-2 whitespace-nowrap bg-sky-600 hover:bg-sky-500 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 dark:disabled:text-slate-500 text-white transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed shadow-xs"
             >
               {isSaving ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
@@ -838,7 +838,7 @@ export const SystemSettingsTab: React.FC = () => {
                     </div>
                     <Link
                       href="/?view=timetable"
-                      className="inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 text-xs font-medium transition-colors whitespace-nowrap shrink-0"
+                      className="h-9 min-w-[144px] px-3.5 rounded-xl inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 text-xs font-medium transition-colors whitespace-nowrap shrink-0"
                     >
                       <span>ไปที่ตารางสอน</span>
                       <ExternalLink className="w-3.5 h-3.5 shrink-0" />
@@ -901,7 +901,7 @@ export const SystemSettingsTab: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setIsResetModalOpen(true)}
-                      className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/90 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 dark:text-rose-300 dark:border-rose-800/70 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="h-9 min-w-[144px] px-3.5 rounded-xl inline-flex items-center justify-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/90 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 dark:text-rose-300 dark:border-rose-800/70 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5 shrink-0" />
                       <span>คืนค่าเริ่มต้น</span>
