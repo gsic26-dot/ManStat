@@ -456,11 +456,11 @@ export const ViewRegStanding: React.FC = () => {
       {viewMode === 'table' ? (
         <div className="bg-white dark:bg-[#111823] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-200">
           <div className="overflow-x-auto w-full">
-            <table className="w-full text-left text-sm text-slate-700 dark:text-slate-200">
+            <table className="w-full min-w-[640px] text-left text-sm text-slate-700 dark:text-slate-200">
               <thead className="bg-slate-100/80 dark:bg-[#16202d] text-xs uppercase text-slate-500 dark:text-slate-400 tracking-wider font-semibold border-b border-slate-200/90 dark:border-slate-800">
                 <tr>
                   <th scope="col" className="w-14 px-3 py-3.5 text-center">ลำดับ</th>
-                  <th scope="col" className="w-[32%] px-4 py-3.5">ชื่อ - สกุล</th>
+                  <th scope="col" className="w-[32%] px-4 py-3.5 sticky left-0 z-10 bg-slate-100 dark:bg-[#16202d]">ชื่อ - สกุล</th>
                   <th scope="col" className="w-[28%] px-4 py-3.5">ตำแหน่ง</th>
                   <th scope="col" className="w-[26%] px-4 py-3.5 text-center">วิทยฐานะปัจจุบัน</th>
                   <th scope="col" className="w-12 px-3 py-3.5 text-right">
@@ -525,7 +525,7 @@ export const ViewRegStanding: React.FC = () => {
                                 </td>
 
                                 {/* Full Name */}
-                                <td className="px-4 py-3.5 whitespace-nowrap">
+                                <td className={`px-4 py-3.5 whitespace-nowrap sticky left-0 z-10 ${isExpanded ? 'bg-slate-50 dark:bg-[#15202e]' : 'bg-white dark:bg-[#111823]'}`}>
                                   <div className="font-semibold text-slate-900 dark:text-white text-sm whitespace-nowrap" title={formatStaffName(teacher)}>
                                     {formatStaffName(teacher)}
                                   </div>
@@ -570,7 +570,7 @@ export const ViewRegStanding: React.FC = () => {
                               {/* Expanded Detail Panel */}
                               {isExpanded && (
                                 <tr className="bg-slate-50/90 dark:bg-[#0b1016]/90 border-y border-slate-200/90 dark:border-slate-800/80">
-                                  <td colSpan={5} className="pl-14 pr-6 py-4">
+                                  <td colSpan={5} className="pl-4 sm:pl-14 pr-4 sm:pr-6 py-4">
                                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
                                       <div>
                                         <div className="text-[11px] text-slate-500 dark:text-slate-400 mb-1 font-medium">กลุ่มสาระการเรียนรู้ / ฝ่าย</div>
@@ -624,7 +624,7 @@ export const ViewRegStanding: React.FC = () => {
                                               key={`${ord.orderNumber}-${ord.effectiveDate}-${oIdx}`}
                                               className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white dark:bg-[#121924] border border-slate-200/90 dark:border-slate-800"
                                             >
-                                              <div className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200">
+                                              <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-700 dark:text-slate-200">
                                                 <FileText className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400 shrink-0" />
                                                 <span className="font-semibold">{formatShortStanding(ord.level)}</span>
                                                 <span className="text-slate-400 dark:text-slate-500">·</span>
@@ -808,10 +808,10 @@ export const ViewRegStanding: React.FC = () => {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
         >
           <div
-            className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden text-slate-800 dark:text-slate-200"
+            className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-lg w-full max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden text-slate-800 dark:text-slate-200"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-[#111923]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-[#111923] shrink-0">
               <div className="flex items-center gap-2">
                 <Medal className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0" />
                 <h3 id="standing-modal-title" className="font-bold text-sm text-slate-900 dark:text-white">
@@ -829,7 +829,7 @@ export const ViewRegStanding: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSaveStanding} className="p-5 space-y-4 text-xs">
+            <form onSubmit={handleSaveStanding} className="flex-1 min-h-0 overflow-y-auto p-5 space-y-4 text-xs">
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   ข้าราชการครู / ผู้บริหารสถานศึกษา <span className="text-rose-500">*</span>
@@ -839,7 +839,7 @@ export const ViewRegStanding: React.FC = () => {
                   disabled={Boolean(editingContext)}
                   value={formTeacherId}
                   onChange={(e) => setFormTeacherId(e.target.value)}
-                  className="w-full h-10 bg-slate-50 dark:bg-[#0e141c] disabled:opacity-65 border border-slate-200 dark:border-slate-700 rounded-xl px-3 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer disabled:cursor-not-allowed"
+                  className="w-full h-10 bg-slate-50 dark:bg-[#0e141c] disabled:opacity-65 border border-slate-200 dark:border-slate-700 rounded-xl px-3 text-base sm:text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer disabled:cursor-not-allowed"
                 >
                   <option value="">-- เลือกข้าราชการ --</option>
                   {sortedCivilServantsAll.map((t) => (
@@ -858,7 +858,7 @@ export const ViewRegStanding: React.FC = () => {
                   required
                   value={formLevel}
                   onChange={(e) => setFormLevel(e.target.value)}
-                  className="w-full h-10 bg-slate-50 dark:bg-[#0e141c] border border-slate-200 dark:border-slate-700 rounded-xl px-3 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer"
+                  className="w-full h-10 bg-slate-50 dark:bg-[#0e141c] border border-slate-200 dark:border-slate-700 rounded-xl px-3 text-base sm:text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer"
                 >
                   {STANDING_LEVEL_OPTIONS.map((lvl) => (
                     <option key={lvl} value={lvl}>
@@ -878,7 +878,7 @@ export const ViewRegStanding: React.FC = () => {
                   value={formOrderNumber}
                   onChange={(e) => setFormOrderNumber(e.target.value)}
                   placeholder="เช่น คำสั่งที่ 123/2567"
-                  className="w-full h-10 bg-slate-50 dark:bg-[#0e141c] border border-slate-200 dark:border-slate-700 rounded-xl px-3 font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500"
+                  className="w-full h-10 bg-slate-50 dark:bg-[#0e141c] border border-slate-200 dark:border-slate-700 rounded-xl px-3 text-base sm:text-xs font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500"
                 />
               </div>
 

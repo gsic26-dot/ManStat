@@ -513,70 +513,77 @@ export function EvaluationWorkspace({
       {/* ------------------------------------------------------------------ */}
       {/* 1. SINGLE SLIM TOP HEADER BAR (1 ROW ONLY)                         */}
       {/* ------------------------------------------------------------------ */}
-      <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#141d27]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-2.5 shadow-xs">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            {onClose && (
-              <button
-                type="button"
-                onClick={onClose}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer shrink-0"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>กลับ</span>
-              </button>
-            )}
-            <div className="min-w-0 flex items-center gap-2 flex-wrap">
-              <span className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                {part1Snapshot.evaluateeName || teacher?.name || 'แบบประเมินผลการปฏิบัติงาน'}
-              </span>
-              <span className="text-xs text-slate-400">·</span>
-              <span className="text-xs text-slate-600 dark:text-slate-300">
-                {part1Snapshot.position || teacher?.position || '-'}
-                {part1Snapshot.academicStanding ? ` (${part1Snapshot.academicStanding})` : ''}
-              </span>
-              <span className="text-xs text-slate-400">·</span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                รอบที่ {roundNumber}/{fiscalYear}
-              </span>
-              <div className="ml-1">
-                {getStatusBadge(status)}
+      <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#141d27]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 py-2 sm:py-2.5 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-3 min-w-0">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              {onClose && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[36px] sm:min-h-0 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer shrink-0"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>กลับ</span>
+                </button>
+              )}
+              <div className="min-w-0 flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <span className="text-sm font-bold text-slate-900 dark:text-white truncate max-w-[180px] sm:max-w-none">
+                  {part1Snapshot.evaluateeName || teacher?.name || 'แบบประเมินผลการปฏิบัติงาน'}
+                </span>
+                <span className="hidden sm:inline text-xs text-slate-400">·</span>
+                <span className="hidden sm:inline text-xs text-slate-600 dark:text-slate-300">
+                  {part1Snapshot.position || teacher?.position || '-'}
+                  {part1Snapshot.academicStanding ? ` (${part1Snapshot.academicStanding})` : ''}
+                </span>
+                <span className="hidden sm:inline text-xs text-slate-400">·</span>
+                <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                  รอบที่ {roundNumber}/{fiscalYear}
+                </span>
+                <div className="hidden sm:block ml-1">
+                  {getStatusBadge(status)}
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            {!isLockedRound && (canEditSelf || canEditSupervisor) && (
+          <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+            <div className="sm:hidden">
+              {getStatusBadge(status)}
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {!isLockedRound && (canEditSelf || canEditSupervisor) && (
+                <button
+                  type="button"
+                  disabled={isSaving}
+                  onClick={handleQuickSave}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[36px] sm:min-h-0 text-xs font-medium rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white shadow-xs transition-colors cursor-pointer"
+                >
+                  {isSaving ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Save className="w-3.5 h-3.5" />
+                  )}
+                  <span>บันทึก</span>
+                </button>
+              )}
+
               <button
                 type="button"
-                disabled={isSaving}
-                onClick={handleQuickSave}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white shadow-xs transition-colors cursor-pointer"
+                onClick={() => {
+                  if (hasUnsavedChanges && canEditAny) {
+                    setPendingAction('print_unsaved');
+                  } else {
+                    setShowPrintModal(true);
+                  }
+                }}
+                title="พิมพ์แบบประเมิน A4"
+                aria-label="พิมพ์แบบประเมิน A4"
+                className="inline-flex items-center justify-center h-9 w-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/90 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 transition-colors cursor-pointer shrink-0"
               >
-                {isSaving ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Save className="w-3.5 h-3.5" />
-                )}
-                <span>บันทึก</span>
+                <Printer className="w-4 h-4 shrink-0" />
               </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => {
-                if (hasUnsavedChanges && canEditAny) {
-                  setPendingAction('print_unsaved');
-                } else {
-                  setShowPrintModal(true);
-                }
-              }}
-              title="พิมพ์แบบประเมิน A4"
-              aria-label="พิมพ์แบบประเมิน A4"
-              className="inline-flex items-center justify-center h-9 w-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/90 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 transition-colors cursor-pointer shrink-0"
-            >
-              <Printer className="w-4 h-4 shrink-0" />
-            </button>
+            </div>
           </div>
         </div>
 
@@ -1005,18 +1012,18 @@ export function EvaluationWorkspace({
                               </p>
                             </div>
 
-                            <div className="flex items-center gap-4 shrink-0 self-end md:self-center">
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 shrink-0 w-full sm:w-auto sm:self-end md:self-center">
                               {/* ช่องคะแนนตนเอง */}
-                              <div className="flex flex-col items-center gap-1">
+                              <div className="flex flex-col items-start sm:items-center gap-1">
                                 <span className="text-[10px] font-medium text-slate-500">ประเมินตนเอง</span>
-                                <div className="flex items-center gap-1">
+                                <div className="flex items-center gap-1.5 sm:gap-1">
                                   {[1, 2, 3, 4].map((score) => (
                                     <button
                                       key={score}
                                       type="button"
                                       disabled={!canEditSelf}
                                       onClick={() => updateSelfScore('part1', ind.id, score)}
-                                      className={`w-7 h-7 rounded-md font-mono text-xs font-semibold transition-all ${
+                                      className={`w-9 h-9 sm:w-7 sm:h-7 rounded-md font-mono text-xs font-semibold transition-all ${
                                         selfVal === score
                                           ? 'bg-sky-600 text-white shadow-xs'
                                           : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -1029,19 +1036,19 @@ export function EvaluationWorkspace({
                               </div>
 
                               {/* ช่องคะแนนผู้บังคับบัญชา */}
-                              <div className="flex flex-col items-center gap-1 pl-3 border-l border-slate-200 dark:border-slate-800">
+                              <div className="flex flex-col items-start sm:items-center gap-1 sm:pl-3 sm:border-l border-slate-200 dark:border-slate-800">
                                 <span className="text-[10px] font-medium text-sky-600 dark:text-sky-400 flex items-center gap-1">
                                   {!canEditSupervisor && <Lock className="w-2.5 h-2.5" />}
                                   <span>ผู้บังคับบัญชาประเมิน</span>
                                 </span>
-                                <div className="flex items-center gap-1">
+                                <div className="flex items-center gap-1.5 sm:gap-1">
                                   {[1, 2, 3, 4].map((score) => (
                                     <button
                                       key={score}
                                       type="button"
                                       disabled={!canEditSupervisor}
                                       onClick={() => updateSupervisorScore('part1', ind.id, score)}
-                                      className={`w-7 h-7 rounded-md font-mono text-xs font-semibold transition-all ${
+                                      className={`w-9 h-9 sm:w-7 sm:h-7 rounded-md font-mono text-xs font-semibold transition-all ${
                                         superVal === score
                                           ? 'bg-emerald-600 text-white shadow-xs'
                                           : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -1099,20 +1106,20 @@ export function EvaluationWorkspace({
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-4 shrink-0 self-end md:self-center">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 shrink-0 w-full sm:w-auto sm:self-end md:self-center">
                           {/* ตนเอง */}
-                          <div className="flex flex-col items-center gap-1">
+                          <div className="flex flex-col items-start sm:items-center gap-1">
                             <span className="text-[10px] text-slate-500">
                               ตนเอง ({selfLvl > 0 ? `${item.levelScores[selfLvl as 1 | 2 | 3 | 4]} คะแนน` : '-'})
                             </span>
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-1.5 sm:gap-1">
                               {[1, 2, 3, 4].map((lvl) => (
                                 <button
                                   key={lvl}
                                   type="button"
                                   disabled={!canEditSelf}
                                   onClick={() => updateSelfScore('part2', item.id, lvl)}
-                                  className={`w-7 h-7 rounded-md font-mono text-xs font-semibold ${
+                                  className={`w-9 h-9 sm:w-7 sm:h-7 rounded-md font-mono text-xs font-semibold ${
                                     selfLvl === lvl
                                       ? 'bg-sky-600 text-white'
                                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
@@ -1125,18 +1132,18 @@ export function EvaluationWorkspace({
                           </div>
 
                           {/* ผู้บังคับบัญชา */}
-                          <div className="flex flex-col items-center gap-1 pl-3 border-l border-slate-200 dark:border-slate-800">
+                          <div className="flex flex-col items-start sm:items-center gap-1 sm:pl-3 sm:border-l border-slate-200 dark:border-slate-800">
                             <span className="text-[10px] text-sky-600 dark:text-sky-400">
                               ผู้บังคับบัญชา ({superLvl > 0 ? `${item.levelScores[superLvl as 1 | 2 | 3 | 4]} คะแนน` : '-'})
                             </span>
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-1.5 sm:gap-1">
                               {[1, 2, 3, 4].map((lvl) => (
                                 <button
                                   key={lvl}
                                   type="button"
                                   disabled={!canEditSupervisor}
                                   onClick={() => updateSupervisorScore('part2', item.id, lvl)}
-                                  className={`w-7 h-7 rounded-md font-mono text-xs font-semibold ${
+                                  className={`w-9 h-9 sm:w-7 sm:h-7 rounded-md font-mono text-xs font-semibold ${
                                     superLvl === lvl
                                       ? 'bg-emerald-600 text-white'
                                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
@@ -1226,7 +1233,7 @@ export function EvaluationWorkspace({
                   return (
                     <div
                       key={lvl.level}
-                      className={`p-3.5 rounded-xl border transition-all flex items-center justify-between gap-4 ${
+                      className={`p-3.5 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 ${
                         isSelfSelected || isSuperSelected
                           ? 'border-sky-300 dark:border-sky-800 bg-sky-50/40 dark:bg-sky-950/20'
                           : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40'
@@ -1356,18 +1363,18 @@ export function EvaluationWorkspace({
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-4 shrink-0 self-end md:self-center">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 shrink-0 w-full sm:w-auto sm:self-end md:self-center">
                       {/* ตนเอง */}
-                      <div className="flex flex-col items-center gap-1">
+                      <div className="flex flex-col items-start sm:items-center gap-1">
                         <span className="text-[10px] text-slate-500">ประเมินตนเอง</span>
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-1.5 sm:gap-1">
                           {[1, 2, 3, 4].map((score) => (
                             <button
                               key={score}
                               type="button"
                               disabled={!canEditSelf}
                               onClick={() => updateSelfScore('comp3', item.id, score)}
-                              className={`w-7 h-7 rounded-md font-mono text-xs font-semibold ${
+                              className={`w-9 h-9 sm:w-7 sm:h-7 rounded-md font-mono text-xs font-semibold ${
                                 selfVal === score
                                   ? 'bg-sky-600 text-white'
                                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
@@ -1380,16 +1387,16 @@ export function EvaluationWorkspace({
                       </div>
 
                       {/* ผู้บังคับบัญชา */}
-                      <div className="flex flex-col items-center gap-1 pl-3 border-l border-slate-200 dark:border-slate-800">
+                      <div className="flex flex-col items-start sm:items-center gap-1 sm:pl-3 sm:border-l border-slate-200 dark:border-slate-800">
                         <span className="text-[10px] text-sky-600 dark:text-sky-400">ผู้บังคับบัญชา</span>
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-1.5 sm:gap-1">
                           {[1, 2, 3, 4].map((score) => (
                             <button
                               key={score}
                               type="button"
                               disabled={!canEditSupervisor}
                               onClick={() => updateSupervisorScore('comp3', item.id, score)}
-                              className={`w-7 h-7 rounded-md font-mono text-xs font-semibold ${
+                              className={`w-9 h-9 sm:w-7 sm:h-7 rounded-md font-mono text-xs font-semibold ${
                                 superVal === score
                                   ? 'bg-emerald-600 text-white'
                                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
@@ -1445,7 +1452,7 @@ export function EvaluationWorkspace({
 
             {/* ตารางสรุป 3 องค์ประกอบ */}
             <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-              <table className="w-full text-xs text-left">
+              <table className="w-full min-w-[520px] text-xs text-left">
                 <thead className="bg-slate-50 dark:bg-slate-900/80 text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                   <tr>
                     <th className="py-2.5 px-4 font-semibold">องค์ประกอบการประเมิน</th>

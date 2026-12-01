@@ -1029,7 +1029,7 @@ export const ViewWorkload: React.FC = () => {
                   handleOpenEditModal(item);
                 }}
                 title="แก้ไขหน้าที่ความรับผิดชอบ"
-                className="p-1.5 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-50 dark:text-slate-400 dark:hover:text-sky-400 dark:hover:bg-sky-950/40 transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center h-9 w-9 sm:h-7 sm:w-7 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-50 dark:text-slate-400 dark:hover:text-sky-400 dark:hover:bg-sky-950/40 transition-colors cursor-pointer"
               >
                 <Pencil className="w-3.5 h-3.5" />
               </button>
@@ -1040,7 +1040,7 @@ export const ViewWorkload: React.FC = () => {
                   setDeletingWorkload(item);
                 }}
                 title="ลบรายการ"
-                className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center h-9 w-9 sm:h-7 sm:w-7 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -1222,7 +1222,7 @@ export const ViewWorkload: React.FC = () => {
               placeholder="ค้นหาชื่อบุคลากร, ตำแหน่งหน้าที่, ระบบรายงาน สพฐ., ฝ่ายงาน..."
               ariaLabel="ค้นหาภาระงานและหน้าที่รับผิดชอบ"
               size="sm"
-              expandedWidthClass="w-64 sm:w-80"
+              expandedWidthClass="w-full sm:w-80"
             />
             <FilterToggleButton
               isOpen={isTab1FiltersOpen}
@@ -1240,7 +1240,7 @@ export const ViewWorkload: React.FC = () => {
               aria-label="กรองตามสังกัดฝ่ายงาน"
               value={divisionFilter}
               onChange={(e) => setDivisionFilter(e.target.value)}
-              className="h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+              className="h-10 sm:h-9 w-full sm:w-auto bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 text-base sm:text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
             >
               <option value="ALL">สังกัดฝ่ายงาน: ทั้งหมด</option>
               {STANDARD_DIVISIONS.map((div) => (
@@ -1292,15 +1292,15 @@ export const ViewWorkload: React.FC = () => {
       )}
 
       {/* Staff Administration Table (Master-Detail Accordion) */}
-      <div className="bg-white dark:bg-[#121822] p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 space-y-4 shadow-sm transition-colors duration-200">
+      <div className="bg-white dark:bg-[#121822] p-3 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 space-y-4 shadow-sm transition-colors duration-200">
         <div className="overflow-x-auto w-full">
-          <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
+          <table className="w-full min-w-[740px] text-left text-xs text-slate-700 dark:text-slate-300">
             <thead className="bg-slate-100/80 dark:bg-[#101822] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-200/90 dark:border-slate-800">
               <tr>
                 <th scope="col" className="w-12 px-3 py-3.5 text-center font-mono">
                   ลำดับ
                 </th>
-                <th scope="col" className="w-[28%] px-4 py-3.5">
+                <th scope="col" className="w-[28%] px-4 py-3.5 sticky left-0 z-10 bg-slate-100 dark:bg-[#101822]">
                   บุคลากร / ตำแหน่ง
                 </th>
                 <th scope="col" className="w-[24%] px-4 py-3.5">
@@ -1357,7 +1357,7 @@ export const ViewWorkload: React.FC = () => {
                           {index + 1}
                         </td>
 
-                        <td className="px-4 py-3.5">
+                        <td className={`px-4 py-3.5 sticky left-0 z-10 ${isExpanded ? 'bg-slate-50 dark:bg-[#15202e]' : 'bg-white dark:bg-[#121822]'}`}>
                           <div className="font-semibold text-slate-900 dark:text-white text-sm">
                             {row.name}
                           </div>
@@ -1708,20 +1708,20 @@ export const ViewWorkload: React.FC = () => {
           )}
 
           {/* Dynamic OBEC Systems Responsive Table */}
-          <div className="bg-white dark:bg-[#121822] p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 shadow-sm">
+          <div className="bg-white dark:bg-[#121822] p-3 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 shadow-sm">
             <div
               tabIndex={0}
               role="region"
               aria-label={`ตารางทำเนียบระบบรายงาน สพฐ. ${OBEC_SYSTEM_CATALOG.length} ระบบ`}
               className="overflow-x-auto w-full focus:outline-none focus:ring-2 focus:ring-sky-500/40 rounded-xl"
             >
-              <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
+              <table className="w-full min-w-[820px] text-left text-xs text-slate-700 dark:text-slate-300">
                 <thead className="bg-slate-100/80 dark:bg-[#101822] text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-200/90 dark:border-slate-800">
                   <tr>
                     <th scope="col" className="w-12 px-3 py-3 text-center font-mono">
                       ลำดับ
                     </th>
-                    <th scope="col" className="px-3 py-3 whitespace-nowrap">
+                    <th scope="col" className="px-3 py-3 whitespace-nowrap sticky left-0 z-10 bg-slate-100 dark:bg-[#101822]">
                       รหัสระบบ
                     </th>
                     <th scope="col" className="px-3 py-3">
@@ -1757,7 +1757,7 @@ export const ViewWorkload: React.FC = () => {
                         <td className="px-3 py-3 text-center font-mono tabular-nums text-slate-400">
                           {idx + 1}
                         </td>
-                        <td className="px-3 py-3 whitespace-nowrap">
+                        <td className="px-3 py-3 whitespace-nowrap sticky left-0 z-10 bg-white dark:bg-[#121822]">
                           <span className="inline-flex items-center px-2 py-0.5 rounded-md font-mono font-semibold text-[11px] bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800/80">
                             {item.code}
                           </span>
@@ -1950,20 +1950,20 @@ export const ViewWorkload: React.FC = () => {
           </div>
 
           {/* Unified PA Table */}
-          <div className="bg-white dark:bg-[#121822] p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 shadow-sm">
+          <div className="bg-white dark:bg-[#121822] p-3 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 shadow-sm">
             <div
               tabIndex={0}
               role="region"
               aria-label="ตารางสรุปภาระงานรวมเพื่อประเมิน PA"
               className="overflow-x-auto w-full focus:outline-none focus:ring-2 focus:ring-sky-500/40 rounded-xl"
             >
-              <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
+              <table className="w-full min-w-[900px] text-left text-xs text-slate-700 dark:text-slate-300">
                 <thead className="bg-slate-100/80 dark:bg-[#101822] text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-200/90 dark:border-slate-800">
                   <tr>
                     <th scope="col" className="w-12 px-3 py-3 text-center font-mono">
                       ลำดับ
                     </th>
-                    <th scope="col" className="px-3 py-3 whitespace-nowrap">
+                    <th scope="col" className="px-3 py-3 whitespace-nowrap sticky left-0 z-10 bg-slate-100 dark:bg-[#101822]">
                       ชื่อ-สกุล
                     </th>
                     <th scope="col" className="px-3 py-3 text-center whitespace-nowrap">
@@ -2012,7 +2012,7 @@ export const ViewWorkload: React.FC = () => {
                         <td className="px-3 py-3 text-center font-mono tabular-nums text-slate-400">
                           {idx + 1}
                         </td>
-                        <td className="px-3 py-3 whitespace-nowrap">
+                        <td className="px-3 py-3 whitespace-nowrap sticky left-0 z-10 bg-white dark:bg-[#121822]">
                           <div className="font-semibold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
                             {row.name}
                           </div>

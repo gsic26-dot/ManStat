@@ -579,7 +579,7 @@ export const ViewRegLicense: React.FC = () => {
         {/* Card 5: ยังไม่บันทึกข้อมูล (นับเป็น ท่าน) */}
         <div
           onClick={() => setFilterHealth('MISSING')}
-          className={`cursor-pointer p-4 rounded-xl border transition-all ${
+          className={`col-span-2 lg:col-span-1 cursor-pointer p-4 rounded-xl border transition-all ${
             filterHealth === 'MISSING'
               ? 'border-slate-400 dark:border-slate-500 bg-slate-100 dark:bg-slate-800/40 shadow-sm'
               : 'border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#111823]/80 hover:border-slate-300 dark:hover:border-slate-700'
@@ -600,11 +600,11 @@ export const ViewRegLicense: React.FC = () => {
       {viewMode === 'table' ? (
         <div className="bg-white dark:bg-[#111823]/80 rounded-2xl border border-slate-200/90 dark:border-slate-800/80 shadow-sm overflow-hidden transition-colors duration-200">
         <div className="overflow-x-auto w-full">
-          <table className="w-full text-left text-sm text-slate-700 dark:text-slate-200">
+          <table className="w-full min-w-[780px] text-left text-sm text-slate-700 dark:text-slate-200">
             <thead className="bg-slate-50 dark:bg-[#101822] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold text-xs border-b border-slate-200/90 dark:border-slate-800">
               <tr>
                 <th className="w-14 px-3 py-3.5 text-center">ลำดับ</th>
-                <th className="px-4 py-3.5">ผู้ถือใบอนุญาต</th>
+                <th className="px-4 py-3.5 sticky left-0 z-10 bg-slate-50 dark:bg-[#101822]">ผู้ถือใบอนุญาต</th>
                 <th className="px-4 py-3.5">ใบอนุญาตที่ถือครอง</th>
                 <th className="px-4 py-3.5 font-mono whitespace-nowrap">หมดอายุใกล้สุด</th>
                 <th className="px-4 py-3.5 text-center whitespace-nowrap">วันคงเหลือ</th>
@@ -691,7 +691,7 @@ export const ViewRegLicense: React.FC = () => {
                               </td>
 
                               {/* License Holder */}
-                              <td className="px-4 py-3.5 whitespace-nowrap">
+                              <td className={`px-4 py-3.5 whitespace-nowrap sticky left-0 z-10 ${isExpanded ? 'bg-slate-50 dark:bg-[#15202e]' : 'bg-white dark:bg-[#111823]'}`}>
                                 <div className="font-semibold text-slate-900 dark:text-white text-sm whitespace-nowrap" title={formatStaffName(person.name)}>
                                   {formatStaffName(person.name)}
                                 </div>
@@ -784,7 +784,7 @@ export const ViewRegLicense: React.FC = () => {
                             {/* Expanded Detail Panel */}
                             {isExpanded && (
                               <tr className="bg-slate-50/90 dark:bg-white/[0.02] border-y border-slate-200/90 dark:border-slate-800/80">
-                                <td colSpan={7} className="pl-14 pr-6 py-4">
+                                <td colSpan={7} className="pl-4 sm:pl-14 pr-4 sm:pr-6 py-4">
                                   {person.licensesCount > 0 ? (
                                     <div className="space-y-3">
                                       <div className="flex items-center justify-between gap-2">
@@ -1266,10 +1266,10 @@ export const ViewRegLicense: React.FC = () => {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
         >
           <div
-            className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden text-slate-800 dark:text-slate-200"
+            className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-lg w-full max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden text-slate-800 dark:text-slate-200"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-[#111923]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200/90 dark:border-slate-800 bg-slate-50 dark:bg-[#111923] shrink-0">
               <div className="flex items-center gap-2">
                 <Award className="w-4 h-4 text-sky-500 dark:text-sky-400 shrink-0" />
                 <h3 id="license-modal-title" className="font-bold text-sm text-slate-900 dark:text-white">
@@ -1287,7 +1287,7 @@ export const ViewRegLicense: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSaveLicense} className="p-5 space-y-4 text-xs">
+            <form onSubmit={handleSaveLicense} className="flex-1 min-h-0 overflow-y-auto p-5 space-y-4 text-xs">
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                   บุคลากรผู้ถือใบอนุญาต <span className="text-rose-500">*</span>
@@ -1297,7 +1297,7 @@ export const ViewRegLicense: React.FC = () => {
                   disabled={Boolean(editingContext)}
                   value={formTeacherId}
                   onChange={(e) => setFormTeacherId(e.target.value)}
-                  className="w-full h-10 bg-slate-50 dark:bg-[#0e141c] disabled:opacity-65 border border-slate-200 dark:border-slate-700 rounded-xl px-3 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer disabled:cursor-not-allowed"
+                  className="w-full h-10 bg-slate-50 dark:bg-[#0e141c] disabled:opacity-65 border border-slate-200 dark:border-slate-700 rounded-xl px-3 text-base sm:text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer disabled:cursor-not-allowed"
                 >
                   <option value="">-- เลือกบุคลากร --</option>
                   {sortedStaffOptions.map((t) => (
@@ -1315,7 +1315,7 @@ export const ViewRegLicense: React.FC = () => {
                 <select
                   value={formTypeSelect}
                   onChange={(e) => setFormTypeSelect(e.target.value)}
-                  className="w-full h-10 bg-slate-50 dark:bg-[#0e141c] border border-slate-200 dark:border-slate-700 rounded-xl px-3 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer"
+                  className="w-full h-10 bg-slate-50 dark:bg-[#0e141c] border border-slate-200 dark:border-slate-700 rounded-xl px-3 text-base sm:text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer"
                 >
                   {LICENSE_TYPE_OPTIONS.map((opt) => (
                     <option key={opt} value={opt}>
@@ -1331,7 +1331,7 @@ export const ViewRegLicense: React.FC = () => {
                     value={formCustomType}
                     onChange={(e) => setFormCustomType(e.target.value)}
                     placeholder="ระบุชื่อประเภทใบอนุญาต..."
-                    className="mt-2 w-full h-10 bg-slate-50 dark:bg-[#0e141c] border border-slate-200 dark:border-slate-700 rounded-xl px-3 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500"
+                    className="mt-2 w-full h-10 bg-slate-50 dark:bg-[#0e141c] border border-slate-200 dark:border-slate-700 rounded-xl px-3 text-base sm:text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500"
                   />
                 )}
               </div>
@@ -1346,7 +1346,7 @@ export const ViewRegLicense: React.FC = () => {
                   value={formNumber}
                   onChange={(e) => setFormNumber(e.target.value)}
                   placeholder="เช่น 65109000123456"
-                  className="w-full h-10 bg-slate-50 dark:bg-[#0e141c] border border-slate-200 dark:border-slate-700 rounded-xl px-3 font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500"
+                  className="w-full h-10 bg-slate-50 dark:bg-[#0e141c] border border-slate-200 dark:border-slate-700 rounded-xl px-3 text-base sm:text-xs font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500"
                 />
               </div>
 

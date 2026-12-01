@@ -269,6 +269,8 @@ export const ViewTimetable: React.FC = () => {
   // Phase 15.1: Interactive Drag & Drop State
   const [dragState, setDragState] = useState<DragSourceItem | null>(null);
   const [dragOverKey, setDragOverKey] = useState<string | null>(null);
+  // Phase 16.3: Touch-friendly Tap-to-Place state for Unplaced Queue
+  const [selectedUnplacedItem, setSelectedUnplacedItem] = useState<TimetableAllocation | null>(null);
 
   // Phase 9.3: Kindergarten, Cross-Term Rollover, Print A4 & Legacy Migration State
   const [selectedKgRoom, setSelectedKgRoom] = useState<string>(KINDERGARTEN_ROOMS[0]);
@@ -461,10 +463,12 @@ export const ViewTimetable: React.FC = () => {
     loadBundle(academicYear, semester);
     setLastUnplacedItems([]);
     setSwapSource(null);
+    setSelectedUnplacedItem(null);
   }, [academicYear, semester, loadBundle]);
 
   useEffect(() => {
     setSwapSource(null);
+    setSelectedUnplacedItem(null);
   }, [selectedRoom, activeTab, isSmartSwapMode]);
 
   const sortedTeachers = useMemo(() => sortTeachersByBranch(teachersList), [teachersList]);
@@ -1296,16 +1300,19 @@ export const ViewTimetable: React.FC = () => {
     });
   }, [isSmartSwapMode, swapSource, selectedRoom, slots, teacherNamesMap]);
 
-  // Phase 15.1: Real-time Drag & Drop Conflict Evaluation Map
+  // Phase 15.1 & 16.3: Real-time Drag & Drop + Touch Tap-to-Place Conflict Evaluation Map
   const dragEvalMap = useMemo(() => {
-    if (!dragState) return null;
+    const activeSource: DragSourceItem | null =
+      dragState ||
+      (selectedUnplacedItem ? { kind: 'unplaced', allocation: selectedUnplacedItem } : null);
+    if (!activeSource) return null;
     return evaluateDropTargetsForSlot({
-      dragSource: dragState,
+      dragSource: activeSource,
       roomName: selectedRoom,
       allSlots: slots,
       teacherNames: teacherNamesMap,
     });
-  }, [dragState, selectedRoom, slots, teacherNamesMap]);
+  }, [dragState, selectedUnplacedItem, selectedRoom, slots, teacherNamesMap]);
 
   // Phase 9.2: Auto-Schedule Modal preview counts
   const autoScopeSummary = useMemo(() => {
@@ -1436,7 +1443,64 @@ export const ViewTimetable: React.FC = () => {
     }
   };
 
-  // Phase 9.2: Room Grid Cell Click (handles normal Slot Editor OR Smart Swap)
+  // Phase 16.3: Shared placement helper for both Drag & Drop and Touch Tap-to-Place
+  const placeUnplacedAllocation = async (
+    alloc: TimetableAllocation,
+    dayOfWeek: number,
+    periodNo: number
+  ) => {
+    setIsSwapping(true);
+    try {
+      const res = await fetch('/api/admin/timetable/slots', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          academicYear,
+          semester,
+          roomName: selectedRoom,
+          dayOfWeek,
+          periodNo,
+          allocationId: alloc.id,
+          subjectCode: alloc.subjectCode || undefined,
+          subjectName: alloc.subjectName,
+          subjectGroup: alloc.subjectGroup,
+          subjectType: alloc.subjectType,
+          teacherId: alloc.teacherId,
+          coTeacherId: alloc.coTeacherId || '',
+          isLocked: false,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || 'ไม่สามารถวางรายวิชาลงตารางได้');
+      }
+      if (json.data) {
+        setSlots((prev) => {
+          const filtered = prev.filter(
+            (s) =>
+              !(
+                s.roomName === selectedRoom &&
+                s.dayOfWeek === dayOfWeek &&
+                s.periodNo === periodNo
+              )
+          );
+          return [...filtered, json.data];
+        });
+      } else {
+        await loadBundle(academicYear, semester);
+      }
+      showNotice('success', `วางวิชา "${alloc.subjectName}" ลงตารางห้อง ${selectedRoom} เรียบร้อยแล้ว`);
+    } catch (err: unknown) {
+      showNotice(
+        'error',
+        err instanceof Error ? err.message : 'เกิดข้อผิดพลาดในการบันทึกตำแหน่งตารางสอน'
+      );
+    } finally {
+      setIsSwapping(false);
+    }
+  };
+
+  // Phase 9.2 & 16.3: Room Grid Cell Click (handles Tap-to-Place, normal Slot Editor, OR Smart Swap)
   const handleRoomCellClick = async (
     roomName: string,
     dayOfWeek: number,
@@ -1444,6 +1508,19 @@ export const ViewTimetable: React.FC = () => {
     slot?: TimetableSlot
   ) => {
     if (!canManage) return;
+
+    if (selectedUnplacedItem && !isSmartSwapMode) {
+      if (isSwapping) return;
+      const cellKey = `${dayOfWeek}-${periodNo}`;
+      const evalItem = dragEvalMap?.[cellKey];
+      if (!evalItem || evalItem.status !== 'valid-move') {
+        showNotice('error', evalItem?.reason || 'ไม่สามารถวางรายวิชานี้ในคาบที่เลือกได้');
+        return;
+      }
+      await placeUnplacedAllocation(selectedUnplacedItem, dayOfWeek, periodNo);
+      setSelectedUnplacedItem(null);
+      return;
+    }
 
     if (!isSmartSwapMode) {
       handleOpenSlotEditor(roomName, dayOfWeek, periodNo, slot);
@@ -1849,7 +1926,7 @@ export const ViewTimetable: React.FC = () => {
               aria-label="เลือกปีการศึกษา"
               value={academicYear}
               onChange={(e) => setAcademicYear(e.target.value)}
-              className="h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700 rounded-lg px-3 text-xs font-mono text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer"
+              className="h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700 rounded-lg px-3 text-base sm:text-xs font-mono text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer"
             >
               {academicYearOptions.map((yr) => (
                 <option key={yr} value={yr}>
@@ -1862,7 +1939,7 @@ export const ViewTimetable: React.FC = () => {
               aria-label="เลือกภาคเรียน"
               value={semester}
               onChange={(e) => setSemester(e.target.value === '2' ? '2' : '1')}
-              className="h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700 rounded-lg px-3 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer"
+              className="h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700 rounded-lg px-3 text-base sm:text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer"
             >
               <option value="1">ภาคเรียนที่ 1</option>
               <option value="2">ภาคเรียนที่ 2</option>
@@ -1954,7 +2031,7 @@ export const ViewTimetable: React.FC = () => {
                     <div
                       role="menu"
                       aria-label="เมนูจัดการระบบตารางสอน"
-                      className="absolute right-0 mt-2 w-72 rounded-xl bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 shadow-xl p-1.5 z-40 animate-in fade-in zoom-in-95 duration-150"
+                      className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 shadow-xl p-1.5 z-40 animate-in fade-in zoom-in-95 duration-150"
                     >
                       <button
                         type="button"
@@ -2197,7 +2274,7 @@ export const ViewTimetable: React.FC = () => {
                       {isPrintMenuOpen && (
                         <div
                           role="menu"
-                          className="absolute right-0 mt-1.5 w-48 rounded-xl bg-white dark:bg-[#141d27] border border-slate-200 dark:border-slate-700 shadow-lg py-1 z-30"
+                          className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-48 max-w-[calc(100vw-2rem)] rounded-xl bg-white dark:bg-[#141d27] border border-slate-200 dark:border-slate-700 shadow-lg py-1 z-30"
                         >
                           <button
                             type="button"
@@ -2259,9 +2336,9 @@ export const ViewTimetable: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Smart Swap Inline Instruction Bar */}
+                {/* Smart Swap Inline Instruction Bar (sticky on scroll) */}
                 {isSmartSwapMode && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-sky-50/90 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/80 text-xs text-sky-800 dark:text-sky-200">
+                  <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-sky-50/95 dark:bg-sky-950/90 backdrop-blur-sm border border-sky-200 dark:border-sky-800/80 text-xs text-sky-800 dark:text-sky-200 shadow-sm">
                     <div className="flex items-center gap-2">
                       <ArrowLeftRight className="w-4 h-4 text-sky-500 shrink-0" />
                       <span>
@@ -2283,11 +2360,36 @@ export const ViewTimetable: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setIsSmartSwapMode(false)}
-                        className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer"
+                        className="px-3 py-1.5 min-h-[36px] sm:min-h-0 rounded-md bg-white dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer"
                       >
                         ออกจากโหมดสลับคาบ
                       </button>
                     </div>
+                  </div>
+                )}
+
+                {/* Phase 16.3: Touch-Friendly Tap-to-Place Sticky Banner */}
+                {selectedUnplacedItem && !isSmartSwapMode && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50/95 dark:bg-emerald-950/90 backdrop-blur-sm border border-emerald-300 dark:border-emerald-700/80 text-xs text-emerald-900 dark:text-emerald-100 shadow-sm"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Plus className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <span>
+                        แตะช่องสีเขียวเพื่อวางวิชา{' '}
+                        <strong className="font-semibold">&quot;{selectedUnplacedItem.subjectName}&quot;</strong>{' '}
+                        (สีแดงคือครูติดสอนชนหรือคาบไม่ว่าง)
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedUnplacedItem(null)}
+                      className="px-3 py-1.5 min-h-[36px] sm:min-h-0 rounded-md bg-white dark:bg-slate-800 border border-emerald-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer shrink-0"
+                    >
+                      ยกเลิก
+                    </button>
                   </div>
                 )}
 
@@ -2343,9 +2445,10 @@ export const ViewTimetable: React.FC = () => {
                       <tr className="bg-slate-100/90 dark:bg-[#101822] text-slate-600 dark:text-slate-300">
                         <th
                           scope="col"
-                          className="sticky left-0 z-10 bg-slate-100 dark:bg-[#101822] w-[96px] px-2 py-2.5 text-center font-semibold border border-slate-200 dark:border-slate-800 rounded-tl-xl whitespace-nowrap"
+                          className="sticky left-0 z-10 bg-slate-100 dark:bg-[#101822] w-[64px] sm:w-[96px] px-1.5 sm:px-2 py-2.5 text-center font-semibold border border-slate-200 dark:border-slate-800 rounded-tl-xl whitespace-nowrap"
                         >
-                          วัน / ชั่วโมง
+                          <span className="sm:hidden">วัน</span>
+                          <span className="hidden sm:inline">วัน / ชั่วโมง</span>
                         </th>
                         {morningPeriods.map((p) => (
                           <th
@@ -2389,9 +2492,10 @@ export const ViewTimetable: React.FC = () => {
                         <tr key={day.dayOfWeek}>
                           <th
                             scope="row"
-                            className="sticky left-0 z-10 bg-slate-50 dark:bg-[#101822] px-3 py-3 text-center font-semibold text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 whitespace-nowrap"
+                            className="sticky left-0 z-10 bg-slate-50 dark:bg-[#101822] px-1.5 sm:px-3 py-3 text-center font-semibold text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 whitespace-nowrap"
                           >
-                            <div>{day.fullLabel}</div>
+                            <span className="sm:hidden">{(['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.'] as const)[dayIdx] || day.fullLabel}</span>
+                            <span className="hidden sm:inline">{day.fullLabel}</span>
                           </th>
 
                           {morningPeriods.map((p) => {
@@ -2508,7 +2612,7 @@ export const ViewTimetable: React.FC = () => {
                                           <div className="flex items-start justify-between gap-1">
                                             <div className="flex items-start gap-1 min-w-0">
                                               {canDragThisSlot && (
-                                                <GripVertical className="w-3 h-3 mt-0.5 text-slate-400 group-hover:text-slate-600 dark:text-slate-500 shrink-0" />
+                                                <GripVertical className="hidden lg:inline-flex w-3 h-3 mt-0.5 text-slate-400 group-hover:text-slate-600 dark:text-slate-500 shrink-0" />
                                               )}
                                               <span className="font-semibold text-slate-900 dark:text-white leading-tight line-clamp-2">
                                                 {slot.subjectName}
@@ -2574,7 +2678,7 @@ export const ViewTimetable: React.FC = () => {
                                       }}
                                       title={slot.isLocked ? 'คลิกเพื่อปลดล็อกคาบ' : 'คลิกเพื่อปักหมุดล็อกคาบ'}
                                       aria-label={slot.isLocked ? 'ปลดล็อกคาบเรียน' : 'ปักหมุดล็อกคาบเรียน'}
-                                      className={`absolute top-1.5 right-1.5 z-10 p-1 rounded-md transition-colors cursor-pointer ${
+                                      className={`hidden sm:inline-flex absolute top-1.5 right-1.5 z-10 p-1 rounded-md transition-colors cursor-pointer ${
                                         slot.isLocked
                                           ? 'text-amber-600 dark:text-amber-400 bg-amber-100/90 dark:bg-amber-950/70'
                                           : 'text-slate-400 hover:text-amber-600 hover:bg-slate-200/70 dark:hover:bg-slate-800'
@@ -2723,7 +2827,7 @@ export const ViewTimetable: React.FC = () => {
                                           <div className="flex items-start justify-between gap-1">
                                             <div className="flex items-start gap-1 min-w-0">
                                               {canDragThisSlot && (
-                                                <GripVertical className="w-3 h-3 mt-0.5 text-slate-400 group-hover:text-slate-600 dark:text-slate-500 shrink-0" />
+                                                <GripVertical className="hidden lg:inline-flex w-3 h-3 mt-0.5 text-slate-400 group-hover:text-slate-600 dark:text-slate-500 shrink-0" />
                                               )}
                                               <span className="font-semibold text-slate-900 dark:text-white leading-tight line-clamp-2">
                                                 {slot.subjectName}
@@ -2788,7 +2892,7 @@ export const ViewTimetable: React.FC = () => {
                                       }}
                                       title={slot.isLocked ? 'คลิกเพื่อปลดล็อกคาบ' : 'คลิกเพื่อปักหมุดล็อกคาบ'}
                                       aria-label={slot.isLocked ? 'ปลดล็อกคาบเรียน' : 'ปักหมุดล็อกคาบเรียน'}
-                                      className={`absolute top-1.5 right-1.5 z-10 p-1 rounded-md transition-colors cursor-pointer ${
+                                      className={`hidden sm:inline-flex absolute top-1.5 right-1.5 z-10 p-1 rounded-md transition-colors cursor-pointer ${
                                         slot.isLocked
                                           ? 'text-amber-600 dark:text-amber-400 bg-amber-100/90 dark:bg-amber-950/70'
                                           : 'text-slate-400 hover:text-amber-600 hover:bg-slate-200/70 dark:hover:bg-slate-800'
@@ -2854,15 +2958,25 @@ export const ViewTimetable: React.FC = () => {
                             u.roomName === selectedRoom &&
                             matchedAlloc
                         );
+                        const isSelectedForTap = Boolean(
+                          matchedAlloc && selectedUnplacedItem?.id === matchedAlloc.id
+                        );
                         return (
                           <div
                             key={`${u.allocationId}-${u.roomName}`}
                             draggable={canDragUnplaced}
+                            onClick={() => {
+                              if (!canDragUnplaced || !matchedAlloc) return;
+                              setSelectedUnplacedItem((prev) =>
+                                prev?.id === matchedAlloc.id ? null : matchedAlloc
+                              );
+                            }}
                             onDragStart={(e) => {
                               if (!canDragUnplaced || !matchedAlloc) {
                                 e.preventDefault();
                                 return;
                               }
+                              setSelectedUnplacedItem(null);
                               e.dataTransfer.effectAllowed = 'move';
                               e.dataTransfer.setData('text/plain', matchedAlloc.id);
                               setDragState({ kind: 'unplaced', allocation: matchedAlloc });
@@ -2870,19 +2984,21 @@ export const ViewTimetable: React.FC = () => {
                             onDragEnd={handleDragEndReset}
                             title={
                               canDragUnplaced
-                                ? 'ลากการ์ดนี้ไปวางบนช่องว่างสีเขียวในตารางเรียนด้านบน'
+                                ? 'แตะเพื่อเลือกวางลงช่องว่างสีเขียว หรือลากการ์ดนี้ไปวางในตารางด้านบน'
                                 : undefined
                             }
-                            className={`flex items-start justify-between gap-3 p-3 rounded-xl bg-white dark:bg-[#141d27] border border-amber-200/80 dark:border-amber-800/60 text-xs ${
-                              canDragUnplaced
-                                ? 'cursor-grab active:cursor-grabbing select-none hover:border-sky-400 transition-colors'
-                                : ''
+                            className={`flex items-start justify-between gap-3 p-3 rounded-xl bg-white dark:bg-[#141d27] border text-xs transition-all ${
+                              isSelectedForTap
+                                ? 'border-emerald-500 ring-2 ring-emerald-500/40 bg-emerald-50/40 dark:bg-emerald-950/30 cursor-pointer'
+                                : canDragUnplaced
+                                ? 'border-amber-200/80 dark:border-amber-800/60 cursor-pointer lg:cursor-grab lg:active:cursor-grabbing select-none hover:border-sky-400'
+                                : 'border-amber-200/80 dark:border-amber-800/60'
                             }`}
                           >
                             <div className="space-y-1 min-w-0">
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 {canDragUnplaced && (
-                                  <GripVertical className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                  <GripVertical className="hidden lg:inline-flex w-3.5 h-3.5 text-slate-400 shrink-0" />
                                 )}
                                 <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-600 text-white">
                                   {u.roomName}
@@ -2893,6 +3009,11 @@ export const ViewTimetable: React.FC = () => {
                                 <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">
                                   เหลือ {u.remainingPeriods} คาบ
                                 </span>
+                                {isSelectedForTap && (
+                                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-600 text-white font-semibold">
+                                    กำลังเลือกวาง — แตะช่องสีเขียวด้านบน
+                                  </span>
+                                )}
                               </div>
                               <div className="text-[11px] text-slate-600 dark:text-slate-300">
                                 ผู้สอน: {getCleanName(u.teacherId)}
@@ -2905,8 +3026,11 @@ export const ViewTimetable: React.FC = () => {
 
                             <button
                               type="button"
-                              onClick={() => setSelectedRoom(u.roomName)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-50 dark:bg-slate-800 dark:hover:bg-sky-950/50 text-slate-700 dark:text-slate-200 text-[11px] font-medium shrink-0 cursor-pointer"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedRoom(u.roomName);
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-50 dark:bg-slate-800 dark:hover:bg-sky-950/50 text-slate-700 dark:text-slate-200 text-[11px] font-medium shrink-0 cursor-pointer"
                             >
                               <span>ไปห้อง {u.roomName}</span>
                               <ArrowUpRight className="w-3 h-3" />

@@ -150,20 +150,20 @@ export const ViewSchoolBoard: React.FC = () => {
       <div className="bg-white dark:bg-[#141b24] p-5 sm:p-6 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 transition-colors duration-200">
         <div className="flex items-center gap-2.5 min-w-0">
           <Shield className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
-          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white whitespace-nowrap">
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white sm:whitespace-nowrap leading-snug">
             คณะกรรมการสถานศึกษาขั้นพื้นฐาน
           </h2>
         </div>
 
         <div className="flex items-center shrink-0">
           {/* View Switcher */}
-          <div className="inline-flex p-1 bg-slate-100 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-800/80 rounded-lg h-9 items-center">
+          <div className="inline-flex p-1 bg-slate-100 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-800/80 rounded-lg h-11 sm:h-9 items-center">
             <button
               type="button"
               onClick={() => setViewMode('table')}
               title="มุมมองตาราง"
               aria-label="มุมมองตาราง"
-              className={`inline-flex items-center justify-center h-7 w-7 rounded-md transition-colors duration-200 cursor-pointer ${
+              className={`inline-flex items-center justify-center h-9 w-9 sm:h-7 sm:w-7 rounded-md transition-colors duration-200 cursor-pointer ${
                 viewMode === 'table'
                   ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
@@ -176,7 +176,7 @@ export const ViewSchoolBoard: React.FC = () => {
               onClick={() => setViewMode('grid')}
               title="มุมมองการ์ด"
               aria-label="มุมมองการ์ด"
-              className={`inline-flex items-center justify-center h-7 w-7 rounded-md transition-colors duration-200 cursor-pointer ${
+              className={`inline-flex items-center justify-center h-9 w-9 sm:h-7 sm:w-7 rounded-md transition-colors duration-200 cursor-pointer ${
                 viewMode === 'grid'
                   ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
@@ -192,11 +192,11 @@ export const ViewSchoolBoard: React.FC = () => {
       {viewMode === 'table' ? (
         <div className="bg-white dark:bg-[#111823] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-200">
           <div className="overflow-x-auto w-full">
-            <table className="w-full text-left text-sm text-slate-700 dark:text-slate-200">
+            <table className="w-full min-w-[640px] text-left text-sm text-slate-700 dark:text-slate-200">
               <thead className="bg-slate-100/80 dark:bg-[#16202d] text-xs uppercase text-slate-500 dark:text-slate-400 tracking-wider font-semibold border-b border-slate-200/90 dark:border-slate-800">
                 <tr>
                   <th scope="col" className="w-14 px-3 py-3.5 text-center">ลำดับ</th>
-                  <th scope="col" className="w-[32%] px-4 py-3.5">ชื่อ - สกุล</th>
+                  <th scope="col" className="w-[32%] px-4 py-3.5 sticky left-0 z-10 bg-slate-100 dark:bg-[#16202d]">ชื่อ - สกุล</th>
                   <th scope="col" className="w-[28%] px-4 py-3.5">ตำแหน่งในคณะกรรมการ</th>
                   <th scope="col" className="w-[26%] px-4 py-3.5 text-center">วาระ / สถานะการดำรงตำแหน่ง</th>
                   <th scope="col" className="w-12 px-3 py-3.5 text-right">
@@ -240,7 +240,7 @@ export const ViewSchoolBoard: React.FC = () => {
                           </td>
 
                           {/* Full Name */}
-                          <td className="px-4 py-3.5">
+                          <td className={`px-4 py-3.5 sticky left-0 z-10 ${isExpanded ? 'bg-slate-50 dark:bg-[#182536]' : isDirector ? 'bg-sky-50 dark:bg-[#0f1d2e]' : 'bg-white dark:bg-[#111823]'}`}>
                             <div className="font-semibold text-slate-900 dark:text-white text-sm" title={formatStaffName(member.fullName)}>
                               {formatStaffName(member.fullName)}
                             </div>
@@ -310,7 +310,7 @@ export const ViewSchoolBoard: React.FC = () => {
                       {/* Detail Accordion Row */}
                       {isExpanded && (
                         <tr className="bg-slate-50/90 dark:bg-[#0b1016]/90 border-y border-slate-200/90 dark:border-slate-800/80">
-                          <td colSpan={5} className="pl-14 pr-6 py-4">
+                          <td colSpan={5} className="pl-4 sm:pl-14 pr-4 sm:pr-6 py-4">
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
                               <div>
                                 <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wider mb-1">

@@ -450,7 +450,7 @@ export const ViewOrgChart: React.FC = () => {
             aria-label="เลือกปีการศึกษาผังโครงสร้างองค์กร"
             value={selectedAcademicYear}
             onChange={(e) => setSelectedAcademicYear(e.target.value)}
-            className="h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 text-xs font-mono text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+            className="h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 text-base sm:text-xs font-mono text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
           >
             <option value="ALL">ทุกปีการศึกษา</option>
             {academicYearOptions.map((yr) => (
@@ -764,7 +764,7 @@ export const ViewOrgChart: React.FC = () => {
 
                 {/* Section B: Division Members (Non-Head, Full Untruncated Names) */}
                 <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#101723] border border-slate-200/80 dark:border-slate-800/80 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
                     <span>
                       บุคลากรในฝ่าย ({nonHeadMembers.length} ท่าน · รวมหัวหน้าฝ่าย {activeModalDivision.members.length} ท่าน)
                     </span>

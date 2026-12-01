@@ -785,7 +785,7 @@ export function ViewSalaryHistory({
       {/* ------------------------------------------------------------------ */}
       {/* 1. Header & Controls                                               */}
       {/* ------------------------------------------------------------------ */}
-      <div className="bg-white dark:bg-[#141b24] p-4 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 transition-colors duration-200">
+      <div className="bg-white dark:bg-[#141b24] p-4 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 transition-colors duration-200">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60 shrink-0">
             <TrendingUp className="w-5 h-5 shrink-0" />
@@ -803,10 +803,10 @@ export function ViewSalaryHistory({
         </div>
 
         {/* Right side controls: 3-State Round Control + PDPA Masking */}
-        <div className="flex items-center gap-3 flex-wrap sm:flex-nowrap shrink-0">
+        <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap lg:flex-nowrap shrink-0">
           {/* 3-State Evaluation Round Control */}
           {isAuthorizedManager ? (
-            <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+            <div className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
               <button
                 type="button"
                 disabled={isSaving || !selectedPeriod}
@@ -1102,7 +1102,7 @@ export function ViewSalaryHistory({
               <thead className="bg-slate-50/80 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400 border-b border-slate-200/80 dark:border-slate-800">
                 <tr>
                   <th className="py-2.5 px-3 font-semibold w-12 text-center">ลำดับ</th>
-                  <th className="py-2.5 px-3 font-semibold min-w-[200px]">ชื่อ - สกุล</th>
+                  <th className="py-2.5 px-3 font-semibold min-w-[200px] sticky left-0 z-10 bg-slate-50 dark:bg-[#1a2433]">ชื่อ - สกุล</th>
                   <th className="py-2.5 px-3 font-semibold min-w-[200px]">ตำแหน่ง</th>
                   <th className="py-2.5 px-3 font-semibold text-left w-36">สถานะ</th>
                   <th className="py-2.5 px-3 font-semibold text-right w-48">ดำเนินการ</th>
@@ -1404,7 +1404,7 @@ function SalaryPromotionMasterRow({
         </td>
 
         {/* 2. Full Name ONLY (No pills, no floating locks) */}
-        <td className="py-2.5 px-3">
+        <td className={`py-2.5 px-3 sticky left-0 z-10 ${isExpanded ? 'bg-sky-50 dark:bg-[#0f1d2e]' : 'bg-white dark:bg-[#141b24]'}`}>
           <span className="font-medium text-slate-900 dark:text-white whitespace-nowrap">
             {displayName}
           </span>
@@ -1441,7 +1441,7 @@ function SalaryPromotionMasterRow({
                     ? 'ปลดล็อกแล้ว — คลิกเพื่อล็อกกลับ'
                     : 'ล็อกอยู่ — คลิกเพื่อปลดล็อกเฉพาะบุคคลนี้'
                 }
-                className={`p-1 rounded-md transition-colors cursor-pointer shrink-0 ${
+                className={`inline-flex items-center justify-center h-9 w-9 sm:h-8 sm:w-8 rounded-md transition-colors cursor-pointer shrink-0 ${
                   access.isUnlocked
                     ? 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10'
                     : 'text-rose-500 dark:text-rose-400 hover:bg-rose-500/10'
@@ -1580,7 +1580,7 @@ function SalaryPromotionMasterRow({
                 </div>
 
                 {/* 5. Order Number */}
-                <div className="bg-white dark:bg-[#121822] p-3 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                <div className="col-span-2 sm:col-span-1 bg-white dark:bg-[#121822] p-3 rounded-xl border border-slate-200/80 dark:border-slate-800">
                   <span className="text-[11px] text-slate-400 dark:text-slate-500 block mb-1">
                     เลขที่คำสั่ง
                   </span>
@@ -1624,7 +1624,7 @@ function SalaryPromotionMasterRow({
                             salaryAfter: base + increase,
                           });
                         }}
-                        className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-900 dark:text-white"
+                        className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-base sm:text-xs font-mono text-slate-900 dark:text-white"
                       />
                     </div>
 
@@ -1646,7 +1646,7 @@ function SalaryPromotionMasterRow({
                             salaryAfter: base + increase,
                           });
                         }}
-                        className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-900 dark:text-white"
+                        className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-base sm:text-xs font-mono text-slate-900 dark:text-white"
                       />
                     </div>
 
@@ -1660,7 +1660,7 @@ function SalaryPromotionMasterRow({
                         onChange={(e) =>
                           setForm({ ...form, salaryAfter: parseFloat(e.target.value) || 0 })
                         }
-                        className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-900 dark:text-white"
+                        className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-base sm:text-xs font-mono text-slate-900 dark:text-white"
                       />
                     </div>
 
@@ -1673,12 +1673,12 @@ function SalaryPromotionMasterRow({
                         value={form.orderNo}
                         placeholder="เช่น ศธ 04123/2570"
                         onChange={(e) => setForm({ ...form, orderNo: e.target.value })}
-                        className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-900 dark:text-white"
+                        className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-base sm:text-xs font-mono text-slate-900 dark:text-white"
                       />
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                     <span className="text-[11px] text-slate-500 font-mono">
                       จำนวนเงินที่ได้เลื่อนโดยประมาณ: +{editIncrease.toLocaleString()} บาท
                     </span>
@@ -1702,8 +1702,8 @@ function SalaryPromotionMasterRow({
                   </div>
                 </div>
               ) : (
-                <div className="flex items-center justify-between text-xs pt-1">
-                  <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs pt-1">
+                  <div className="flex flex-wrap items-center gap-2 text-slate-500 dark:text-slate-400">
                     <span>ฝ่ายงาน: {teacher.department || '-'}</span>
                     <span>·</span>
                     <span>ตำแหน่งทางการ: {record.positionSnapshot || teacher.position}</span>

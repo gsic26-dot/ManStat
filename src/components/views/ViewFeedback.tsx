@@ -215,7 +215,7 @@ export function ViewFeedback() {
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as 'bug' | 'feature' | 'inquiry')}
-                className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all cursor-pointer"
+                className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all cursor-pointer"
               >
                 <option value="feature" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">เสนอแนะฟังก์ชันการทำงานใหม่</option>
                 <option value="bug" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-slate-100">แจ้งปัญหา / ข้อผิดพลาดของระบบ</option>
@@ -244,7 +244,7 @@ export function ViewFeedback() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="ระบุหัวข้ออย่างกระชับ..."
-                className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all"
+                className="w-full h-10 bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3.5 text-base sm:text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all"
               />
             </div>
 
@@ -257,7 +257,7 @@ export function ViewFeedback() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="อธิบายรายละเอียดขั้นตอน หรือสิ่งที่ต้องการปรับปรุง..."
-                className="w-full bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl p-3 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all"
+                className="w-full bg-slate-50 dark:bg-[#16202c] border border-slate-200/90 dark:border-slate-700/80 rounded-xl p-3 text-base sm:text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 transition-all"
               />
             </div>
 
@@ -288,7 +288,7 @@ export function ViewFeedback() {
               </div>
             ) : feedbacks.length === 0 ? (
               <div className="bg-white dark:bg-[#111822] p-8 rounded-2xl border border-slate-200/90 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
-                ยังไม่มีรายการข้อเสนอแนะในระบบ สามารถกรอกแบบฟอร์มด้านซ้ายเพื่อส่งข้อเสนอแนะใหม่ได้ทันที
+                ยังไม่มีรายการข้อเสนอแนะในระบบ สามารถกรอกแบบฟอร์มส่งข้อเสนอแนะเพื่อส่งรายการใหม่ได้ทันที
               </div>
             ) : (
               feedbacks.map((item) => {
@@ -360,7 +360,7 @@ export function ViewFeedback() {
                           <select
                             value={adminStatus}
                             onChange={(e) => setAdminStatus(e.target.value as 'pending' | 'in_progress' | 'resolved')}
-                            className="h-8 bg-white dark:bg-[#16202c] border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 cursor-pointer"
+                            className="h-9 sm:h-8 bg-white dark:bg-[#16202c] border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 cursor-pointer"
                           >
                             <option value="pending">รอตรวจสอบ</option>
                             <option value="in_progress">กำลังปรับปรุง</option>
@@ -372,7 +372,7 @@ export function ViewFeedback() {
                           value={adminResponse}
                           onChange={(e) => setAdminResponse(e.target.value)}
                           placeholder="พิมพ์ข้อความตอบกลับผู้ใช้งาน..."
-                          className="w-full bg-white dark:bg-[#16202c] border border-slate-200 dark:border-slate-700 rounded-lg p-2.5 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-sky-500"
+                          className="w-full bg-white dark:bg-[#16202c] border border-slate-200 dark:border-slate-700 rounded-lg p-2.5 text-base sm:text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-sky-500"
                         />
                         <div className="flex items-center justify-end gap-2">
                           <button

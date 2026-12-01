@@ -335,11 +335,11 @@ export const ViewStaffDirectory: React.FC = () => {
               <FileSpreadsheet className="w-4 h-4 shrink-0" />
             </button>
 
-            <div className="inline-flex p-1 bg-slate-100 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-800/80 rounded-lg h-9 items-center">
+            <div className="inline-flex p-1 bg-slate-100 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-800/80 rounded-lg h-11 sm:h-9 items-center">
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                className={`inline-flex items-center justify-center h-7 w-7 rounded-md transition-colors duration-200 cursor-pointer ${
+                className={`inline-flex items-center justify-center h-9 w-9 sm:h-7 sm:w-7 rounded-md transition-colors duration-200 cursor-pointer ${
                   viewMode === 'table'
                     ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
@@ -352,7 +352,7 @@ export const ViewStaffDirectory: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                className={`inline-flex items-center justify-center h-7 w-7 rounded-md transition-colors duration-200 cursor-pointer ${
+                className={`inline-flex items-center justify-center h-9 w-9 sm:h-7 sm:w-7 rounded-md transition-colors duration-200 cursor-pointer ${
                   viewMode === 'grid'
                     ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800/30'
@@ -375,11 +375,11 @@ export const ViewStaffDirectory: React.FC = () => {
             <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold shrink-0">
               ประเภทบุคลากร:
             </span>
-            <div className="grid grid-cols-3 p-1 bg-slate-100 dark:bg-[#0b1016] border border-slate-200/80 dark:border-slate-800/80 rounded-xl gap-1 w-full sm:w-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-3 p-1 bg-slate-100 dark:bg-[#0b1016] border border-slate-200/80 dark:border-slate-800/80 rounded-xl gap-1 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => setSelectedEmploymentType('ALL')}
-                className={`flex-1 min-w-[120px] sm:min-w-[160px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap ${
+                className={`flex-1 min-w-0 sm:min-w-[160px] inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap ${
                   selectedEmploymentType === 'ALL'
                     ? 'bg-white text-slate-900 dark:bg-slate-800 dark:text-white shadow-sm font-semibold'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -393,7 +393,7 @@ export const ViewStaffDirectory: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedEmploymentType('civil_servant')}
-                className={`flex-1 min-w-[120px] sm:min-w-[160px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap ${
+                className={`flex-1 min-w-0 sm:min-w-[160px] inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap ${
                   selectedEmploymentType === 'civil_servant'
                     ? 'bg-sky-600 text-white shadow-sm font-semibold'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -411,7 +411,7 @@ export const ViewStaffDirectory: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedEmploymentType('temporary_employee')}
-                className={`flex-1 min-w-[120px] sm:min-w-[160px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap ${
+                className={`flex-1 min-w-0 sm:min-w-[160px] inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition-all duration-200 whitespace-nowrap ${
                   selectedEmploymentType === 'temporary_employee'
                     ? 'bg-amber-600 text-white shadow-sm font-semibold'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -505,7 +505,7 @@ export const ViewStaffDirectory: React.FC = () => {
             aria-label="กรองตามสังกัดฝ่ายงาน"
             value={selectedDivision}
             onChange={(e) => setSelectedDivision(e.target.value)}
-            className="h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+            className="h-10 sm:h-9 w-full sm:w-auto bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-base sm:text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
           >
             <option value="ALL">สังกัดฝ่ายงาน: ทั้งหมด</option>
             <option value="ผู้บริหารสถานศึกษา">ผู้บริหารสถานศึกษา</option>
@@ -520,7 +520,7 @@ export const ViewStaffDirectory: React.FC = () => {
             aria-label="กรองตามวิชาเอก"
             value={selectedMajor}
             onChange={(e) => setSelectedMajor(e.target.value)}
-            className="h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer max-w-[220px]"
+            className="h-10 sm:h-9 w-full sm:w-auto sm:max-w-[220px] bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-base sm:text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
           >
             <option value="ALL">วิชาเอก: ทั้งหมด</option>
             {availableMajors.map((major) => (
@@ -536,7 +536,7 @@ export const ViewStaffDirectory: React.FC = () => {
             onChange={(e) =>
               setRetirementMode(e.target.value as 'ALL' | 'WITHIN_5_YEARS' | 'SORT_NEAREST')
             }
-            className="h-9 bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+            className="h-10 sm:h-9 w-full sm:w-auto bg-slate-50 dark:bg-[#101822] border border-slate-200/90 dark:border-slate-700/80 rounded-lg px-3 text-base sm:text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
           >
             <option value="ALL">เกษียณอายุราชการ: ทั้งหมด</option>
             <option value="WITHIN_5_YEARS">เกษียณภายใน {retireYears} ปี (พ.ศ. {currentFiscalYearBE}-{currentFiscalYearBE + retireYears})</option>
@@ -562,11 +562,11 @@ export const ViewStaffDirectory: React.FC = () => {
       {viewMode === 'table' ? (
         <div className="bg-white dark:bg-[#111823] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-200">
           <div className="overflow-x-auto w-full">
-            <table className="w-full text-left text-sm text-slate-700 dark:text-slate-200">
+            <table className="w-full min-w-[720px] text-left text-sm text-slate-700 dark:text-slate-200">
               <thead className="bg-slate-100/80 dark:bg-[#16202d] text-xs uppercase text-slate-500 dark:text-slate-400 tracking-wider font-semibold border-b border-slate-200/90 dark:border-slate-800">
                 <tr>
                   <th scope="col" className="w-14 px-3 py-3.5 text-center">ลำดับ</th>
-                  <th scope="col" className="w-[28%] px-4 py-3.5">ชื่อ-สกุล</th>
+                  <th scope="col" className="w-[28%] px-4 py-3.5 sticky left-0 z-10 bg-slate-100 dark:bg-[#16202d]">ชื่อ-สกุล</th>
                   <th scope="col" className="w-[26%] px-4 py-3.5">ตำแหน่ง / วิทยฐานะ</th>
                   <th scope="col" className="w-[22%] px-4 py-3.5">กลุ่มสาระ / ฝ่าย</th>
                   <th scope="col" className="w-[16%] px-4 py-3.5 text-center whitespace-nowrap">อายุราชการ</th>
@@ -643,7 +643,7 @@ export const ViewStaffDirectory: React.FC = () => {
                                 </td>
 
                                 {/* Staff Name */}
-                                <td className={`px-4 ${cellPy} whitespace-nowrap`}>
+                                <td className={`px-4 ${cellPy} whitespace-nowrap sticky left-0 z-10 ${isDirector ? 'bg-sky-50 dark:bg-[#0f1d2e]' : isExpanded ? 'bg-slate-50 dark:bg-[#15202e]' : 'bg-white dark:bg-[#111823]'}`}>
                                   <div className="font-bold text-slate-900 dark:text-white text-sm whitespace-nowrap" title={formatStaffName(teacher)}>
                                     {formatStaffName(teacher)}
                                   </div>
@@ -716,7 +716,7 @@ export const ViewStaffDirectory: React.FC = () => {
                               {/* Expanded Master-Detail Panel */}
                               {isExpanded && (
                                 <tr className="bg-slate-50/90 dark:bg-[#0b1016]/90 border-y border-slate-200/90 dark:border-slate-800/80">
-                                  <td colSpan={6} className="pl-14 pr-6 py-4">
+                                  <td colSpan={6} className="pl-4 sm:pl-14 pr-4 sm:pr-6 py-4">
                                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
                                       {/* 1. PDPA Citizen ID Shield */}
                                       <div>
@@ -935,26 +935,26 @@ export const ViewStaffDirectory: React.FC = () => {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 dark:bg-black/80 backdrop-blur-sm p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 dark:bg-black/80 backdrop-blur-sm p-4"
         >
-          <div className="w-full max-w-xl bg-white dark:bg-[#171a21] border border-slate-200 dark:border-[#2a475e] rounded-2xl shadow-2xl p-6 text-slate-900 dark:text-slate-100 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-3.5 border-b border-slate-200 dark:border-slate-700 mb-4">
-              <div className="flex items-center gap-2.5">
+          <div className="w-full max-w-xl max-h-[90dvh] flex flex-col overflow-hidden bg-white dark:bg-[#171a21] border border-slate-200 dark:border-[#2a475e] rounded-2xl shadow-2xl text-slate-900 dark:text-slate-100 animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between gap-2 px-4 sm:px-6 pt-4 sm:pt-5 pb-3.5 border-b border-slate-200 dark:border-slate-700 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <GraduationCap className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
-                <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">
                   แฟ้มประวัติ: {formatStaffName(selectedTeacher)}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedTeacher(null)}
-                className="p-1.5 rounded-md text-slate-400 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/50 transition-colors duration-200"
+                className="inline-flex items-center justify-center h-9 w-9 sm:h-8 sm:w-8 rounded-md text-slate-400 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/50 transition-colors duration-200 shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="space-y-4 text-xs sm:text-sm">
+            <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4 space-y-4 text-xs sm:text-sm">
               <div className="bg-slate-50 dark:bg-[#101822] p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 space-y-2">
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400">เลขที่ตำแหน่ง:</span>

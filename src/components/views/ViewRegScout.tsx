@@ -391,7 +391,7 @@ export function ViewRegScout() {
             aria-label="กรองตามระดับวุฒิทางลูกเสือ"
             value={levelFilter}
             onChange={(e) => setLevelFilter(e.target.value)}
-            className="h-9 min-w-[220px] bg-slate-50 dark:bg-[#111822] border border-slate-200 dark:border-slate-700/80 rounded-lg px-3 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-amber-500 cursor-pointer"
+            className="h-10 sm:h-9 w-full sm:w-auto sm:min-w-[220px] bg-slate-50 dark:bg-[#111822] border border-slate-200 dark:border-slate-700/80 rounded-lg px-3 text-base sm:text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-amber-500 cursor-pointer"
           >
             <option value="ALL" className="bg-white dark:bg-[#171a21] text-slate-900 dark:text-white">ระดับวุฒิทั้งหมด</option>
             {levels.map((lvl) => (
@@ -417,11 +417,11 @@ export function ViewRegScout() {
       {viewMode === 'table' ? (
         <div className="bg-white dark:bg-[#111823] rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm dark:shadow-xl overflow-hidden transition-colors duration-200">
           <div className="overflow-x-auto w-full">
-            <table className="w-full text-left text-sm text-slate-700 dark:text-slate-200">
+            <table className="w-full min-w-[700px] text-left text-sm text-slate-700 dark:text-slate-200">
               <thead className="bg-slate-100/80 dark:bg-[#16202d] text-xs uppercase text-slate-500 dark:text-slate-400 tracking-wider font-semibold border-b border-slate-200/90 dark:border-slate-800">
                 <tr>
                   <th scope="col" className="w-14 px-3 py-3.5 text-center">ลำดับ</th>
-                  <th scope="col" className="w-[26%] px-4 py-3.5">ผู้ถือวุฒิลูกเสือ</th>
+                  <th scope="col" className="w-[26%] px-4 py-3.5 sticky left-0 z-10 bg-slate-100 dark:bg-[#16202d]">ผู้ถือวุฒิลูกเสือ</th>
                   <th scope="col" className="w-[28%] px-4 py-3.5">หลักสูตร / วุฒิการฝึกอบรม</th>
                   <th scope="col" className="w-[20%] px-4 py-3.5 text-center">ระดับวุฒิ / เครื่องหมาย</th>
                   <th scope="col" className="w-[18%] px-4 py-3.5 text-center font-mono">เลขที่วุฒิบัตร</th>
@@ -471,7 +471,7 @@ export function ViewRegScout() {
                         </td>
 
                         {/* Name & Position */}
-                        <td className="px-4 py-3.5">
+                        <td className={`px-4 py-3.5 sticky left-0 z-10 ${isExpanded ? 'bg-slate-50 dark:bg-[#182536]' : 'bg-white dark:bg-[#111823]'}`}>
                           <div className="font-semibold text-slate-900 dark:text-white text-sm" title={formatStaffName(s.teacherName || '')}>
                             {formatStaffName(s.teacherName || '-')}
                           </div>
@@ -515,7 +515,7 @@ export function ViewRegScout() {
                       {/* Detail Accordion Row */}
                       {isExpanded && (
                         <tr className="bg-slate-50/90 dark:bg-[#0b1016]/90 border-y border-slate-200/90 dark:border-slate-800/80">
-                          <td colSpan={6} className="pl-14 pr-6 py-4">
+                          <td colSpan={6} className="pl-4 sm:pl-14 pr-4 sm:pr-6 py-4">
                             <div className="space-y-3">
                               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
                                 <div>
@@ -687,13 +687,13 @@ export function ViewRegScout() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
         >
           <div
-            className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-slate-800 dark:text-slate-200"
+            className="bg-white dark:bg-[#141d27] border border-slate-200/90 dark:border-slate-700 rounded-2xl max-w-lg w-full max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl text-slate-800 dark:text-slate-200"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-slate-200/90 dark:border-slate-800 pb-3">
+            <div className="flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-slate-200/90 dark:border-slate-800 shrink-0">
               <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-bold text-sm">
                 <Award className="w-4 h-4 shrink-0" />
                 <span>{editingScoutId ? 'แก้ไขข้อมูลวุฒิทางลูกเสือ' : 'เพิ่มข้อมูลวุฒิทางลูกเสือ'}</span>
@@ -707,14 +707,14 @@ export function ViewRegScout() {
               </button>
             </div>
 
-            <form onSubmit={handleSaveScout} className="space-y-3.5 text-xs">
+            <form onSubmit={handleSaveScout} className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4 space-y-3.5 text-xs">
               <div>
                 <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">บุคลากรผู้ถือวุฒิ *</label>
                 <select
                   required
                   value={formTeacherId}
                   onChange={(e) => setFormTeacherId(e.target.value)}
-                  className="w-full h-10 bg-slate-50 dark:bg-[#0e141c] border border-slate-200 dark:border-slate-700 rounded-xl px-3 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer"
+                  className="w-full h-10 bg-slate-50 dark:bg-[#0e141c] border border-slate-200 dark:border-slate-700 rounded-xl px-3 text-base sm:text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 cursor-pointer"
                 >
                   {sortedTeachers.map((t) => (
                     <option key={t.id} value={t.id}>
