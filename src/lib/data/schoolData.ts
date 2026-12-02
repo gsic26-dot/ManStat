@@ -27,6 +27,7 @@ export interface TeacherRecord {
   department: string;
   division: string;
   major?: string | null;
+  majorGroup?: string | null;
   classLevel?: string;
   dutyDay?: string;
   accessLevel?: string;

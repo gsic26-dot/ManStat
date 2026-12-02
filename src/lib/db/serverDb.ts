@@ -659,6 +659,7 @@ export function teacherToDb(t: TeacherRecord) {
     department: deriveDepartment(t),
     division: t.division || '',
     major: cleanStr(t.major),
+    ...(t.majorGroup !== undefined ? { major_group: cleanStr(t.majorGroup) } : {}),
     class_level: t.classLevel || '-',
     duty_day: t.dutyDay || '-',
     access_level: accessLevel,
@@ -759,6 +760,7 @@ export function teacherFromDb(row: any): TeacherRecord {
     department: deriveDepartment(row),
     division: row.division || '',
     major: row.major || '',
+    majorGroup: row.major_group ?? null,
     classLevel: row.class_level || '-',
     dutyDay: row.duty_day || '-',
     accessLevel,
@@ -1367,11 +1369,29 @@ export async function dbUpsertTeacher(teacher: TeacherRecord): Promise<TeacherRe
     await ensureSupabaseSeeded();
     const supabase = getSupabaseAdmin();
     const row = teacherToDb(teacher);
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('teachers')
       .upsert(row, { onConflict: 'id' })
       .select()
       .single();
+
+    // Graceful pre-migration fallback if Migration 027 (teachers.major_group) is not yet applied
+    if (
+      error &&
+      (error.code === '42703' ||
+        error.code === 'PGRST204' ||
+        String(error.message || '').includes('major_group'))
+    ) {
+      const { major_group: _omitMajorGroup, ...rowWithoutMajorGroup } = row as Record<string, any>;
+      void _omitMajorGroup;
+      const retry = await supabase
+        .from('teachers')
+        .upsert(rowWithoutMajorGroup, { onConflict: 'id' })
+        .select()
+        .single();
+      data = retry.data;
+      error = retry.error;
+    }
 
     if (error) {
       console.error('[dbUpsertTeacher] Supabase upsert error:', error);
@@ -4741,6 +4761,192 @@ export async function dbUpsertAcademicDeliverable(
   db.academicDeliverables = list;
   saveDatabase(db);
   return idx >= 0 ? list[idx] : next;
+}
+
+// ============================================================================
+// PHASE 18.1: SUBJECT MAJOR QUOTAS & PER-TEACHER MAJOR GROUP OVERRIDE
+// ============================================================================
+
+export interface DbMajorQuotaRow {
+  majorGroupCode: string;
+  majorGroupLabel: string;
+  targetCount: number;
+  minRequired: number;
+  priorityOrder: number;
+  notes: string;
+  updatedBy?: string | null;
+  updatedAt?: string;
+}
+
+function isMigration027MissingError(error: any): boolean {
+  if (!error) return false;
+  const code = String(error.code || '');
+  const msg = String(error.message || '').toLowerCase();
+  return (
+    code === '42P01' ||
+    code === '42703' ||
+    code === 'PGRST204' ||
+    code === 'PGRST205' ||
+    msg.includes('school_major_quotas') ||
+    msg.includes('major_group') ||
+    msg.includes('does not exist')
+  );
+}
+
+export async function dbGetSchoolMajorQuotas(
+  schoolId: string,
+  academicYearTh: number
+): Promise<{
+  quotas: DbMajorQuotaRow[];
+  isDefault: boolean;
+  migrationPending: boolean;
+}> {
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseAdmin();
+    const { data, error } = await supabase
+      .from('school_major_quotas')
+      .select('*')
+      .eq('school_id', schoolId)
+      .eq('academic_year_th', academicYearTh)
+      .order('priority_order', { ascending: true });
+
+    if (error) {
+      if (isMigration027MissingError(error)) {
+        return { quotas: [], isDefault: true, migrationPending: true };
+      }
+      throw new Error(`ไม่สามารถดึงข้อมูลเกณฑ์รายวิชาเอกได้: ${error.message}`);
+    }
+
+    const rows = Array.isArray(data) ? data : [];
+    if (rows.length === 0) {
+      return { quotas: [], isDefault: true, migrationPending: false };
+    }
+
+    return {
+      quotas: rows.map((r: any) => ({
+        majorGroupCode: String(r.major_group_code || ''),
+        majorGroupLabel: String(r.major_group_label || ''),
+        targetCount: Number(r.target_count) || 0,
+        minRequired: Number(r.min_required) || 0,
+        priorityOrder: Number(r.priority_order) || 100,
+        notes: String(r.notes || ''),
+        updatedBy: r.updated_by ?? null,
+        updatedAt: r.updated_at,
+      })),
+      isDefault: false,
+      migrationPending: false,
+    };
+  }
+
+  verifyVercelConfiguration();
+  const db = loadDatabase() as any;
+  const key = `${schoolId}:${academicYearTh}`;
+  const saved: DbMajorQuotaRow[] | undefined = db.schoolMajorQuotas?.[key];
+  if (!Array.isArray(saved) || saved.length === 0) {
+    return { quotas: [], isDefault: true, migrationPending: false };
+  }
+  return { quotas: saved, isDefault: false, migrationPending: false };
+}
+
+export async function dbSaveSchoolMajorQuotas(
+  schoolId: string,
+  academicYearTh: number,
+  quotas: DbMajorQuotaRow[],
+  updatedBy?: string
+): Promise<{
+  quotas: DbMajorQuotaRow[];
+  migrationPending: boolean;
+}> {
+  const now = new Date().toISOString();
+
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseAdmin();
+    const payload = quotas.map((q) => ({
+      school_id: schoolId,
+      academic_year_th: academicYearTh,
+      major_group_code: q.majorGroupCode,
+      major_group_label: q.majorGroupLabel,
+      target_count: q.targetCount,
+      min_required: q.minRequired,
+      priority_order: q.priorityOrder,
+      notes: q.notes || '',
+      updated_by: updatedBy || null,
+      updated_at: now,
+    }));
+
+    const { data, error } = await supabase
+      .from('school_major_quotas')
+      .upsert(payload, { onConflict: 'school_id,academic_year_th,major_group_code' })
+      .select();
+
+    if (error) {
+      if (isMigration027MissingError(error)) {
+        return { quotas, migrationPending: true };
+      }
+      throw new Error(`ไม่สามารถบันทึกเกณฑ์รายวิชาเอกลง Supabase ได้: ${error.message}`);
+    }
+
+    const saved = Array.isArray(data)
+      ? data
+          .map((r: any) => ({
+            majorGroupCode: String(r.major_group_code || ''),
+            majorGroupLabel: String(r.major_group_label || ''),
+            targetCount: Number(r.target_count) || 0,
+            minRequired: Number(r.min_required) || 0,
+            priorityOrder: Number(r.priority_order) || 100,
+            notes: String(r.notes || ''),
+            updatedBy: r.updated_by ?? null,
+            updatedAt: r.updated_at,
+          }))
+          .sort((a, b) => a.priorityOrder - b.priorityOrder)
+      : quotas;
+
+    return { quotas: saved, migrationPending: false };
+  }
+
+  verifyVercelConfiguration();
+  const db = loadDatabase() as any;
+  if (!db.schoolMajorQuotas) db.schoolMajorQuotas = {};
+  const key = `${schoolId}:${academicYearTh}`;
+  db.schoolMajorQuotas[key] = quotas.map((q) => ({
+    ...q,
+    updatedBy: updatedBy || null,
+    updatedAt: now,
+  }));
+  saveDatabase(db);
+  return { quotas: db.schoolMajorQuotas[key], migrationPending: false };
+}
+
+export async function dbUpdateTeacherMajorGroup(
+  teacherId: string,
+  majorGroup: string | null
+): Promise<{
+  updated: boolean;
+  migrationPending: boolean;
+}> {
+  if (isSupabaseConfigured()) {
+    const supabase = getSupabaseAdmin();
+    const { error } = await supabase
+      .from('teachers')
+      .update({ major_group: majorGroup })
+      .eq('id', teacherId);
+
+    if (error) {
+      if (isMigration027MissingError(error)) {
+        return { updated: false, migrationPending: true };
+      }
+      throw new Error(`ไม่สามารถอัปเดตกลุ่มวิชาเอกของบุคลากรได้: ${error.message}`);
+    }
+    return { updated: true, migrationPending: false };
+  }
+
+  verifyVercelConfiguration();
+  const db = loadDatabase();
+  const idx = db.teachers.findIndex((t) => t.id === teacherId);
+  if (idx < 0) return { updated: false, migrationPending: false };
+  db.teachers[idx] = { ...db.teachers[idx], majorGroup };
+  saveDatabase(db);
+  return { updated: true, migrationPending: false };
 }
 
 

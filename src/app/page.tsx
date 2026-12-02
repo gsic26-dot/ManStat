@@ -61,6 +61,7 @@ import {
   Scale,
   Lock,
   Unlock,
+  PieChart,
   type LucideIcon,
 } from 'lucide-react';
 import { UserSettingsModal } from '@/components/settings/UserSettingsModal';
@@ -97,6 +98,7 @@ import { ViewRetroLeave } from '@/components/views/ViewRetroLeave';
 import { ViewFeedback } from '@/components/views/ViewFeedback';
 import { ViewLeaveSubmit } from '@/components/views/ViewLeaveSubmit';
 import { ViewSalaryHistory } from '@/components/views/ViewSalaryHistory';
+import { ViewMajorManpower } from '@/components/views/ViewMajorManpower';
 
 export type ActiveView =
   | 'dashboard'
@@ -113,6 +115,7 @@ export type ActiveView =
   | 'workload'
   | 'timetable'
   | 'staff_directory'
+  | 'major_manpower'
   | 'dir_standing'
   | 'dir_scout'
   | 'dir_license'
@@ -190,6 +193,13 @@ const SIDEBAR_NAV_GROUPS: readonly SidebarNavGroup[] = [
         label: 'ทะเบียนประวัติบุคลากร',
         icon: User,
         iconClassName: 'text-sky-500 dark:text-sky-400',
+      },
+      {
+        id: 'major_manpower',
+        matchViews: ['major_manpower'],
+        label: 'วิเคราะห์วิชาเอกและอัตรากำลัง',
+        icon: PieChart,
+        iconClassName: 'text-indigo-500 dark:text-indigo-400',
       },
       {
         id: 'dir_standing',
@@ -270,7 +280,7 @@ export default function DashboardPage() {
       'dashboard', 'leave', 'tracking_requests', 'requests', 'tracking',
       'retro_leave', 'leave_reports', 'analytics', 'official_reports',
       'org_chart', 'school_board', 'workload', 'timetable', 'staff_directory',
-      'dir_standing', 'dir_scout', 'dir_license', 'salary_history', 'feedback',
+      'major_manpower', 'dir_standing', 'dir_scout', 'dir_license', 'salary_history', 'feedback',
     ];
     if (viewParam && (validViews as string[]).includes(viewParam)) {
       hasInitializedLandingRef.current = true;
@@ -1051,6 +1061,14 @@ export default function DashboardPage() {
           {/* View: Category 3 Personnel Registries Hub */}
           {activeView === 'staff_directory' && (
             <ViewPersonnelHub initialTab="directory" onTabChange={handlePersonnelTabChange} />
+          )}
+          {activeView === 'major_manpower' && (
+            <ViewMajorManpower
+              staffList={staffList}
+              schoolInfo={schoolInfo}
+              currentUser={currentUser}
+              currentRole={currentRole}
+            />
           )}
           {activeView === 'dir_standing' && (
             <ViewPersonnelHub initialTab="standing" onTabChange={handlePersonnelTabChange} />
