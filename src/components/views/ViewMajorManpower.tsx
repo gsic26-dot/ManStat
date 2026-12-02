@@ -35,6 +35,7 @@ import {
   ShieldCheck,
   Minus,
   Plus,
+  Calculator,
 } from 'lucide-react';
 import type {
   TeacherRecord,
@@ -55,6 +56,7 @@ import {
   type MajorGroupAnalysisRow,
 } from '@/lib/regulations/major-manpower-analysis';
 import { MajorManpowerPrintView } from './MajorManpowerPrintView';
+import { MajorManpowerFormulaModal } from './MajorManpowerFormulaModal';
 
 export interface ViewMajorManpowerProps {
   staffList: TeacherRecord[];
@@ -147,6 +149,7 @@ export const ViewMajorManpower: React.FC<ViewMajorManpowerProps> = ({
   const [forecastHorizon, setForecastHorizon] = useState<ForecastHorizon>(1);
   const [reviewFilterOnlyUnassigned, setReviewFilterOnlyUnassigned] = useState<boolean>(false);
   const [isPrintOpen, setIsPrintOpen] = useState<boolean>(false);
+  const [isFormulaModalOpen, setIsFormulaModalOpen] = useState<boolean>(false);
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const showToast = useCallback((type: 'success' | 'error', message: string) => {
@@ -876,6 +879,17 @@ export const ViewMajorManpower: React.FC<ViewMajorManpowerProps> = ({
               </button>
             </div>
 
+            {/* Icon-Only Formula & Criteria Guide (h-9 w-9) */}
+            <button
+              type="button"
+              onClick={() => setIsFormulaModalOpen(true)}
+              title="สูตรและวิธีคำนวณเกณฑ์อัตรากำลัง (ว 23/2563)"
+              aria-label="ดูสูตรและวิธีคำนวณเกณฑ์อัตรากำลัง"
+              className="inline-flex items-center justify-center h-9 w-9 rounded-lg bg-slate-100 hover:bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 transition-colors cursor-pointer shrink-0"
+            >
+              <Calculator className="w-4 h-4 shrink-0" />
+            </button>
+
             {/* Icon-Only CSV Export (h-9 w-9) */}
             <button
               type="button"
@@ -908,6 +922,17 @@ export const ViewMajorManpower: React.FC<ViewMajorManpowerProps> = ({
               กำลังคำนวณด้วยเกณฑ์มาตรฐานเริ่มต้น — กรุณารันไฟล์{' '}
               <code className="font-mono font-semibold">027_major_manpower_quotas.sql</code> ใน
               Supabase SQL Editor เพื่อเปิดใช้งานการบันทึกเกณฑ์รายวิชาเอกและจัดกลุ่มบุคลากร
+            </span>
+          </div>
+        )}
+
+        {activeSnapshot && activeSnapshot.secondaryClassrooms === 0 && (
+          <div className="flex items-start gap-2 p-2.5 rounded-xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/60 text-amber-800 dark:text-amber-200 text-xs">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+            <span>
+              ข้อมูลรอบวันที่ {selectedRoundCode === 'NOV_10' ? '10 พ.ย.' : '10 มิ.ย.'} มีจำนวนห้องเรียนระดับ ม.ต้น ={' '}
+              <strong className="font-mono">0 ห้อง</strong> (สูตร ว 23/2563 จึงยังไม่บวกอัตราครู ม.ต้น) — หากโรงเรียนเปิดสอนระดับ ม.1–ม.3 กรุณาตรวจสอบและบันทึกจำนวนห้อง ม.ต้น ที่หน้า{' '}
+              <strong>ศูนย์ผู้ดูแลระบบ → ข้อมูลสถานศึกษา</strong>
             </span>
           </div>
         )}
@@ -947,6 +972,18 @@ export const ViewMajorManpower: React.FC<ViewMajorManpowerProps> = ({
           </div>
           <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
             {baselineAnalysis.manpowerV23.summaryStudentsAndRooms}
+          </div>
+          <div
+            className="text-[11px] font-mono tabular-nums text-sky-700 dark:text-sky-300/90 truncate"
+            title={
+              baselineAnalysis.manpowerV23.teacherDetails.isSmallSchoolFormula
+                ? `อ.+ป. ${baselineAnalysis.manpowerV23.teacherDetails.kpStudents} คน (${baselineAnalysis.manpowerV23.teacherDetails.kpTeachers}) + ม.ต้น ${censusInput.mLowerRooms} ห้อง (${baselineAnalysis.manpowerV23.teacherDetails.mLowerTeachers})`
+                : `สูตรชั่วโมงสอน: อ.${censusInput.kRooms} · ป.${censusInput.pRooms} · ม.ต้น ${censusInput.mLowerRooms} ห้อง`
+            }
+          >
+            {baselineAnalysis.manpowerV23.teacherDetails.isSmallSchoolFormula
+              ? `อ.+ป. ${baselineAnalysis.manpowerV23.teacherDetails.kpStudents} คน (${baselineAnalysis.manpowerV23.teacherDetails.kpTeachers}) + ม.ต้น ${censusInput.mLowerRooms} ห้อง (${baselineAnalysis.manpowerV23.teacherDetails.mLowerTeachers})`
+              : `อ.${censusInput.kRooms} · ป.${censusInput.pRooms} · ม.ต้น ${censusInput.mLowerRooms} ห้อง`}
           </div>
         </div>
 
@@ -1020,24 +1057,29 @@ export const ViewMajorManpower: React.FC<ViewMajorManpowerProps> = ({
       {/* ================================================================= */}
       {activeTab === 'matrix' && (
         <div className="space-y-4">
-          {/* Quick Eligibility Filter Pills (Google M3 Pill Bar h-9/h-7) */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* Quick Eligibility Filter Pills (Equal-Width 4-Column Google M3 Pill Bar) */}
+          <div className="space-y-2">
             <div
               role="tablist"
               aria-label="กรองตามสิทธิ์การขออัตรากำลัง"
-              className="h-9 p-1 rounded-full inline-flex items-center gap-0.5 bg-slate-100/90 dark:bg-[#13151a] border border-slate-200/80 dark:border-white/[0.08] max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="grid grid-cols-2 sm:grid-cols-4 w-full gap-1 p-1 rounded-2xl sm:rounded-full bg-slate-100/90 dark:bg-[#13151a] border border-slate-200/80 dark:border-white/[0.08]"
             >
-              {(
-                [
-                  { id: 'ALL', label: `ทั้งหมด (${baselineAnalysis.majorRows.length})` },
-                  { id: 'eligible', label: `ขอได้ (${baselineAnalysis.eligibleMajors.length})` },
-                  {
-                    id: 'conditional_vacancy',
-                    label: `ขอได้เมื่อมีอัตราว่าง (${baselineAnalysis.conditionalMajors.length})`,
-                  },
-                  { id: 'ineligible', label: 'ครบ/เกินเกณฑ์' },
-                ] as const
-              ).map((pill) => {
+              {(() => {
+                const ineligibleCount = baselineAnalysis.majorRows.filter(
+                  (r) => r.requestEligibility === 'ineligible'
+                ).length;
+                return (
+                  [
+                    { id: 'ALL', label: `ทั้งหมด (${baselineAnalysis.majorRows.length})` },
+                    { id: 'eligible', label: `ขอได้ (${baselineAnalysis.eligibleMajors.length})` },
+                    {
+                      id: 'conditional_vacancy',
+                      label: `ขอได้เมื่อมีอัตราว่าง (${baselineAnalysis.conditionalMajors.length})`,
+                    },
+                    { id: 'ineligible', label: `ครบ/เกินเกณฑ์ (${ineligibleCount})` },
+                  ] as const
+                );
+              })().map((pill) => {
                 const isActive = eligibilityFilter === pill.id;
                 return (
                   <button
@@ -1046,23 +1088,26 @@ export const ViewMajorManpower: React.FC<ViewMajorManpowerProps> = ({
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setEligibilityFilter(pill.id)}
-                    className={`h-7 px-3 rounded-full text-xs whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
+                    title={pill.label}
+                    className={`w-full min-w-0 min-h-[38px] sm:h-9 px-3 rounded-full text-xs inline-flex items-center justify-center whitespace-nowrap transition-all duration-200 cursor-pointer ${
                       isActive
                         ? 'bg-[#d3e3fd] text-[#041e49] dark:bg-[#004a77] dark:text-[#c2e7ff] font-semibold'
                         : 'bg-transparent text-slate-600 dark:text-slate-300 font-medium hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/[0.06]'
                     }`}
                   >
-                    {pill.label}
+                    <span className="truncate">{pill.label}</span>
                   </button>
                 );
               })}
             </div>
 
             {loadingQuotas && (
-              <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
-                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
-                <span>กำลังโหลดเกณฑ์...</span>
-              </span>
+              <div className="flex justify-end">
+                <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                  <span>กำลังโหลดเกณฑ์...</span>
+                </span>
+              </div>
             )}
           </div>
 
@@ -1225,10 +1270,13 @@ export const ViewMajorManpower: React.FC<ViewMajorManpowerProps> = ({
         <div className="space-y-5">
           {/* Live Quota Alignment Bar */}
           <div className="bg-white dark:bg-[#141b24] p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-0.5">
+            <div className="space-y-1">
               <div className="text-sm font-bold text-slate-900 dark:text-white">
                 กำหนดเกณฑ์จำนวนครูที่พึงมีรายกลุ่มวิชาเอก (ปีการศึกษา {selectedYearTh})
               </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                กด &quot;กระจายเกณฑ์อัตโนมัติ&quot; เพื่อตั้งต้นตัวเลขตามกรอบ ว 23/2563 จากนั้นปรับจำนวนแต่ละเอกตามมติโรงเรียน แล้วกด &quot;บันทึกเกณฑ์&quot;
+              </p>
               <div className="text-xs text-slate-600 dark:text-slate-400">
                 ผลรวมเกณฑ์ที่ตั้งไว้:{' '}
                 <strong
@@ -1252,23 +1300,25 @@ export const ViewMajorManpower: React.FC<ViewMajorManpowerProps> = ({
               <button
                 type="button"
                 onClick={handleApplyV23Defaults}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 transition-colors cursor-pointer"
+                title="ช่วยกระจายตัวเลขเกณฑ์ตั้งต้นให้ครบตามกรอบ ว 23/2563 อัตโนมัติ (ยังไม่บันทึกจนกว่าจะกดปุ่มบันทึกเกณฑ์)"
+                className="inline-flex items-center justify-center gap-1.5 h-9 min-w-[160px] px-3.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5 shrink-0" />
-                <span>เติมค่าเริ่มต้นตามกรอบ ว 23/2563</span>
+                <span>กระจายเกณฑ์อัตโนมัติ</span>
               </button>
               <button
                 type="button"
                 disabled={savingQuotas}
                 onClick={handleSaveQuotas}
-                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition-colors cursor-pointer disabled:opacity-50"
+                title="บันทึกเกณฑ์จำนวนครูที่พึงมีทั้ง 12 กลุ่มวิชาเอกลงฐานข้อมูลเพื่อใช้วิเคราะห์ครบ/ไม่ครบและสิทธิ์การขอ"
+                className="inline-flex items-center justify-center gap-1.5 h-9 min-w-[128px] px-4 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition-colors cursor-pointer disabled:opacity-50"
               >
                 {savingQuotas ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
                 ) : (
                   <Save className="w-3.5 h-3.5 shrink-0" />
                 )}
-                <span>บันทึกเกณฑ์รายวิชาเอก</span>
+                <span>บันทึกเกณฑ์</span>
               </button>
             </div>
           </div>
@@ -1406,6 +1456,17 @@ export const ViewMajorManpower: React.FC<ViewMajorManpowerProps> = ({
             )}
           </div>
         </div>
+      )}
+
+      {/* Formula & Criteria Guide Modal (Close-Locked) */}
+      {isFormulaModalOpen && (
+        <MajorManpowerFormulaModal
+          analysis={activeAnalysisForPrint}
+          censusInput={censusInput}
+          academicYearTh={selectedYearTh}
+          roundCode={selectedRoundCode}
+          onClose={() => setIsFormulaModalOpen(false)}
+        />
       )}
 
       {/* A4 Landscape Print View Modal */}

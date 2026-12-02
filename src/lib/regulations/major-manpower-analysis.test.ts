@@ -374,3 +374,41 @@ test('Phase 18.1 (5): What-If retirement forecast applies 1 October rule and det
   assert.ok(plus2.newlyEligibleMajors.includes('math'));
   assert.ok(plus2.newlyEligibleMajors.includes('science'));
 });
+
+test('Phase 18.2.1 (6): V23/2563 91-student opportunity-expansion regression (0 vs 3 secondary rooms -> 6 vs 11 teachers)', () => {
+  // 91 total students: k+p = 65 (in 41..80 bracket -> 6 teachers), secondary = 26 students
+  const zeroSecondaryRooms = analyzeMajorManpower({
+    teachers: [],
+    census: {
+      kStudents: 19,
+      kRooms: 3,
+      pStudents: 46,
+      pRooms: 6,
+      mLowerStudents: 26,
+      mLowerRooms: 0,
+    },
+    referenceDate: '2026-11-15',
+  });
+  assert.strictEqual(zeroSecondaryRooms.manpowerV23.totalStudents, 91);
+  assert.strictEqual(zeroSecondaryRooms.manpowerV23.totalRooms, 9);
+  assert.strictEqual(zeroSecondaryRooms.schoolTeacherQuota, 6);
+
+  // Same 91 students with 3 secondary rooms (ม.1-ม.3 -> total 12 rooms): 6 + (3*30)/20 = 10.5 -> rounds to 11
+  const threeSecondaryRooms = analyzeMajorManpower({
+    teachers: [],
+    census: {
+      kStudents: 19,
+      kRooms: 3,
+      pStudents: 46,
+      pRooms: 6,
+      mLowerStudents: 26,
+      mLowerRooms: 3,
+    },
+    referenceDate: '2026-11-15',
+  });
+  assert.strictEqual(threeSecondaryRooms.manpowerV23.totalStudents, 91);
+  assert.strictEqual(threeSecondaryRooms.manpowerV23.totalRooms, 12);
+  assert.strictEqual(threeSecondaryRooms.manpowerV23.teacherDetails.kpTeachers, 6);
+  assert.strictEqual(threeSecondaryRooms.manpowerV23.teacherDetails.mLowerTeachers, 4.5);
+  assert.strictEqual(threeSecondaryRooms.schoolTeacherQuota, 11);
+});

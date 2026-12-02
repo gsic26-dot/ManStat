@@ -126,6 +126,11 @@ export const MajorManpowerPrintView: React.FC<MajorManpowerPrintViewProps> = ({
           <div>
             <div className="text-neutral-600">กรอบครู (ว 23/2563)</div>
             <div className="font-bold">{analysis.schoolTeacherQuota} อัตรา</div>
+            <div className="text-[10px] text-neutral-700">
+              {analysis.manpowerV23.teacherDetails.isSmallSchoolFormula
+                ? `อ.+ป. ${analysis.manpowerV23.teacherDetails.kpStudents} คน (${analysis.manpowerV23.teacherDetails.kpTeachers}) + ม.ต้น (${analysis.manpowerV23.teacherDetails.mLowerTeachers})`
+                : `สูตรชั่วโมงสอน (รวมดิบ ${analysis.manpowerV23.teacherDetails.rawTotalTeachers.toFixed(1)})`}
+            </div>
           </div>
           <div>
             <div className="text-neutral-600">ครู จ.18 ที่มีตัวจริง</div>
