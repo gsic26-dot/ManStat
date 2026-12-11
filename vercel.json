@@ -1,5 +1,11 @@
 {
   "framework": "nextjs",
   "regions": ["sin1"],
-  "cleanUrls": true
+  "cleanUrls": true,
+  "crons": [
+    {
+      "path": "/api/cron/keepalive",
+      "schedule": "0 2 * * *"
+    }
+  ]
 }
